@@ -1,5 +1,16 @@
 import { type State } from "../components/State";
 
+// The input symbol of an ε (empty) transition, and how it is shown in a graph
+export const EMPTY_SYMBOL = "";
+export const EPSILON = "ε";
+
+export const toArray = <T>(value: T | T[]): T[] => {
+  return Array.isArray(value) ? value : [value];
+};
+
+// An input word as its symbols: a string is split into code points, an array is copied
+export const toSymbols = (w: string | string[]): string[] => [...w];
+
 // Count number of instances for each string in an array - returns key/val pairs.
 // Counted in a Map so that names every object already has (constructor, __proto__) count from zero.
 // Keys are the names as strings, as they would be on an object, so 1 and "1" are the same name.

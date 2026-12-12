@@ -1,12 +1,13 @@
 import { DFAUtils } from "./DFAUtils";
 import { type State, type Transition, type Alphabet } from "../components";
 import { ErrorCode } from "../globals/errors";
+import { EMPTY_SYMBOL } from "../globals/globals";
 import { type IndexedTransition, transitionIndex, transitionsFrom } from "./TransitionIndex";
 
 export class NFAUtils extends DFAUtils {
   // NFA inheritly allows for ε (empty string) transition if specified
   static isValidInputChar(input: string, _alph: Alphabet): boolean {
-    return _alph.sigma.indexOf(input) !== -1 || input === "";
+    return _alph.sigma.indexOf(input) !== -1 || input === EMPTY_SYMBOL;
   }
 
   // Follow all ε transitions and add to `state` (origin states)
@@ -20,7 +21,7 @@ export class NFAUtils extends DFAUtils {
       // Find all ε from the frontier, in the order the transition set holds them
       const epsTransitions: IndexedTransition[] = [];
       for (const origin of frontier) {
-        for (const _t of transitionsFrom(index, origin, "")) epsTransitions.push(_t);
+        for (const _t of transitionsFrom(index, origin, EMPTY_SYMBOL)) epsTransitions.push(_t);
       }
       epsTransitions.sort((a, b) => a.order - b.order);
 

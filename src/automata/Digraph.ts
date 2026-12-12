@@ -1,4 +1,5 @@
 import { type State, type Transition } from "../components";
+import { EMPTY_SYMBOL, EPSILON } from "../globals/globals";
 
 /*
  * DOT text for an automaton: the states that can be reached from the start state, a point that
@@ -18,7 +19,6 @@ const KEYWORDS = new Set(["node", "edge", "graph", "digraph", "subgraph", "stric
 const IDENTIFIER = /^[A-Za-z_\u0080-\u{10FFFF}][\w\u0080-\u{10FFFF}]*$/u;
 const NUMERAL = /^-?(\.[0-9]+|[0-9]+(\.[0-9]*)?)$/;
 
-const EPSILON = "ε";
 const START_MARKER = "qi";
 const INDENT = " ".repeat(10);
 
@@ -33,7 +33,7 @@ const id = (name: string): string => {
 
 const symbolText = (symbol: string): string => {
   const text = String(symbol);
-  if (text === "") return EPSILON;
+  if (text === EMPTY_SYMBOL) return EPSILON;
   if (text === EPSILON) return "\\" + EPSILON;
   return text.replace(/[\\,]/g, "\\$&");
 };

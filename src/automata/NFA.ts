@@ -1,6 +1,7 @@
 import { DFA } from "./DFA";
 import { type State, type Alphabet, type NFATransition, Transition } from "../components";
 import { NFAUtils } from "../utils/NFAUtils";
+import { EMPTY_SYMBOL } from "../globals/globals";
 
 export class NFA extends DFA {
   constructor(
@@ -11,7 +12,7 @@ export class NFA extends DFA {
     accepts: Set<State> | Record<string, never>
   ) {
     // Implicitly add ε to alphabet
-    if (!alphabet.sigma.includes("")) alphabet.sigma.push("");
+    if (!alphabet.sigma.includes(EMPTY_SYMBOL)) alphabet.sigma.push(EMPTY_SYMBOL);
 
     // If NFATransition has multiple dest states, break them up into separate Transitions
     const expandedTfunc: Set<Transition> = new Set<Transition>();

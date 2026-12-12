@@ -1,4 +1,5 @@
 import type { TransitionInput } from "../utils/DFAUtils";
+import { EMPTY_SYMBOL } from "../globals/globals";
 import { cloneDefinitionWithPrefix, mergeAlphabets } from "./fsaHelpers";
 import type { FSADefinition } from "./fsaHelpers";
 
@@ -8,8 +9,8 @@ function unionDefinitions(left: FSADefinition, right: FSADefinition): FSADefinit
   const start = "union_start";
   const states = [start, ...leftClone.states, ...rightClone.states];
   const transitions: TransitionInput[] = [
-    { from: start, to: leftClone.start, input: "" },
-    { from: start, to: rightClone.start, input: "" },
+    { from: start, to: leftClone.start, input: EMPTY_SYMBOL },
+    { from: start, to: rightClone.start, input: EMPTY_SYMBOL },
     ...leftClone.transitions,
     ...rightClone.transitions,
   ];
@@ -29,7 +30,7 @@ function concatDefinitions(left: FSADefinition, right: FSADefinition): FSADefini
   const bridgeTransitions: TransitionInput[] = [];
 
   for (const accept of leftClone.accepts) {
-    bridgeTransitions.push({ from: accept, to: rightClone.start, input: "" });
+    bridgeTransitions.push({ from: accept, to: rightClone.start, input: EMPTY_SYMBOL });
   }
 
   return {
@@ -45,12 +46,12 @@ function kleeneStarDefinition(source: FSADefinition): FSADefinition {
   const clone = cloneDefinitionWithPrefix(source, "K_");
   const hub = "star_hub";
   const bridgeTransitions: TransitionInput[] = [
-    { from: hub, to: clone.start, input: "" },
+    { from: hub, to: clone.start, input: EMPTY_SYMBOL },
   ];
 
   for (const accept of clone.accepts) {
-    bridgeTransitions.push({ from: accept, to: hub, input: "" });
-    bridgeTransitions.push({ from: accept, to: clone.start, input: "" });
+    bridgeTransitions.push({ from: accept, to: hub, input: EMPTY_SYMBOL });
+    bridgeTransitions.push({ from: accept, to: clone.start, input: EMPTY_SYMBOL });
   }
 
   return {

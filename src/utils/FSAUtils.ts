@@ -1,5 +1,5 @@
 import { ErrorCode } from "../globals/errors";
-import { instanceOf, getOrDefault } from "../globals/globals";
+import { instanceOf, getOrDefault, toArray, EMPTY_SYMBOL } from "../globals/globals";
 import { type FSA } from "../interfaces/FSA";
 import { State, Transition, Alphabet, NFATransition } from "../components";
 import { DFA, NFA } from "../automata";
@@ -34,7 +34,7 @@ export const FSAUtils = (() => {
     state = populateEpsilons(nfa.getTFunc(), state);
 
     // For ε input, return states already determined
-    if (input === "") return new Set<State>(state);
+    if (input === EMPTY_SYMBOL) return new Set<State>(state);
 
     // Looking at all origin states, based on input char, determine set of destination states
     const index = transitionIndex(nfa.getTFunc());
@@ -114,7 +114,7 @@ const createNFA = (
   // Convert transition array to Set<NFATransition>
   const _tfunc: Set<NFATransition> = new Set();
   for (const tr of transitions) {
-    if (!tr.from || !tr.to || (!tr.input && tr.input !== ""))
+    if (!tr.from || !tr.to || (!tr.input && tr.input !== EMPTY_SYMBOL))
       throw new Error(ErrorCode.INVALID_TRANSITION_OBJECT);
     const fromVal: State = getOrDefault(states, tr.from, null as unknown as State);
     const toVal: string[] = tr.to.split(",");
@@ -138,15 +138,10 @@ export const createFSA = (
   accepts: string | string[]
 ): FSA => {
   // Type check and conversion for states
+  if (typeof states !== "string" && !Array.isArray(states)) throw new TypeError(String(states));
   const _states: Map<string, State> = new Map();
-  if (typeof states === "string") {
-    _states.set(states, new State(states));
-  } else if (Array.isArray(states)) {
-    for (const state of states) {
-      if (!_states.has(state)) _states.set(state, new State(state));
-    }
-  } else {
-    throw new TypeError(String(states));
+  for (const state of toArray(states)) {
+    if (!_states.has(state)) _states.set(state, new State(state));
   }
 
   // Convert remaining inputs. The automaton keeps its own copy of an alphabet array: an NFA adds
@@ -171,13 +166,11 @@ export const createFSA = (
    * If the "to" field of any member of the tfunc object is comma separated, or any input
    * char is "", then create an NFA
    */
-  let transitionList: TransitionInput[];
-  if (!Array.isArray(transitions) && typeof transitions === "object") transitionList = [transitions];
-  else if (Array.isArray(transitions)) transitionList = transitions;
-  else throw new TypeError(String(transitions));
+  if (typeof transitions !== "object") throw new TypeError(String(transitions));
+  const transitionList: TransitionInput[] = toArray(transitions);
 
   for (const tr of transitionList) {
-    if (tr.to.indexOf(",") != -1 || tr.input === "")
+    if (tr.to.indexOf(",") != -1 || tr.input === EMPTY_SYMBOL)
       return createNFA(_states, _alphabet, transitionList, _start, _accepts);
   }
   return createDFA(_states, _alphabet, transitionList, _start, _accepts);
