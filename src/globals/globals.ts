@@ -4,12 +4,21 @@ import { type State } from "../components/State";
 export const EMPTY_SYMBOL = "";
 export const EPSILON = "ε";
 
-export const toArray = <T>(value: T | T[]): T[] => {
-  return Array.isArray(value) ? value : [value];
-};
+// Array.isArray alone does not narrow a readonly array, so it is wrapped in a type guard
+const isList = <T>(value: T | readonly T[]): value is readonly T[] => Array.isArray(value);
 
-// An input word as its symbols: a string is split into code points, an array is copied
-export const toSymbols = (w: string | string[]): string[] => [...w];
+/*
+ * One value or a list of them, as a new array: a list is copied, so the caller's array is never
+ * shared or changed, and anything else (undefined and null included) becomes a one-item array.
+ * T must not itself be an array type, or a single value could not be told from a list.
+ */
+export const toArray = <T>(value: T | readonly T[]): T[] => (isList(value) ? [...value] : [value]);
+
+/*
+ * An input word as its symbols. A string is split into code points ("01" -> ["0", "1"], "🙂" -> ["🙂"]),
+ * so a symbol longer than one code point has to be passed in an array. An array is copied as it is.
+ */
+export const toSymbols = (w: string | readonly string[]): string[] => (typeof w === "string" ? [...w] : toArray(w));
 
 // Count number of instances for each string in an array - returns key/val pairs.
 // Counted in a Map so that names every object already has (constructor, __proto__) count from zero.

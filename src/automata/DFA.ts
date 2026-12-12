@@ -3,7 +3,7 @@ import { type State, type Alphabet, type Transition } from "../components";
 import { ErrorCode } from "../globals/errors";
 import { checkStateDuplicates, isSubsetOf } from "../globals/globals";
 import { DFAUtils } from "../utils/DFAUtils";
-import { toDot } from "./Digraph";
+import { toDot } from "../utils/Digraph";
 
 export class DFA implements FSA {
   // Primary FSA attributes
