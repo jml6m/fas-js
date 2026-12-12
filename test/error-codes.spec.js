@@ -4,7 +4,7 @@
  */
 import { DFA } from "../src/automata";
 import { State, Alphabet, Transition } from "../src/components";
-import { ErrorCode } from "../src/globals/errors";
+import { ErrorCode } from "../src/constants/errors";
 import { createFSA, simulateFSA, stepOnceFSA } from "../src/modules";
 import { FSAUtils } from "../src/utils";
 

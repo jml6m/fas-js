@@ -1,7 +1,7 @@
 import { FSAUtils } from "../src/utils/FSAUtils";
 import { DFA, NFA } from "../src/automata";
 import { State, Alphabet, Transition, NFATransition } from "../src/components";
-import { ErrorCode } from "../src/globals/errors";
+import { ErrorCode } from "../src/constants/errors";
 import {
   isSubsetOf,
   isSupersetOf,

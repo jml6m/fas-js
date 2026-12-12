@@ -2,7 +2,7 @@
  * Regular language theory — definitions, operations, closure.
  */
 import { createFSA, simulateFSA } from '../src/modules';
-import { ErrorCode } from '../src/globals/errors';
+import { ErrorCode } from '../src/constants/errors';
 import { Language } from '../src/languages/Language';
 import { RegularLanguage } from '../src/languages/RegularLanguage';
 import { subsetConstruction } from '../src/languages/NFAtoDFA';

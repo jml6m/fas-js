@@ -1,6 +1,6 @@
 import { State, Alphabet, NFATransition, Transition } from "../src/components";
 import { NFA } from "../src/automata";
-import { ErrorCode } from "../src/globals/errors";
+import { ErrorCode } from "../src/constants/errors";
 import { compare, instanceOf } from "../src/globals/globals";
 import { createFSA } from "../src/utils";
 
