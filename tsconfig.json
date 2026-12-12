@@ -14,5 +14,5 @@
     "rootDir": "src"
   },
   "include": ["src/**/*.ts"],
-  "exclude": ["node_modules", "lib", "test", "demo"]
+  "exclude": ["node_modules", "lib", "test"]
 }

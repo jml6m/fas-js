@@ -41,5 +41,5 @@ Markdown.
 
 ## Where the rules live
 
-[AGENTS.md](AGENTS.md) has the build commands, the architecture and the locked-files rule.
+The [README](README.md) documents the public API. [AGENTS.md](AGENTS.md) has the build commands, the architecture and the locked-files rule.
 Security reports go through [SECURITY.md](SECURITY.md).

@@ -16,7 +16,7 @@ Easily create and simulate state machines using this JS library. Import into you
 Add the latest version of `fas-js` to your package.json:
 
 ```
-npm install fas-js --save-dev
+npm install fas-js
 ```
 
 ESM import:
@@ -182,19 +182,13 @@ else
 
 ## Demo
 
-Interactive demos visualize FSAs as you simulate input strings.
+The [online simulator](https://jml6m.github.io/fas-js-apps/demo/) runs the latest fas-js release in the browser: pick a preset DFA or NFA or write your own, simulate an input or step through it, and follow the active states on its graph. It lives on the [fas-js apps site](https://jml6m.github.io/fas-js-apps/), alongside other projects built on the library.
 
-| Version | URL | Notes |
-|---------|-----|-------|
-| **v1.5+** | [GitHub Pages demo](https://jml6m.github.io/fas-js/v1.5/) | DFA/NFA simulator — prebuilt examples, simulate/step, graph (`demo/v1.5/`) |
-| **v1.1** | [Redirect](https://jml6m.github.io/fas-js/v1.1/) | Preserved URL → v1.5 |
-| **v1** (legacy) | [ObservableHQ](https://observablehq.com/@jml6m/state-machine-simulator) | Original notebook |
-
-See [demo/README.md](demo/README.md) for version history, local development (`npm run serve:demo` on port 3200), automated tests, and deployment details.
+The original 2019 [ObservableHQ notebook](https://observablehq.com/@jml6m/state-machine-simulator) is still online.
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md). Report security problems privately, as described in [SECURITY.md](SECURITY.md).
 
 ## License
-This library is distributed under the GPL 3.0 license found in the [LICENSE](https://github.com/jml6m/fas-js/blob/master/LICENSE) file.
+This library is distributed under the GPL 3.0 license found in the [LICENSE](LICENSE) file.
