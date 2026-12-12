@@ -1,3 +1,5 @@
+// The stable error codes. Each is the whole message of the Error thrown for that case.
+// A code keeps its meaning across releases; a new case gets the next number.
 export const ErrorCode: Readonly<Record<string, string>> = Object.freeze({
   DUPLICATE_ALPHABET_VALS: "E-001",
   DUPLICATE_STATE_NAMES: "E-002",
