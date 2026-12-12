@@ -13,7 +13,7 @@ A clear description of the problem.
 ## Environment
 
 - **fas-js version:** (the `version` from `package.json`, or a commit SHA)
-- **Node version:** (e.g., v20.19.0)
+- **Node version:** (e.g., v22.22.0; fas-js needs Node 22 or later)
 - **OS:** (e.g., Windows 11, Ubuntu 22.04)
 - **Install method:** (npm package / git clone / jsDelivr CDN bundle)
 

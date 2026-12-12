@@ -46,7 +46,7 @@ describe("check-npm-pack", function () {
 
     it("rejects forbidden lib files", function () {
       assert.throws(
-        () => validatePackEntries([...validEntries, "package/lib/demo-bundle.js"]),
+        () => validatePackEntries([...validEntries, "package/lib/extra-bundle.js"]),
         /forbidden lib path/
       );
     });

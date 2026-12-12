@@ -41,7 +41,6 @@
     ".github/scripts/check-docs-policy.sh",
     ".github/workflows/ci.yml",
     ".github/workflows/docs-lint.yml",
-    ".github/workflows/pages.yml",
     ".github/workflows/lock-files.yml",
     ".github/workflows/release.yml",
     ".github/workflows/release-base-guard.yml",

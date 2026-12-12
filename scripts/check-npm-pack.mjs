@@ -3,7 +3,7 @@
  * surface — no more, no less.
  *
  * This is the manifest lock. The published file set is enumerated below and the
- * tarball must match it exactly: an extra file (e.g. a demo bundle, sourcemap,
+ * tarball must match it exactly: an extra file (e.g. a second bundle, sourcemap,
  * or stray artifact) fails, and a missing entry point fails. Because this script
  * is listed in .github/PROTECTED_FILES.json, widening the published surface
  * requires the owner-approved override process (see AGENTS.md) — mirroring
@@ -29,7 +29,7 @@ const ALLOWED_ROOT_FILES = new Set([
 ]);
 
 // The exact set of lib/ artifacts permitted in the tarball. Mirror of the
-// package.json "files" allowlist. No sourcemaps, no demo bundle, no .gitkeep.
+// package.json "files" allowlist. No sourcemaps, no extra bundles, no .gitkeep.
 const EXPECTED_LIB_FILES = new Set([
   "lib/index.js",
   "lib/index.cjs",
@@ -38,7 +38,7 @@ const EXPECTED_LIB_FILES = new Set([
   "lib/bundle.js",
 ]);
 
-const FORBIDDEN_PREFIXES = ["package/src/", "package/test/", "package/demo/"];
+const FORBIDDEN_PREFIXES = ["package/src/", "package/test/"];
 
 export function parseTarballNameFromPackOutput(output) {
   const lines = String(output)

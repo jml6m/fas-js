@@ -1,5 +1,5 @@
 /**
- * Published npm / demo bundle API contract — shared by artifact and demo tests.
+ * Published npm API contract, used by the artifact tests.
  * Runtime export list is the single source in scripts/check-public-api.mjs.
  */
 import { PUBLIC_EXPORTS } from "../../scripts/check-public-api.mjs";

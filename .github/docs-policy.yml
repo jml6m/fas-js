@@ -17,7 +17,6 @@ allowed:
   - SECURITY.md                               # Vulnerability disclosure policy
   - CONTRIBUTING.md                           # How to contribute
   - coverage-policy.md                         # Coverage philosophy/targets
-  - demo/README.md                              # Demo subproject overview
   - .github/ISSUE_TEMPLATE/bug_report.md
   - .github/ISSUE_TEMPLATE/feature_request.md
   - .github/pull_request_template.md
