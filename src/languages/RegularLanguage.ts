@@ -6,7 +6,7 @@ import {
   type Word,
 } from "./Language";
 import { simulateFSA } from "../engine/Simulators";
-import { ErrorCode } from "../globals/errors";
+import { ErrorCode } from "../constants/errors";
 import { NFA } from "../automata";
 import { instanceOf } from "../globals/globals";
 import {

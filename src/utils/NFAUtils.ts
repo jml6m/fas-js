@@ -1,6 +1,6 @@
 import { DFAUtils } from "./DFAUtils";
 import { type State, type Transition, type Alphabet } from "../components";
-import { ErrorCode } from "../globals/errors";
+import { ErrorCode } from "../constants/errors";
 
 export class NFAUtils extends DFAUtils {
   // NFA inheritly allows for ε (empty string) transition if specified

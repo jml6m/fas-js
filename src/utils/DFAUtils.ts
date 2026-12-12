@@ -1,4 +1,4 @@
-import { ErrorCode } from "../globals/errors";
+import { ErrorCode } from "../constants/errors";
 import { type State, type Alphabet, type Transition } from "../components";
 import { getOrDefault } from "../globals/globals";
 

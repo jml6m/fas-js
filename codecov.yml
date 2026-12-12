@@ -28,6 +28,7 @@ component_management:
       paths:
         - src/automata/**
         - src/components/**
+        - src/constants/**
         - src/engine/**
         - src/globals/**
         - src/utils/**

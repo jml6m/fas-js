@@ -2,7 +2,7 @@ import { type FSA } from "../interfaces/FSA";
 import { State } from "../components/State";
 import { DFA, NFA } from "../automata";
 import { FSAUtils } from "../utils";
-import { ErrorCode } from "../globals/errors";
+import { ErrorCode } from "../constants/errors";
 import { instanceOf } from "../globals/globals";
 import { simulateDFA } from "./DFASimulators";
 import { simulateNFA } from "./NFASimulators";
