@@ -12,7 +12,7 @@ export function simulateNFA(
 ): boolean | string[] {
   if (logging) console.log("Beginning NFA Simulation");
 
-  // The empty word, as "" or as [], still starts from the ε-closure of the start state
+  // On the empty word nothing is read, but the ε-closure of the start state still decides: one ε step computes it
   if (w.length === 0) w = [EMPTY_SYMBOL];
 
   if (logging) console.log("Input Processing Started");

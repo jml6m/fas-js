@@ -11,7 +11,7 @@ export function simulateDFA(
 ): boolean | string {
   if (logging) console.log("Beginning DFA Simulation");
 
-  // Step through the DFA
+  // Step through the DFA. On the empty word the loop does not run, so the start state decides.
   if (logging) console.log("Input Processing Started");
   let currentState: State = dfa.getStartState();
   for (const char of w) {
