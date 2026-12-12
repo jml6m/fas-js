@@ -1,10 +1,11 @@
 import { ErrorCode } from "../globals/errors";
-import { instanceOf, getOrDefault } from "../globals/globals";
+import { instanceOf, getOrDefault, toArray, EMPTY_SYMBOL } from "../globals/globals";
 import { type FSA } from "../interfaces/FSA";
 import { State, Transition, Alphabet, NFATransition } from "../components";
 import { DFA, NFA } from "../automata";
 import { type TransitionInput } from "./DFAUtils";
 import { NFAUtils } from "./NFAUtils";
+import { transitionIndex, transitionsFrom } from "./TransitionIndex";
 
 export type { TransitionInput };
 
@@ -20,42 +21,30 @@ export const FSAUtils = (() => {
     if (dfa.getAlphabet().sigma.indexOf(input) === -1) throw new Error(ErrorCode.INVALID_INPUT_CHAR);
     if (!dfa.getStates().has(state)) throw new Error(ErrorCode.INPUT_STATE_NOT_FOUND);
 
-    const path = Array.from(dfa.getTFunc()).find(obj => {
-      return obj.origin === state && obj.input === input;
-    });
+    const path = transitionsFrom(transitionIndex(dfa.getTFunc()), state, input)[0];
 
     if (path) return path.dest;
     else throw new Error(ErrorCode.INVALID_TRANSITION_OBJECT);
   }
 
   function receiveInputNFA(nfa: InstanceType<typeof NFA>, input: string, state: State[]): Set<State> {
-    let path: Transition[] = [];
     if (nfa.getAlphabet().sigma.indexOf(input) === -1) throw new Error(ErrorCode.INVALID_INPUT_CHAR);
 
     // Empty transitions
     state = populateEpsilons(nfa.getTFunc(), state);
 
     // For ε input, return states already determined
-    if (input === "") return new Set<State>(state);
+    if (input === EMPTY_SYMBOL) return new Set<State>(state);
 
     // Looking at all origin states, based on input char, determine set of destination states
-    for (const _s of state) {
-      const _addToPath: Transition[] = Array.from(nfa.getTFunc()).filter(obj => {
-        return obj.origin === _s && obj.input === input;
-      });
-
-      path = path.concat(_addToPath);
-    }
-
+    const index = transitionIndex(nfa.getTFunc());
     const resultArr: State[] = [];
-    if (path.length > 1) {
-      for (const _s of path) resultArr.push(_s.dest);
-    } else if (path.length === 1) {
-      resultArr.push(path[0].dest);
-    } else {
-      // No valid transition found, returning empty set
-      return new Set<State>();
+    for (const _s of state) {
+      for (const path of transitionsFrom(index, _s, input)) resultArr.push(path.dest);
     }
+
+    // No valid transition found, returning empty set
+    if (resultArr.length === 0) return new Set<State>();
 
     // Empty transitions on result set
     const retSet: Set<State> = new Set<State>(populateEpsilons(nfa.getTFunc(), resultArr));
@@ -125,7 +114,7 @@ const createNFA = (
   // Convert transition array to Set<NFATransition>
   const _tfunc: Set<NFATransition> = new Set();
   for (const tr of transitions) {
-    if (!tr.from || !tr.to || (!tr.input && tr.input !== ""))
+    if (!tr.from || !tr.to || (!tr.input && tr.input !== EMPTY_SYMBOL))
       throw new Error(ErrorCode.INVALID_TRANSITION_OBJECT);
     const fromVal: State = getOrDefault(states, tr.from, null as unknown as State);
     const toVal: string[] = tr.to.split(",");
@@ -149,19 +138,15 @@ export const createFSA = (
   accepts: string | string[]
 ): FSA => {
   // Type check and conversion for states
+  if (typeof states !== "string" && !Array.isArray(states)) throw new TypeError(String(states));
   const _states: Map<string, State> = new Map();
-  if (typeof states === "string") {
-    _states.set(states, new State(states));
-  } else if (Array.isArray(states)) {
-    for (const state of states) {
-      if (!_states.has(state)) _states.set(state, new State(state));
-    }
-  } else {
-    throw new TypeError(String(states));
+  for (const state of toArray(states)) {
+    if (!_states.has(state)) _states.set(state, new State(state));
   }
 
-  // Convert remaining inputs
-  const _alphabet = new Alphabet(alphabet);
+  // Convert remaining inputs. The automaton keeps its own copy of an alphabet array: an NFA adds
+  // the empty string to its alphabet, and that must not reach the caller's array.
+  const _alphabet = new Alphabet(Array.isArray(alphabet) ? [...alphabet] : alphabet);
   if (typeof start !== "string") throw new TypeError(String(start));
   const _start: State = getOrDefault(_states, start, null as unknown as State);
 
@@ -181,13 +166,11 @@ export const createFSA = (
    * If the "to" field of any member of the tfunc object is comma separated, or any input
    * char is "", then create an NFA
    */
-  let transitionList: TransitionInput[];
-  if (!Array.isArray(transitions) && typeof transitions === "object") transitionList = [transitions];
-  else if (Array.isArray(transitions)) transitionList = transitions;
-  else throw new TypeError(String(transitions));
+  if (typeof transitions !== "object") throw new TypeError(String(transitions));
+  const transitionList: TransitionInput[] = toArray(transitions);
 
   for (const tr of transitionList) {
-    if (tr.to.indexOf(",") != -1 || tr.input === "")
+    if (tr.to.indexOf(",") != -1 || tr.input === EMPTY_SYMBOL)
       return createNFA(_states, _alphabet, transitionList, _start, _accepts);
   }
   return createDFA(_states, _alphabet, transitionList, _start, _accepts);

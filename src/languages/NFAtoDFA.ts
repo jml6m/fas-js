@@ -3,7 +3,7 @@ import type { FSA } from "../interfaces/FSA";
 import { NFA } from "../automata";
 import type { TransitionInput } from "../utils/DFAUtils";
 import { languageAlphabetSymbols } from "./fsaHelpers";
-import { instanceOf } from "../globals/globals";
+import { instanceOf, EMPTY_SYMBOL } from "../globals/globals";
 
 export type SubsetConstructionDefinition = {
   states: string[];
@@ -32,7 +32,7 @@ function epsilonClosure(states: State[], fsa: FSA): State[] {
   while (stack.length > 0) {
     const current = stack.pop() as State;
     for (const transition of fsa.getTFunc()) {
-      if (transition.origin === current && transition.input === "") {
+      if (transition.origin === current && transition.input === EMPTY_SYMBOL) {
         if (!closure.has(transition.dest.name)) {
           closure.set(transition.dest.name, transition.dest);
           stack.push(transition.dest);

@@ -1,4 +1,5 @@
 import { type FSA } from "../interfaces/FSA";
+import { EMPTY_SYMBOL } from "../globals/globals";
 import type { TransitionInput } from "../utils/DFAUtils";
 
 export type FSADefinition = {
@@ -12,7 +13,7 @@ export type FSADefinition = {
 export function languageAlphabetSymbols(fsa: FSA): string[] {
   return fsa
     .getAlphabet()
-    .sigma.filter(symbol => symbol !== "")
+    .sigma.filter(symbol => symbol !== EMPTY_SYMBOL)
     .sort();
 }
 

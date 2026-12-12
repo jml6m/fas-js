@@ -1,8 +1,33 @@
 import { type State } from "../components/State";
 
-// Count number of instances for each string in an array - returns key/val pairs
-export const count = (names: string[]): Record<string, number> =>
-  names.reduce((a, b) => Object.assign(a, { [b]: (a[b] || 0) + 1 }), {} as Record<string, number>);
+// The input symbol of an ε (empty) transition, and how it is shown in a graph
+export const EMPTY_SYMBOL = "";
+export const EPSILON = "ε";
+
+// Array.isArray alone does not narrow a readonly array, so it is wrapped in a type guard
+const isList = <T>(value: T | readonly T[]): value is readonly T[] => Array.isArray(value);
+
+/*
+ * One value or a list of them, as a new array: a list is copied, so the caller's array is never
+ * shared or changed, and anything else (undefined and null included) becomes a one-item array.
+ * T must not itself be an array type, or a single value could not be told from a list.
+ */
+export const toArray = <T>(value: T | readonly T[]): T[] => (isList(value) ? [...value] : [value]);
+
+/*
+ * An input word as its symbols. A string is split into code points ("01" -> ["0", "1"], "🙂" -> ["🙂"]),
+ * so a symbol longer than one code point has to be passed in an array. An array is copied as it is.
+ */
+export const toSymbols = (w: string | readonly string[]): string[] => (typeof w === "string" ? [...w] : toArray(w));
+
+// Count number of instances for each string in an array - returns key/val pairs.
+// Counted in a Map so that names every object already has (constructor, __proto__) count from zero.
+// Keys are the names as strings, as they would be on an object, so 1 and "1" are the same name.
+export const count = (names: string[]): Record<string, number> => {
+  const counts = new Map<string, number>();
+  for (const name of names) counts.set(String(name), (counts.get(String(name)) ?? 0) + 1);
+  return Object.fromEntries(counts);
+};
 
 // Returns keys with value > 1
 export const duplicates = (dict: Record<string, number>): string[] =>
