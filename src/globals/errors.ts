@@ -11,5 +11,6 @@ export const ErrorCode: Readonly<Record<string, string>> = Object.freeze({
   INPUT_STATE_NOT_FOUND: "E-010",
   INVALID_TRANSITION_OBJECT: "E-011",
   DUPLICATE_TRANSITION_OBJECT: "E-012",
-  INVALID_STATE_ARRAY: "E-013"
+  INVALID_STATE_ARRAY: "E-013",
+  EMPTY_ALPHABET: "E-014"
 });

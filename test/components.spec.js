@@ -30,8 +30,10 @@ describe("Alphabet Creation", function() {
       assert(Array.isArray(alphabet.sigma), "sigma is not Array type");
     });
 
-    it("Should allow an empty sigma", function() {
-      expect(() => new Alphabet("")).to.not.throw();
+    it("Should fail because sigma has no symbols", function() {
+      expect(() => new Alphabet("")).to.throw(Error, ErrorCode.EMPTY_ALPHABET);
+      expect(() => new Alphabet([])).to.throw(Error, ErrorCode.EMPTY_ALPHABET);
+      expect(() => new Alphabet([""])).to.throw(Error, ErrorCode.EMPTY_ALPHABET);
     });
 
     it("Should fail because duplicate values in sigma", function() {

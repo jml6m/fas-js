@@ -198,7 +198,7 @@ describe("NFA Creation", function() {
       assert(instanceOf(NFA, createFSA(states, aph, tr, "q1", states)));
       assert(instanceOf(NFA, createFSA(states, aph, tr, "q1", "q1")));
       assert(instanceOf(NFA, createFSA(states, aph, tr3, "q1", "q1")));
-      assert(instanceOf(NFA, createFSA("q1", "", tr2, "q1", "q1")));
+      assert(instanceOf(NFA, createFSA("q1", "0", tr2, "q1", "q1")));
     });
   });
 });

@@ -141,7 +141,8 @@ export const createFSA = (
   if (typeof states !== "string" && !Array.isArray(states)) throw new TypeError(String(states));
   const _states: Map<string, State> = new Map();
   for (const state of toArray(states)) {
-    if (!_states.has(state)) _states.set(state, new State(state));
+    if (_states.has(state)) throw new Error(ErrorCode.DUPLICATE_STATE_NAMES);
+    _states.set(state, new State(state));
   }
 
   // Convert remaining inputs. The automaton keeps its own copy of an alphabet array: an NFA adds
@@ -150,16 +151,12 @@ export const createFSA = (
   if (typeof start !== "string") throw new TypeError(String(start));
   const _start: State = getOrDefault(_states, start, null as unknown as State);
 
+  // A name that is not a state stays in the set as null, and the constructor rejects it (E-005)
+  if (typeof accepts !== "string" && !Array.isArray(accepts)) throw new TypeError(String(accepts));
+  const acceptNames = toArray(accepts);
+  if (new Set(acceptNames).size !== acceptNames.length) throw new Error(ErrorCode.DUPLICATE_STATE_NAMES);
   const _accepts: Set<State> = new Set();
-  if (typeof accepts === "string") {
-    if (_states.has(accepts)) _accepts.add(getOrDefault(_states, accepts, null as unknown as State));
-  } else if (Array.isArray(accepts)) {
-    for (const state of accepts) {
-      _accepts.add(getOrDefault(_states, state, null as unknown as State));
-    }
-  } else {
-    throw new TypeError(String(accepts));
-  }
+  for (const name of acceptNames) _accepts.add(getOrDefault(_states, name, null as unknown as State));
 
   /*
    * Determine, based on tfunc structure, whether to create a DFA or NFA
