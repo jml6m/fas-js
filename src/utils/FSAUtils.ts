@@ -1,5 +1,6 @@
-import { ErrorCode } from "../globals/errors";
-import { instanceOf, getOrDefault, toArray, EMPTY_SYMBOL } from "../globals/globals";
+import { ErrorCode } from "../constants/errors";
+import { DESTINATION_SEPARATOR, EMPTY_SYMBOL } from "../constants/symbols";
+import { instanceOf, getOrDefault, toArray } from "../globals/globals";
 import { type FSA } from "../interfaces/FSA";
 import { State, Transition, Alphabet, NFATransition } from "../components";
 import { DFA, NFA } from "../automata";
@@ -117,7 +118,7 @@ const createNFA = (
     if (!tr.from || !tr.to || (!tr.input && tr.input !== EMPTY_SYMBOL))
       throw new Error(ErrorCode.INVALID_TRANSITION_OBJECT);
     const fromVal: State = getOrDefault(states, tr.from, null as unknown as State);
-    const toVal: string[] = tr.to.split(",");
+    const toVal: string[] = tr.to.split(DESTINATION_SEPARATOR);
 
     const destStates: State[] = [];
     toVal.forEach(_dest => {
@@ -170,7 +171,7 @@ export const createFSA = (
   const transitionList: TransitionInput[] = toArray(transitions);
 
   for (const tr of transitionList) {
-    if (tr.to.indexOf(",") != -1 || tr.input === EMPTY_SYMBOL)
+    if (tr.to.indexOf(DESTINATION_SEPARATOR) != -1 || tr.input === EMPTY_SYMBOL)
       return createNFA(_states, _alphabet, transitionList, _start, _accepts);
   }
   return createDFA(_states, _alphabet, transitionList, _start, _accepts);

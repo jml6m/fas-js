@@ -1,7 +1,7 @@
 import { DFAUtils } from "./DFAUtils";
 import { type State, type Transition, type Alphabet } from "../components";
-import { ErrorCode } from "../globals/errors";
-import { EMPTY_SYMBOL } from "../globals/globals";
+import { ErrorCode } from "../constants/errors";
+import { EMPTY_SYMBOL } from "../constants/symbols";
 import { type IndexedTransition, transitionIndex, transitionsFrom } from "./TransitionIndex";
 
 export class NFAUtils extends DFAUtils {

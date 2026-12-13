@@ -1,7 +1,7 @@
 import { DFA } from "./DFA";
+import { EMPTY_SYMBOL } from "../constants/symbols";
 import { type State, type Alphabet, type NFATransition, Transition } from "../components";
 import { NFAUtils } from "../utils/NFAUtils";
-import { EMPTY_SYMBOL } from "../globals/globals";
 
 export class NFA extends DFA {
   constructor(

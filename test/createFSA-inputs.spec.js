@@ -5,7 +5,7 @@
 import { assert } from "chai";
 
 import { createFSA, simulateFSA } from "../src/modules";
-import { ErrorCode } from "../src/globals/errors";
+import { ErrorCode } from "../src/constants/errors";
 
 // Names every JavaScript object already has a member for
 const OBJECT_MEMBER_NAMES = ["constructor", "toString", "valueOf", "hasOwnProperty", "__proto__"];

@@ -3,7 +3,8 @@ import type { FSA } from "../interfaces/FSA";
 import { NFA } from "../automata";
 import type { TransitionInput } from "../utils/DFAUtils";
 import { languageAlphabetSymbols } from "./fsaHelpers";
-import { instanceOf, EMPTY_SYMBOL } from "../globals/globals";
+import { instanceOf } from "../globals/globals";
+import { EMPTY_SYMBOL, SUBSET_STATE_SEPARATOR } from "../constants/symbols";
 
 export type SubsetConstructionDefinition = {
   states: string[];
@@ -60,7 +61,7 @@ function move(states: State[], symbol: string, fsa: FSA): State[] {
 }
 
 function stateSetKey(states: State[]): string {
-  return states.map(state => state.name).join(",");
+  return states.map(state => state.name).join(SUBSET_STATE_SEPARATOR);
 }
 
 function subsetWitness(members: State[]): readonly string[] {

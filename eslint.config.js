@@ -3,6 +3,25 @@ import { defineConfig, includeIgnoreFile } from "eslint/config";
 import { fileURLToPath } from "node:url";
 import tseslint from "typescript-eslint";
 
+import { constantValues } from "./eslint-rules/constant-values.js";
+import local from "./eslint-rules/index.js";
+
+// Where constant values live. Every other file under src/ uses them by name.
+const CONSTANTS = "src/constants";
+const ROOT = fileURLToPath(new URL(".", import.meta.url));
+
+// A value brought into a constants file from outside the folder: imported, re-exported, or run for its side effects
+const OUTSIDE = "[source.value!=/^\\.\\//]";
+const OUTSIDE_VALUES = [
+  `ImportDeclaration[importKind!='type']${OUTSIDE} > :matches(ImportDefaultSpecifier, ImportNamespaceSpecifier, ImportSpecifier[importKind!='type'])`,
+  `ImportDeclaration[specifiers.length=0]${OUTSIDE}`,
+  `ExportNamedDeclaration[source][exportKind!='type']${OUTSIDE} > ExportSpecifier[exportKind!='type']`,
+  `ExportAllDeclaration[exportKind!='type']${OUTSIDE}`,
+];
+
+// Values that mean nothing by themselves. The empty string is not one of them here: it is the ε symbol.
+const NEUTRAL_VALUES = ["Literal[value=' ']", "Literal[value='\\n']", "Literal[raw='0']", "Literal[raw='1']", "UnaryExpression[operator='-'] > Literal[raw='1']"];
+
 export default defineConfig(
   includeIgnoreFile(fileURLToPath(new URL(".gitignore", import.meta.url)), { gitignoreResolution: true }),
   {
@@ -24,6 +43,57 @@ export default defineConfig(
       ],
       // Cap source file size (ESLint docs default 300; 400 fits this focused lib).
       "max-lines": ["error", { max: 400, skipBlankLines: true, skipComments: true }],
+    },
+  },
+  {
+    // A finding is fixed, or its rule is changed in this file: no eslint-disable comments
+    linterOptions: { noInlineConfig: true },
+  },
+  {
+    files: ["src/**/*.ts"],
+    ignores: [`${CONSTANTS}/**`],
+    plugins: { local },
+    rules: {
+      "@typescript-eslint/no-magic-numbers": ["error", { ignore: [0, 1, -1], ignoreArrayIndexes: true, enforceConst: true }],
+      "local/no-module-scope-constant": ["error", { home: `${CONSTANTS}/` }],
+      // Read from the folder, so a new constant needs no change here
+      "local/no-constant-value": ["error", { values: constantValues(ROOT, CONSTANTS) }],
+    },
+  },
+  {
+    files: [`${CONSTANTS}/**/*.ts`],
+    plugins: { local },
+    rules: {
+      "local/require-constant-comment": "error",
+      "local/exact-constant-type": "error",
+      // No other type given with `as` or `<T>`; `as const` passes
+      "@typescript-eslint/consistent-type-assertions": ["error", { assertionStyle: "never" }],
+      // A value is UPPER_CASE. An enum-like object is PascalCase, and its members are UPPER_CASE.
+      "@typescript-eslint/naming-convention": [
+        "error",
+        { selector: "variable", format: ["UPPER_CASE", "PascalCase"] },
+        { selector: "objectLiteralProperty", format: ["UPPER_CASE"] },
+      ],
+      "no-restricted-syntax": [
+        "error",
+        ...["Program > VariableDeclaration", "Program > ExportNamedDeclaration > VariableDeclaration"].map((declaration) => ({
+          selector: `${declaration} > VariableDeclarator[id.name=/^[A-Z][a-z0-9]/]:not(:has(ObjectExpression))`,
+          message: "A PascalCase name is for an enum-like object. A value that is not one is named in UPPER_CASE.",
+        })),
+        ...OUTSIDE_VALUES.map((selector) => ({
+          selector,
+          message: "A constants file takes values only from another constants file, so that every module can import it. A type may come from anywhere.",
+        })),
+        ...NEUTRAL_VALUES.map((selector) => ({
+          selector: `Program > ExportNamedDeclaration > VariableDeclaration > VariableDeclarator > ${selector}`,
+          message: "A space, a line break, 0, 1 and -1 are neutral values, not decisions: write them where they are used.",
+        })),
+        {
+          // The folder is left out of coverage, so it holds values only
+          selector: ":matches(FunctionDeclaration, FunctionExpression, ArrowFunctionExpression, ClassDeclaration, ClassExpression)",
+          message: "A constants file holds values, not logic: a function or a class belongs in another module.",
+        },
+      ],
     },
   }
 );

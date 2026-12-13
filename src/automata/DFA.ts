@@ -1,6 +1,6 @@
 import { type FSA } from "../interfaces/FSA";
 import { type State, type Alphabet, type Transition } from "../components";
-import { ErrorCode } from "../globals/errors";
+import { ErrorCode } from "../constants/errors";
 import { checkStateDuplicates, isSubsetOf } from "../globals/globals";
 import { DFAUtils } from "../utils/DFAUtils";
 import { toDot } from "../utils/Digraph";

@@ -6,7 +6,7 @@ import { assert } from "chai";
 
 import { createFSA, simulateFSA, stepOnceFSA } from "../src/modules";
 import { Transition } from "../src/components";
-import { ErrorCode } from "../src/globals/errors";
+import { ErrorCode } from "../src/constants/errors";
 
 // Small deterministic generator, so every run sees the same machines
 function random(seed) {

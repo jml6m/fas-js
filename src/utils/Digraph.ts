@@ -1,5 +1,6 @@
 import { type State, type Transition } from "../components";
-import { EMPTY_SYMBOL, EPSILON } from "../globals/globals";
+import { DOT_IDENTIFIER, DOT_INDENT, DOT_KEYWORDS, DOT_LABEL_SEPARATOR, DOT_NUMERAL, DOT_START_MARKER, EPSILON } from "../constants/dot";
+import { EMPTY_SYMBOL } from "../constants/symbols";
 
 /*
  * DOT text for an automaton: the states that can be reached from the start state, a point that
@@ -12,22 +13,12 @@ import { EMPTY_SYMBOL, EPSILON } from "../globals/globals";
  * empty string is shown as ε, and a symbol that is itself "ε" is written `\ε`.
  */
 
-// DOT reads these as keywords in any letter case, so a state with one of these names is quoted
-const KEYWORDS = new Set(["node", "edge", "graph", "digraph", "subgraph", "strict"]);
-
-// The two unquoted forms DOT accepts. Non-ASCII characters are allowed in the first.
-const IDENTIFIER = /^[A-Za-z_\u0080-\u{10FFFF}][\w\u0080-\u{10FFFF}]*$/u;
-const NUMERAL = /^-?(\.[0-9]+|[0-9]+(\.[0-9]*)?)$/;
-
-const START_MARKER = "qi";
-const INDENT = " ".repeat(10);
-
 const quote = (text: string): string => `"${text.replace(/[\\"]/g, "\\$&")}"`;
 
 // String(): JavaScript callers can pass names and symbols that are not strings, numbers for example
 const id = (name: string): string => {
   const text = String(name);
-  const bare = NUMERAL.test(text) || (IDENTIFIER.test(text) && !KEYWORDS.has(text.toLowerCase()));
+  const bare = DOT_NUMERAL.test(text) || (DOT_IDENTIFIER.test(text) && !DOT_KEYWORDS.has(text.toLowerCase()));
   return bare ? text : quote(text);
 };
 
@@ -100,7 +91,7 @@ const startMarker = (states: Set<State>): string => {
   const names: Set<string> = new Set();
   for (const state of states) names.add(state.name);
 
-  let marker = START_MARKER;
+  let marker = DOT_START_MARKER;
   while (names.has(marker)) marker += "_";
   return marker;
 };
@@ -112,17 +103,17 @@ export const toDot = (states: Set<State>, tfunc: Set<Transition>, start: State, 
 
   const nodeLines = order.map(state => (accepts.has(state) ? `${id(state.name)} [shape = doublecircle];` : id(state.name)));
   const edgeLines = mergeEdges(tfunc, new Set(order)).map(
-    edge => `${id(edge.origin.name)} -> ${id(edge.dest.name)} [ label = ${quote(edge.symbols.sort().join(","))} ];`
+    edge => `${id(edge.origin.name)} -> ${id(edge.dest.name)} [ label = ${quote(edge.symbols.sort().join(DOT_LABEL_SEPARATOR))} ];`
   );
 
   return [
     "digraph fsa {",
-    INDENT + nodeLines.join("\n\t"),
-    INDENT + "rankdir=LR;",
-    INDENT + `node [shape = point ]; ${marker};`,
-    INDENT + "node [shape = circle];",
-    INDENT + `${marker} -> ${id(start.name)};`,
-    INDENT + edgeLines.join("\n\t"),
+    DOT_INDENT + nodeLines.join("\n\t"),
+    DOT_INDENT + "rankdir=LR;",
+    DOT_INDENT + `node [shape = point ]; ${marker};`,
+    DOT_INDENT + "node [shape = circle];",
+    DOT_INDENT + `${marker} -> ${id(start.name)};`,
+    DOT_INDENT + edgeLines.join("\n\t"),
     "      }",
     "      ",
   ].join("\n");

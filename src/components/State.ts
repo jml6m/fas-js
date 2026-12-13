@@ -1,4 +1,4 @@
-import { ErrorCode } from "../globals/errors";
+import { ErrorCode } from "../constants/errors";
 
 export class State {
   name: string;

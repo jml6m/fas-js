@@ -1,9 +1,5 @@
 import { type State } from "../components/State";
 
-// The input symbol of an ε (empty) transition, and how it is shown in a graph
-export const EMPTY_SYMBOL = "";
-export const EPSILON = "ε";
-
 // Array.isArray alone does not narrow a readonly array, so it is wrapped in a type guard
 const isList = <T>(value: T | readonly T[]): value is readonly T[] => Array.isArray(value);
 

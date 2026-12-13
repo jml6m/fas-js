@@ -1,5 +1,5 @@
 import type { TransitionInput } from "../utils/DFAUtils";
-import { EMPTY_SYMBOL } from "../globals/globals";
+import { EMPTY_SYMBOL } from "../constants/symbols";
 import { cloneDefinitionWithPrefix, mergeAlphabets } from "./fsaHelpers";
 import type { FSADefinition } from "./fsaHelpers";
 
