@@ -83,19 +83,18 @@ export class DFA implements FSA {
       const key: string = t.origin.name + t.dest.name;
       let _input: string = t.input;
       if (_input === EMPTY_SYMBOL) _input = EPSILON;
-      if (!pairs.has(key)) {
+      const _line = pairs.get(key);
+      if (_line === undefined) {
         pairs.set(key, t.origin.name + " -> " + t.dest.name + ' [ label = "' + _input + '" ];');
       } else {
         /*
          * To edit an existing line, split out the input(s), convert to number, sort them ascending, and add the new one
          */
-        let _line: string = pairs.get(key) as string;
         const _oldinput: string = _line.split('"')[1];
         const _toAdd: string[] = _oldinput.split(DOT_LABEL_SEPARATOR);
         _toAdd.push(_input);
         _toAdd.sort();
-        _line = _line.replace('"' + _oldinput + '"', '"' + _toAdd.toString() + '"');
-        pairs.set(key, _line);
+        pairs.set(key, _line.replace('"' + _oldinput + '"', '"' + _toAdd.toString() + '"'));
       }
     });
 
