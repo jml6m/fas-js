@@ -18,6 +18,7 @@ const NULLISH = "@typescript-eslint/prefer-nullish-coalescing";
 const GENERIC_CONSTRUCTOR = "@typescript-eslint/consistent-generic-constructors";
 const TYPE_DEFINITION = "@typescript-eslint/consistent-type-definitions";
 const INFERRABLE = "@typescript-eslint/no-inferrable-types";
+const UNNECESSARY_CONDITION = "@typescript-eslint/no-unnecessary-condition";
 
 const REPORTED = [
   // The form of a named function
@@ -54,6 +55,16 @@ const REPORTED = [
     code: "export function orElse(value: string | undefined, other: string): string {\n  return value == null ? other : value;\n}\n",
     rules: [NULLISH],
   },
+  {
+    name: "a check on a value that is always there",
+    code: "export function size(list: string[]): number {\n  if (!list) return 0;\n  return list.length;\n}\n",
+    rules: [UNNECESSARY_CONDITION],
+  },
+  {
+    name: "a comparison with null of a value that is never null",
+    code: "export function size(list: string[]): number {\n  if (list == null) return 0;\n  return list.length;\n}\n",
+    rules: [UNNECESSARY_CONDITION],
+  },
   // The style rules that need no types
   {
     name: "type arguments on the annotation instead of the constructor",
@@ -84,6 +95,14 @@ const ALLOWED = [
   {
     name: "an assertion that removes undefined, left as an assertion",
     code: "export function last(list: string[]): string {\n  return list.pop() as string;\n}\n",
+  },
+  {
+    name: "a check on a value read by index, which may not be there",
+    code: "export function first(list: string[]): string {\n  const [head] = list;\n  if (head === undefined) throw new RangeError();\n  return head;\n}\n",
+  },
+  {
+    name: "a check on a value read by key, which may not be there",
+    code: "export function countOf(counts: Record<string, number>, name: string): number {\n  const found = counts[name];\n  if (found === undefined) throw new RangeError();\n  return found;\n}\n",
   },
   { name: "an object type written as an interface", code: "export interface Pair {\n  left: string;\n  right: string;\n}\n" },
 ];

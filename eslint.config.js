@@ -58,6 +58,8 @@ export default defineConfig(
       "@typescript-eslint/explicit-module-boundary-types": "error",
       // T[] for a simple element type, Array<T> for anything longer
       "@typescript-eslint/array-type": ["error", { default: "array-simple" }],
+      // A check that can never matter is removed, or the type is corrected to say what can arrive
+      "@typescript-eslint/no-unnecessary-condition": "error",
       // It would turn `x as T` into `x!`, which is an assertion all the same
       "@typescript-eslint/non-nullable-type-assertion-style": "off",
     },

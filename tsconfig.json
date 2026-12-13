@@ -6,6 +6,7 @@
     "strict": true,
     "erasableSyntaxOnly": true,
     "noPropertyAccessFromIndexSignature": true,
+    "noUncheckedIndexedAccess": true,
     "declaration": true,
     "declarationMap": true,
     "sourceMap": true,

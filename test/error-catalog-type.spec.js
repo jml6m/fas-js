@@ -31,7 +31,8 @@ const SAMPLES = {
   wrongText: [`${IMPORT}export const code: "E-001" = ErrorCode.DUPLICATE_STATE_NAMES;\n`, [NOT_ASSIGNABLE]],
   assignment: [`${IMPORT}ErrorCode.DUPLICATE_STATE_NAMES = "E-999";\nexport {};\n`, [READ_ONLY_PROPERTY]],
   addedCode: [`${IMPORT}ErrorCode.ADDED_LATER = "E-999";\nexport {};\n`, [NO_SUCH_PROPERTY]],
-  widenedCatalog: ['const Widened: Readonly<Record<string, string>> = { FIRST: "E-001" };\nexport const code: string = Widened.FIRST;\n', [INDEX_SIGNATURE_ACCESS]],
+  widenedCatalog: ['const Widened: Readonly<Record<string, string>> = { FIRST: "E-001" };\nexport const code = Widened.FIRST;\n', [INDEX_SIGNATURE_ACCESS]],
+  widenedCatalogByKey: ['const Widened: Readonly<Record<string, string>> = { FIRST: "E-001" };\nexport const code: string = Widened["FIRST"];\n', [NOT_ASSIGNABLE]],
   anEnum: ["export enum Level { Low, High }\n", [NOT_ERASABLE]],
 };
 
@@ -108,12 +109,17 @@ describe("The error catalog's type", function () {
     it("are switched on in tsconfig.json", function () {
       const options = compilerOptions();
       assert.isTrue(options.noPropertyAccessFromIndexSignature);
+      assert.isTrue(options.noUncheckedIndexedAccess);
       assert.isTrue(options.erasableSyntaxOnly);
       assert.isTrue(options.strict);
     });
 
     it("make a catalog that lost its member names fail to compile where a member is read with a dot", function () {
       expectSample("widenedCatalog");
+    });
+
+    it("make a member read by key from such a catalog possibly missing", function () {
+      expectSample("widenedCatalogByKey");
     });
 
     it("refuse an enum", function () {

@@ -2,12 +2,14 @@ import { type State } from "../components/State";
 
 // Count number of instances for each string in an array - returns key/val pairs
 export function count(names: string[]): Record<string, number> {
-  return names.reduce((a, b) => Object.assign(a, { [b]: (a[b] || 0) + 1 }), {} as Record<string, number>);
+  return names.reduce((a, b) => Object.assign(a, { [b]: (a[b] ?? 0) + 1 }), {} as Record<string, number>);
 }
 
 // Returns keys with value > 1
 export function duplicates(dict: Record<string, number>): string[] {
-  return Object.keys(dict).filter(a => dict[a] > 1);
+  return Object.entries(dict)
+    .filter(([, instances]) => instances > 1)
+    .map(([name]) => name);
 }
 
 // Equality function for Arrays containing primitive typed values

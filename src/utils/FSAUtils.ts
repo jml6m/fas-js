@@ -17,9 +17,10 @@ export const FSAUtils = (() => {
   /*
    * Private methods
    */
-  function receiveInputDFA(dfa: InstanceType<typeof DFA>, input: string, state: State): State {
+  // `state` is undefined when the caller passed an empty array of states
+  function receiveInputDFA(dfa: InstanceType<typeof DFA>, input: string, state: State | undefined): State {
     if (!dfa.getAlphabet().sigma.includes(input)) throw new Error(ErrorCode.INVALID_INPUT_CHAR);
-    if (!dfa.getStates().has(state)) throw new Error(ErrorCode.INPUT_STATE_NOT_FOUND);
+    if (state === undefined || !dfa.getStates().has(state)) throw new Error(ErrorCode.INPUT_STATE_NOT_FOUND);
 
     const path = Array.from(dfa.getTFunc()).find(obj => {
       return obj.origin === state && obj.input === input;
@@ -48,15 +49,7 @@ export const FSAUtils = (() => {
       path = path.concat(_addToPath);
     }
 
-    const resultArr: State[] = [];
-    if (path.length > 1) {
-      for (const _s of path) resultArr.push(_s.dest);
-    } else if (path.length === 1) {
-      resultArr.push(path[0].dest);
-    } else {
-      // No valid transition found, returning empty set
-      return new Set<State>();
-    }
+    const resultArr: State[] = path.map(_t => _t.dest);
 
     // Empty transitions on result set
     const retSet: Set<State> = new Set<State>(populateEpsilons(nfa.getTFunc(), resultArr));
@@ -84,9 +77,8 @@ export const FSAUtils = (() => {
           if (state.length > 1) {
             console.error("State array can only contain one state for DFAs");
             throw new Error(ErrorCode.INVALID_STATE_ARRAY);
-          } else {
-            state = state[0];
           }
+          return receiveInputDFA(fsa as InstanceType<typeof DFA>, input, state[0]);
         }
         return receiveInputDFA(fsa as InstanceType<typeof DFA>, input, state);
       }

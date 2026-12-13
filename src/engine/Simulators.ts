@@ -47,7 +47,7 @@ export function stepOnceFSA(
     for (const state of fsa.getStates().values()) {
       if (qin === state.name) prevState = state;
     }
-    if (!prevState || (Array.isArray(prevState) && prevState.length === 0))
+    if (Array.isArray(prevState) && prevState.length === 0)
       throw new Error(ErrorCode.INVALID_STATE_NAME);
   } else {
     prevState = [];

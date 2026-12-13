@@ -69,7 +69,7 @@ function subsetWitness(members: State[]): readonly string[] {
 }
 
 /** Powerset (subset) construction with ε-closure. Requires an NFA (enforced by type and runtime class check). */
-export function subsetConstruction(nfa: NFA): SubsetConstructionResult {
+export function subsetConstruction(nfa: NFA | null | undefined): SubsetConstructionResult {
   if (nfa == null) {
     throw new TypeError("subsetConstruction received nullish input");
   }

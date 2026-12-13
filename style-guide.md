@@ -20,6 +20,12 @@ which read the types the compiler works out. On top of them:
 - **`===` and `!==`**, except against `null`, where `== null` covers `undefined` as well.
 - **`T[]` for a simple element type** (`string[]`, `State[]`), **`Array<T>` for anything longer**
   (`Array<string | number>`).
+- **A read by index or key may find nothing** (`noUncheckedIndexedAccess`): `list[0]` and
+  `record[key]` are `T | undefined`, and the code says what happens then. Where the entry is always
+  there, write the code so that the compiler can see it (destructure, iterate the entries) instead
+  of asserting it.
+- **No check that can never matter.** A condition the types rule out is removed, or the type is
+  corrected to say what can really arrive.
 - A type assertion stays an assertion: `value as T` is not rewritten to `value!`.
 
 The rule sets bring the rest, with automatic fixes for most of it: an object type is an
