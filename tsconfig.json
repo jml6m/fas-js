@@ -5,6 +5,7 @@
     "moduleResolution": "bundler",
     "strict": true,
     "erasableSyntaxOnly": true,
+    "noPropertyAccessFromIndexSignature": true,
     "declaration": true,
     "declarationMap": true,
     "sourceMap": true,

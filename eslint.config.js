@@ -65,8 +65,19 @@ export default defineConfig(
     plugins: { local },
     rules: {
       "local/require-constant-comment": "error",
+      "local/exact-constant-type": "error",
+      // A value is UPPER_CASE. An enum-like object is PascalCase, and its members are UPPER_CASE.
+      "@typescript-eslint/naming-convention": [
+        "error",
+        { selector: "variable", format: ["UPPER_CASE", "PascalCase"] },
+        { selector: "objectLiteralProperty", format: ["UPPER_CASE"] },
+      ],
       "no-restricted-syntax": [
         "error",
+        ...["Program > VariableDeclaration", "Program > ExportNamedDeclaration > VariableDeclaration"].map((declaration) => ({
+          selector: `${declaration} > VariableDeclarator[id.name=/^[A-Z][a-z0-9]/]:not(:has(ObjectExpression))`,
+          message: "A PascalCase name is for an enum-like object. A value that is not one is named in UPPER_CASE.",
+        })),
         ...OUTSIDE_VALUES.map((selector) => ({
           selector,
           message: "A constants file takes values only from another constants file, so that every module can import it. A type may come from anywhere.",
