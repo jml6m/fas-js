@@ -16,7 +16,7 @@ export class DFA implements FSA {
 
   // Intermediary attributes used in constructor
   #paths: Map<State, Set<string>>; // States mapped to each member of Σ, will be empty after constructor returns
-  #links: Map<string, Set<string>> = new Map(); // State names mapped to their dest state names
+  #links = new Map<string, Set<string>>(); // State names mapped to their dest state names
   #utils: typeof DFAUtils;
 
   constructor(
@@ -78,8 +78,8 @@ export class DFA implements FSA {
     for (const state of this.#accepts) acceptArr.push(state.name);
 
     // Duplicate origin/dest combinations should share a line
-    const pairs: Map<string, string> = new Map();
-    (Object.values([...this.#tfunc]) as Transition[]).map(function (t: Transition) {
+    const pairs = new Map<string, string>();
+    [...this.#tfunc].map(function (t: Transition) {
       const key: string = t.origin.name + t.dest.name;
       let _input: string = t.input;
       if (_input === EMPTY_SYMBOL) _input = EPSILON;
@@ -100,11 +100,10 @@ export class DFA implements FSA {
 
     // return template literal
     return `digraph fsa {
-          ${(Object.values(
-            this.#utils.determineStateOrder(this.#links, this.#tfunc, this.#states, this.#start, this.#accepts)
-          ) as string[])
+          ${this.#utils
+            .determineStateOrder(this.#links, this.#tfunc, this.#states, this.#start, this.#accepts)
             .map(function (str: string) {
-              if (acceptArr.indexOf(str) !== -1) return str + " [shape = doublecircle];";
+              if (acceptArr.includes(str)) return str + " [shape = doublecircle];";
               else return str;
             })
             .join("\n\t")}
@@ -112,11 +111,7 @@ export class DFA implements FSA {
           node [shape = point ]; qi;
           node [shape = circle];
           qi -> ${this.#start.name};
-          ${(Object.values([...pairs]) as [string, string][])
-            .map(function ([, val]) {
-              return val;
-            })
-            .join("\n\t")}
+          ${[...pairs.values()].join("\n\t")}
       }
       `;
   }

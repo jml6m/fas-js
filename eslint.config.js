@@ -46,6 +46,23 @@ export default defineConfig(
     },
   },
   {
+    // Rules that read the types, and the style rules: how src/ is written (style-guide.md)
+    files: ["src/**/*.ts"],
+    extends: [tseslint.configs.recommendedTypeChecked, tseslint.configs.stylisticTypeChecked],
+    languageOptions: { parserOptions: { projectService: true, tsconfigRootDir: ROOT } },
+    rules: {
+      // A named function is a declaration; an arrow function is for a callback, or where the name has a type annotation
+      "func-style": ["error", "declaration", { allowTypeAnnotation: true }],
+      // === and !==, except against null, where == covers undefined as well
+      eqeqeq: ["error", "always", { null: "ignore" }],
+      "@typescript-eslint/explicit-module-boundary-types": "error",
+      // T[] for a simple element type, Array<T> for anything longer
+      "@typescript-eslint/array-type": ["error", { default: "array-simple" }],
+      // It would turn `x as T` into `x!`, which is an assertion all the same
+      "@typescript-eslint/non-nullable-type-assertion-style": "off",
+    },
+  },
+  {
     // A finding is fixed, or its rule is changed in this file: no eslint-disable comments
     linterOptions: { noInlineConfig: true },
   },

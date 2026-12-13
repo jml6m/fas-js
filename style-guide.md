@@ -6,6 +6,27 @@ Rules for the code in `src/` that go beyond formatting. Each one is enforced by 
 Inline `eslint-disable` comments are switched off: when a rule is wrong for a case, the rule is
 changed, in a reviewed change to the configuration.
 
+## Functions and types
+
+The base is typescript-eslint's `recommended-type-checked` and `stylistic-type-checked` rule sets,
+which read the types the compiler works out. On top of them:
+
+- **A named function is a function declaration**, at module scope and inside another function:
+  `export function toSymbols(w: string): string[] { ... }`, not `export const toSymbols = (...) =>`.
+  An arrow function is for a callback, or where the name needs a type annotation
+  (`const isBlank: Check = (text) => ...`).
+- **An exported function or method states its return type**, so that what a module promises does
+  not change when its body does.
+- **`===` and `!==`**, except against `null`, where `== null` covers `undefined` as well.
+- **`T[]` for a simple element type** (`string[]`, `State[]`), **`Array<T>` for anything longer**
+  (`Array<string | number>`).
+- A type assertion stays an assertion: `value as T` is not rewritten to `value!`.
+
+The rule sets bring the rest, with automatic fixes for most of it: an object type is an
+`interface`, type arguments go on the constructor (`new Map<string, State>()`), `includes()`
+instead of `indexOf() !== -1`, `??` instead of a null check with a fallback, and no annotation or
+assertion that repeats what the compiler already knows.
+
 ## Constants
 
 1. **A constant names a decision, not a value.** The test: if the value changed, would every use

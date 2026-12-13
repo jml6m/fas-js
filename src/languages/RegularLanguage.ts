@@ -12,6 +12,7 @@ import { instanceOf } from "../globals/globals";
 import {
   buildFromDefinition,
   exportFSADefinition,
+  type FSADefinition,
   languageAlphabetSymbols,
 } from "./fsaHelpers";
 import { LanguageOperations } from "./LanguageOperations";
@@ -53,7 +54,7 @@ export class RegularLanguage extends Language {
     return languageAlphabetSymbols(this.#automaton);
   }
 
-  toDefinition() {
+  toDefinition(): FSADefinition {
     return exportFSADefinition(this.#automaton);
   }
 

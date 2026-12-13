@@ -2,13 +2,13 @@ import { type FSA } from "../interfaces/FSA";
 import { DESTINATION_SEPARATOR, EMPTY_SYMBOL } from "../constants/symbols";
 import type { TransitionInput } from "../utils/DFAUtils";
 
-export type FSADefinition = {
+export interface FSADefinition {
   states: string[];
   alphabet: string[];
   transitions: TransitionInput[];
   start: string;
   accepts: string[];
-};
+}
 
 export function languageAlphabetSymbols(fsa: FSA): string[] {
   return fsa
@@ -56,7 +56,9 @@ export function exportFSADefinition(fsa: FSA): FSADefinition {
 }
 
 export function cloneDefinitionWithPrefix(definition: FSADefinition, prefix: string): FSADefinition {
-  const mapName = (name: string) => `${prefix}${name}`;
+  function mapName(name: string): string {
+    return `${prefix}${name}`;
+  }
 
   return {
     states: definition.states.map(mapName),
@@ -76,7 +78,7 @@ export function cloneDefinitionWithPrefix(definition: FSADefinition, prefix: str
 
 import { createFSA } from "../utils/FSAUtils";
 
-export function buildFromDefinition(definition: FSADefinition) {
+export function buildFromDefinition(definition: FSADefinition): FSA {
   return createFSA(
     definition.states,
     definition.alphabet,

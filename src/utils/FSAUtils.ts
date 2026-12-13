@@ -18,7 +18,7 @@ export const FSAUtils = (() => {
    * Private methods
    */
   function receiveInputDFA(dfa: InstanceType<typeof DFA>, input: string, state: State): State {
-    if (dfa.getAlphabet().sigma.indexOf(input) === -1) throw new Error(ErrorCode.INVALID_INPUT_CHAR);
+    if (!dfa.getAlphabet().sigma.includes(input)) throw new Error(ErrorCode.INVALID_INPUT_CHAR);
     if (!dfa.getStates().has(state)) throw new Error(ErrorCode.INPUT_STATE_NOT_FOUND);
 
     const path = Array.from(dfa.getTFunc()).find(obj => {
@@ -31,7 +31,7 @@ export const FSAUtils = (() => {
 
   function receiveInputNFA(nfa: InstanceType<typeof NFA>, input: string, state: State[]): Set<State> {
     let path: Transition[] = [];
-    if (nfa.getAlphabet().sigma.indexOf(input) === -1) throw new Error(ErrorCode.INVALID_INPUT_CHAR);
+    if (!nfa.getAlphabet().sigma.includes(input)) throw new Error(ErrorCode.INVALID_INPUT_CHAR);
 
     // Empty transitions
     state = populateEpsilons(nfa.getTFunc(), state);
@@ -77,8 +77,8 @@ export const FSAUtils = (() => {
 
     receiveInput(fsa: FSA, input: string, state: State | State[]): State | Set<State> {
       if (instanceOf(NFA, fsa)) {
-        if (instanceOf(State, state)) return receiveInputNFA(fsa as InstanceType<typeof NFA>, input, [state]);
-        else return receiveInputNFA(fsa as InstanceType<typeof NFA>, input, state);
+        if (instanceOf(State, state)) return receiveInputNFA(fsa, input, [state]);
+        else return receiveInputNFA(fsa, input, state);
       } else {
         if (Array.isArray(state)) {
           if (state.length > 1) {
@@ -97,15 +97,15 @@ export const FSAUtils = (() => {
 })();
 
 // Creates a DFA from the inputs createFSA has converted
-const createDFA = (
+function createDFA(
   states: Map<string, State>,
   alphabet: Alphabet,
   transitions: TransitionInput[],
   start: State,
   accepts: Set<State>
-): InstanceType<typeof DFA> => {
+): InstanceType<typeof DFA> {
   // Convert transition array to Set<Transition>
-  const _tfunc: Set<Transition> = new Set();
+  const _tfunc = new Set<Transition>();
   for (const tr of transitions) {
     if (!tr.from || !tr.to || !tr.input) throw new Error(ErrorCode.INVALID_TRANSITION_OBJECT);
     const fromVal: State = getOrDefault(states, tr.from, null as unknown as State);
@@ -113,18 +113,18 @@ const createDFA = (
     _tfunc.add(new Transition(fromVal, toVal, tr.input));
   }
   return new DFA(new Set(states.values()), alphabet, _tfunc, start, accepts);
-};
+}
 
 // Creates an NFA from the inputs createFSA has converted
-const createNFA = (
+function createNFA(
   states: Map<string, State>,
   alphabet: Alphabet,
   transitions: TransitionInput[],
   start: State,
   accepts: Set<State>
-): InstanceType<typeof NFA> => {
+): InstanceType<typeof NFA> {
   // Convert transition array to Set<NFATransition>
-  const _tfunc: Set<NFATransition> = new Set();
+  const _tfunc = new Set<NFATransition>();
   for (const tr of transitions) {
     if (!tr.from || !tr.to || (!tr.input && tr.input !== EMPTY_SYMBOL))
       throw new Error(ErrorCode.INVALID_TRANSITION_OBJECT);
@@ -139,18 +139,18 @@ const createNFA = (
     _tfunc.add(new NFATransition(fromVal, destStates, tr.input));
   }
   return new NFA(new Set(states.values()), alphabet, _tfunc, start, accepts);
-};
+}
 
 // Global export method for creating FSA
-export const createFSA = (
+export function createFSA(
   states: string | string[],
   alphabet: string | string[],
   transitions: TransitionInput | TransitionInput[],
   start: string,
   accepts: string | string[]
-): FSA => {
+): FSA {
   // Type check and conversion for states
-  const _states: Map<string, State> = new Map();
+  const _states = new Map<string, State>();
   if (typeof states === "string") {
     _states.set(states, new State(states));
   } else if (Array.isArray(states)) {
@@ -166,7 +166,7 @@ export const createFSA = (
   if (typeof start !== "string") throw new TypeError(String(start));
   const _start: State = getOrDefault(_states, start, null as unknown as State);
 
-  const _accepts: Set<State> = new Set();
+  const _accepts = new Set<State>();
   if (typeof accepts === "string") {
     if (_states.has(accepts)) _accepts.add(getOrDefault(_states, accepts, null as unknown as State));
   } else if (Array.isArray(accepts)) {
@@ -188,8 +188,8 @@ export const createFSA = (
   else throw new TypeError(String(transitions));
 
   for (const tr of transitionList) {
-    if (tr.to.indexOf(DESTINATION_SEPARATOR) != -1 || tr.input === EMPTY_SYMBOL)
+    if (tr.to.includes(DESTINATION_SEPARATOR) || tr.input === EMPTY_SYMBOL)
       return createNFA(_states, _alphabet, transitionList, _start, _accepts);
   }
   return createDFA(_states, _alphabet, transitionList, _start, _accepts);
-};
+}

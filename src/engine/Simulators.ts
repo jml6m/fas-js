@@ -12,25 +12,25 @@ import { simulateNFA } from "./NFASimulators";
  * `DFASimulators.ts` / `NFASimulators.ts` (locked). This file is an open dispatch
  * index for `simulateFSA` / `stepOnceFSA` — new automaton kinds wire in here.
  */
-export const simulateFSA = (
+export function simulateFSA(
   w: string | string[],
   fsa: FSA,
-  logging: boolean = false,
-  returnEndState: boolean = false
-): boolean | string | string[] => {
+  logging = false,
+  returnEndState = false
+): boolean | string | string[] {
   if (instanceOf(NFA, fsa)) {
-    return simulateNFA(w, fsa as InstanceType<typeof NFA>, new FSAUtils(NFA), logging, returnEndState);
+    return simulateNFA(w, fsa, new FSAUtils(NFA), logging, returnEndState);
   } else {
     return simulateDFA(w, fsa as InstanceType<typeof DFA>, new FSAUtils(DFA), logging, returnEndState);
   }
-};
+}
 
-export const stepOnceFSA = (
+export function stepOnceFSA(
   w: string,
   qin: string | string[],
   fsa: FSA,
-  logging: boolean = false
-): string | string[] => {
+  logging = false
+): string | string[] {
   if (typeof w !== "string") {
     if (logging) console.error("Input w was invalid type: %O", w);
     throw new TypeError();
@@ -74,4 +74,4 @@ export const stepOnceFSA = (
     }
     return retArray;
   }
-};
+}
