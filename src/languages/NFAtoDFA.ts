@@ -1,4 +1,4 @@
-import { type State } from "../components/State";
+import type { State } from "../components/State";
 import type { FSA } from "../interfaces/FSA";
 import { NFA } from "../automata";
 import type { TransitionInput } from "../utils/DFAUtils";
@@ -68,12 +68,8 @@ function subsetWitness(members: State[]): readonly string[] {
   return members.map(state => state.name).sort();
 }
 
-/** Powerset (subset) construction with ε-closure. Requires an NFA (enforced by type and runtime class check). */
-export function subsetConstruction(nfa: NFA | null | undefined): SubsetConstructionResult {
-  if (nfa == null) {
-    throw new TypeError("subsetConstruction received nullish input");
-  }
-
+/** Powerset (subset) construction with ε-closure. Requires an NFA: a DFA has the same shape, so the class is checked. */
+export function subsetConstruction(nfa: NFA): SubsetConstructionResult {
   if (!instanceOf(NFA, nfa)) {
     throw new TypeError("subsetConstruction requires an NFA");
   }

@@ -1,4 +1,4 @@
-import { type State } from "../components/State";
+import type { State } from "../components/State";
 
 // Count number of instances for each string in an array - returns key/val pairs
 export function count(names: string[]): Record<string, number> {

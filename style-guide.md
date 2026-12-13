@@ -24,8 +24,13 @@ which read the types the compiler works out. On top of them:
   `record[key]` are `T | undefined`, and the code says what happens then. Where the entry is always
   there, write the code so that the compiler can see it (destructure, iterate the entries) instead
   of asserting it.
-- **No check that can never matter.** A condition the types rule out is removed, or the type is
-  corrected to say what can really arrive.
+- **No check for a value the types rule out.** The check is removed. A parameter gets a wider type
+  (`State | undefined`) only when a caller in the library really passes the wider value, never to
+  keep a check. What a JavaScript caller may pass by mistake is checked once, in the public
+  functions.
+- **Types are imported in a statement of their own:** `import type { State } from "./State"`, and
+  a module that gives both has two statements, one for its values and one for its types. Never
+  `import { type State }`. The same for exports.
 - **A private field that is never assigned outside the constructor is `readonly`.** A field whose
   value does not depend on a constructor parameter is initialised where it is declared; one that
   does is declared with its type and assigned in the constructor.

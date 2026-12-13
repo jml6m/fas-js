@@ -1,6 +1,6 @@
 import { ErrorCode } from "../constants/errors";
 import { EMPTY_SYMBOL } from "../constants/symbols";
-import { type State, type Alphabet, type Transition } from "../components";
+import type { State, Alphabet, Transition } from "../components";
 import { getOrDefault } from "../globals/globals";
 
 export class DFAUtils {

@@ -1,5 +1,5 @@
 import { DFAUtils } from "./DFAUtils";
-import { type State, type Transition, type Alphabet } from "../components";
+import type { State, Transition, Alphabet } from "../components";
 import { ErrorCode } from "../constants/errors";
 import { EMPTY_SYMBOL } from "../constants/symbols";
 

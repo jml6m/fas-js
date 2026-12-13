@@ -1,4 +1,4 @@
-import { type State } from "./State";
+import type { State } from "./State";
 
 export class NFATransition {
   origin: State;

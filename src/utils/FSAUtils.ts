@@ -1,10 +1,10 @@
 import { ErrorCode } from "../constants/errors";
 import { DESTINATION_SEPARATOR, EMPTY_SYMBOL } from "../constants/symbols";
 import { instanceOf, getOrDefault } from "../globals/globals";
-import { type FSA } from "../interfaces/FSA";
+import type { FSA } from "../interfaces/FSA";
 import { State, Transition, Alphabet, NFATransition } from "../components";
 import { DFA, NFA } from "../automata";
-import { type TransitionInput } from "./DFAUtils";
+import type { TransitionInput } from "./DFAUtils";
 import { NFAUtils } from "./NFAUtils";
 
 export type { TransitionInput };

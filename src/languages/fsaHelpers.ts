@@ -1,4 +1,4 @@
-import { type FSA } from "../interfaces/FSA";
+import type { FSA } from "../interfaces/FSA";
 import { DESTINATION_SEPARATOR, EMPTY_SYMBOL } from "../constants/symbols";
 import type { TransitionInput } from "../utils/DFAUtils";
 

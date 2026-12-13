@@ -1,5 +1,5 @@
-import { type FSA } from "../interfaces/FSA";
-import { type State, type Alphabet, type Transition } from "../components";
+import type { FSA } from "../interfaces/FSA";
+import type { State, Alphabet, Transition } from "../components";
 import { ErrorCode } from "../constants/errors";
 import { EPSILON, DOT_LABEL_SEPARATOR } from "../constants/dot";
 import { EMPTY_SYMBOL } from "../constants/symbols";

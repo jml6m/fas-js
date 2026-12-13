@@ -21,6 +21,7 @@ const INFERRABLE = "@typescript-eslint/no-inferrable-types";
 const UNNECESSARY_CONDITION = "@typescript-eslint/no-unnecessary-condition";
 const RESTRICTED_SYNTAX = "no-restricted-syntax";
 const READONLY = "@typescript-eslint/prefer-readonly";
+const TYPE_IMPORT = "@typescript-eslint/consistent-type-imports";
 
 const REPORTED = [
   // The form of a named function
@@ -98,6 +99,26 @@ const REPORTED = [
     code: "export class Registry {\n  #names = new Set<string>();\n\n  has(name: string): boolean {\n    return this.#names.has(name);\n  }\n}\n",
     rules: [READONLY],
   },
+  {
+    name: "an import used only as a type, not marked",
+    code: 'import { State } from "../components/State";\n\nexport function names(states: State[]): string[] {\n  return states.map((state) => state.name);\n}\n',
+    rules: [TYPE_IMPORT],
+  },
+  {
+    name: "a type marked inside the braces of an import",
+    code: 'import { type State } from "../components/State";\n\nexport function names(states: State[]): string[] {\n  return states.map((state) => state.name);\n}\n',
+    rules: [RESTRICTED_SYNTAX],
+  },
+  {
+    name: "a type imported in the same statement as a value",
+    code: 'import { type Alphabet, State } from "../components";\n\nexport function first(alphabet: Alphabet): State {\n  return new State(alphabet.sigma.join());\n}\n',
+    rules: [RESTRICTED_SYNTAX],
+  },
+  {
+    name: "a type marked inside the braces of an export",
+    code: 'import type { State } from "../components/State";\n\nexport { type State };\n',
+    rules: [RESTRICTED_SYNTAX],
+  },
   { name: "an object type written as a type alias", code: "export type Pair = { left: string; right: string };\n", rules: [TYPE_DEFINITION] },
   {
     name: "a type annotation on a parameter with a literal default",
@@ -146,6 +167,14 @@ const ALLOWED = [
   {
     name: "a private field that a method assigns",
     code: "export class Counter {\n  #count: number;\n\n  constructor(start: number) {\n    this.#count = start;\n  }\n\n  next(): number {\n    this.#count += 1;\n    return this.#count;\n  }\n}\n",
+  },
+  {
+    name: "a type and a value from one module, each in its own statement",
+    code: 'import { State } from "../components";\nimport type { Alphabet } from "../components";\n\nexport function first(alphabet: Alphabet): State {\n  return new State(alphabet.sigma.join());\n}\n',
+  },
+  {
+    name: "a type exported in a statement of its own",
+    code: 'import type { State } from "../components/State";\n\nexport type { State };\n',
   },
   { name: "an object type written as an interface", code: "export interface Pair {\n  left: string;\n  right: string;\n}\n" },
 ];
