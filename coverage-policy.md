@@ -17,7 +17,7 @@ High coverage on language algorithms means fixture instances were exercised, not
 
 ## CI config
 
-See [`.c8rc.json`](.c8rc.json) — all four metrics at 90%. Interface-only files and barrel `index.ts` re-exports are excluded.
+See [`.c8rc.json`](.c8rc.json) — all four metrics at 90%. Interface-only files, barrel `index.ts` re-exports and the constants folder (`src/constants/`, values only: ESLint refuses a function or a class there) are excluded.
 
 ### Coverage scope excludes `scripts/`
 

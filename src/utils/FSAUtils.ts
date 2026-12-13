@@ -1,4 +1,5 @@
 import { ErrorCode } from "../constants/errors";
+import { DESTINATION_SEPARATOR, EMPTY_SYMBOL } from "../constants/symbols";
 import { instanceOf, getOrDefault } from "../globals/globals";
 import { type FSA } from "../interfaces/FSA";
 import { State, Transition, Alphabet, NFATransition } from "../components";
@@ -36,7 +37,7 @@ export const FSAUtils = (() => {
     state = populateEpsilons(nfa.getTFunc(), state);
 
     // For ε input, return states already determined
-    if (input === "") return new Set<State>(state);
+    if (input === EMPTY_SYMBOL) return new Set<State>(state);
 
     // Looking at all origin states, based on input char, determine set of destination states
     for (const _s of state) {
@@ -125,10 +126,10 @@ const createNFA = (
   // Convert transition array to Set<NFATransition>
   const _tfunc: Set<NFATransition> = new Set();
   for (const tr of transitions) {
-    if (!tr.from || !tr.to || (!tr.input && tr.input !== ""))
+    if (!tr.from || !tr.to || (!tr.input && tr.input !== EMPTY_SYMBOL))
       throw new Error(ErrorCode.INVALID_TRANSITION_OBJECT);
     const fromVal: State = getOrDefault(states, tr.from, null as unknown as State);
-    const toVal: string[] = tr.to.split(",");
+    const toVal: string[] = tr.to.split(DESTINATION_SEPARATOR);
 
     const destStates: State[] = [];
     toVal.forEach(_dest => {
@@ -187,7 +188,7 @@ export const createFSA = (
   else throw new TypeError(String(transitions));
 
   for (const tr of transitionList) {
-    if (tr.to.indexOf(",") != -1 || tr.input === "")
+    if (tr.to.indexOf(DESTINATION_SEPARATOR) != -1 || tr.input === EMPTY_SYMBOL)
       return createNFA(_states, _alphabet, transitionList, _start, _accepts);
   }
   return createDFA(_states, _alphabet, transitionList, _start, _accepts);

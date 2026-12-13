@@ -1,4 +1,5 @@
 import { type FSA } from "../interfaces/FSA";
+import { DESTINATION_SEPARATOR, EMPTY_SYMBOL } from "../constants/symbols";
 import type { TransitionInput } from "../utils/DFAUtils";
 
 export type FSADefinition = {
@@ -12,7 +13,7 @@ export type FSADefinition = {
 export function languageAlphabetSymbols(fsa: FSA): string[] {
   return fsa
     .getAlphabet()
-    .sigma.filter(symbol => symbol !== "")
+    .sigma.filter(symbol => symbol !== EMPTY_SYMBOL)
     .sort();
 }
 
@@ -40,7 +41,7 @@ export function exportFSADefinition(fsa: FSA): FSADefinition {
     const [from, input] = key.split("\0");
     transitions.push({
       from,
-      to: [...destinations].sort().join(","),
+      to: [...destinations].sort().join(DESTINATION_SEPARATOR),
       input,
     });
   }
@@ -65,9 +66,9 @@ export function cloneDefinitionWithPrefix(definition: FSADefinition, prefix: str
     transitions: definition.transitions.map(transition => ({
       from: mapName(transition.from),
       to: transition.to
-        .split(",")
+        .split(DESTINATION_SEPARATOR)
         .map(part => mapName(part.trim()))
-        .join(","),
+        .join(DESTINATION_SEPARATOR),
       input: transition.input,
     })),
   };

@@ -1,4 +1,5 @@
 import { ErrorCode } from "../constants/errors";
+import { EMPTY_SYMBOL } from "../constants/symbols";
 import { type State, type Alphabet, type Transition } from "../components";
 import { getOrDefault } from "../globals/globals";
 
@@ -133,7 +134,7 @@ export class DFAUtils {
 
   // DFA does not allow empty symbol
   static isValidInputChar(input: string, _alph: Alphabet): boolean {
-    if (input === "") return false;
+    if (input === EMPTY_SYMBOL) return false;
     return _alph.sigma.indexOf(input) !== -1;
   }
 }

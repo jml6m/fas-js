@@ -20,6 +20,9 @@ npm run health:dead  # knip (unused files fatal; unused exports warn)
 - Coverage floor: **90%**. Policy in [`coverage-policy.md`](coverage-policy.md).
 - Guard scripts under `scripts/check-*.mjs` must have a matching `test/check-*.spec.js`
   (`check:security`).
+- Constant values live in `src/constants/`: read [style-guide.md](style-guide.md#constants) before
+  adding or using one. ESLint and the compiler enforce every rule there, and there are no
+  `eslint-disable` comments: fix the finding, or change the rule in `eslint.config.js`.
 - Single Mocha file: `cross-env NODE_OPTIONS=--import=tsx npx mocha "test/foo.spec.js"`.
 - Don't change `version` in `package.json`.
 

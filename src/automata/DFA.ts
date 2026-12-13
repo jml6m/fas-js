@@ -1,7 +1,9 @@
 import { type FSA } from "../interfaces/FSA";
 import { type State, type Alphabet, type Transition } from "../components";
 import { ErrorCode } from "../constants/errors";
-import { checkStateDuplicates, getOrDefault, isSubsetOf } from "../globals/globals";
+import { EPSILON, DOT_LABEL_SEPARATOR } from "../constants/dot";
+import { EMPTY_SYMBOL } from "../constants/symbols";
+import { checkStateDuplicates, isSubsetOf } from "../globals/globals";
 import { DFAUtils } from "../utils/DFAUtils";
 
 export class DFA implements FSA {
@@ -80,20 +82,19 @@ export class DFA implements FSA {
     (Object.values([...this.#tfunc]) as Transition[]).map(function (t: Transition) {
       const key: string = t.origin.name + t.dest.name;
       let _input: string = t.input;
-      if (_input === "") _input = "ε";
-      if (!pairs.has(key)) {
+      if (_input === EMPTY_SYMBOL) _input = EPSILON;
+      const _line = pairs.get(key);
+      if (_line === undefined) {
         pairs.set(key, t.origin.name + " -> " + t.dest.name + ' [ label = "' + _input + '" ];');
       } else {
         /*
          * To edit an existing line, split out the input(s), convert to number, sort them ascending, and add the new one
          */
-        let _line: string = getOrDefault(pairs, key, "");
         const _oldinput: string = _line.split('"')[1];
-        const _toAdd: string[] = _oldinput.split(",");
+        const _toAdd: string[] = _oldinput.split(DOT_LABEL_SEPARATOR);
         _toAdd.push(_input);
         _toAdd.sort();
-        _line = _line.replace('"' + _oldinput + '"', '"' + _toAdd.toString() + '"');
-        pairs.set(key, _line);
+        pairs.set(key, _line.replace('"' + _oldinput + '"', '"' + _toAdd.toString() + '"'));
       }
     });
 
