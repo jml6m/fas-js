@@ -49,9 +49,6 @@ const INVALID = [
   ['const A = "a", B = "b";', ["A", "B"]],
   ['const A = "a", b = helper();', ["A"]],
   ['const [first] = ["a", "b"];', ["(destructured)"]],
-  ['enum Colour { Red = "red" }', ["Colour"]],
-  ["export enum Level { Low, High }", ["Level"]],
-  ["const enum Level { Low, High }", ["Level"]],
 ];
 
 const VALID = [

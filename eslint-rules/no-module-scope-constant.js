@@ -7,7 +7,6 @@
  *   - a fallback, a choice or a calculation with such a part: `x || "text"`, `flag ? "a" : "b"`, `24 * 60`;
  *   - a collection that holds one, at any depth: `["a"]`, `{ A: "a" }`, `{ A: { code: 1 } }`;
  *   - a call or `new` that is given such a collection: `Object.freeze({ A: "a" })`, `new Set(["a"])`.
- * A TypeScript `enum` at module scope is reported as well: it is a set of literal values.
  *
  * Not reported: `let` and `var` (module state), a function or a class, an empty collection, an
  * object of functions, any other call (`new WeakMap()`), and anything declared inside a function.
@@ -56,9 +55,6 @@ export default {
     return {
       Program(program) {
         for (const statement of program.body) {
-          const declared = statement.type === "ExportNamedDeclaration" ? statement.declaration : statement;
-          if (declared && declared.type === "TSEnumDeclaration") report(declared, declared.id.name);
-
           const declaration = moduleScopeConst(statement);
           if (!declaration) continue;
           for (const declarator of declaration.declarations) {

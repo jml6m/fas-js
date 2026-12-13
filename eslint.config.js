@@ -10,6 +10,18 @@ import local from "./eslint-rules/index.js";
 const CONSTANTS = "src/constants";
 const ROOT = fileURLToPath(new URL(".", import.meta.url));
 
+// A value brought into a constants file from outside the folder: imported, re-exported, or run for its side effects
+const OUTSIDE = "[source.value!=/^\\.\\//]";
+const OUTSIDE_VALUES = [
+  `ImportDeclaration[importKind!='type']${OUTSIDE} > :matches(ImportDefaultSpecifier, ImportNamespaceSpecifier, ImportSpecifier[importKind!='type'])`,
+  `ImportDeclaration[specifiers.length=0]${OUTSIDE}`,
+  `ExportNamedDeclaration[source][exportKind!='type']${OUTSIDE} > ExportSpecifier[exportKind!='type']`,
+  `ExportAllDeclaration[exportKind!='type']${OUTSIDE}`,
+];
+
+// Values that mean nothing by themselves. The empty string is not one of them here: it is the ε symbol.
+const NEUTRAL_VALUES = ["Literal[value=' ']", "Literal[value='\\n']", "Literal[raw='0']", "Literal[raw='1']", "UnaryExpression[operator='-'] > Literal[raw='1']"];
+
 export default defineConfig(
   includeIgnoreFile(fileURLToPath(new URL(".gitignore", import.meta.url)), { gitignoreResolution: true }),
   {
@@ -55,10 +67,14 @@ export default defineConfig(
       "local/require-constant-comment": "error",
       "no-restricted-syntax": [
         "error",
-        {
-          selector: "ImportDeclaration[source.value!=/^\\.\\//]",
-          message: "A constants file imports only from another constants file, so that every module can import it.",
-        },
+        ...OUTSIDE_VALUES.map((selector) => ({
+          selector,
+          message: "A constants file takes values only from another constants file, so that every module can import it. A type may come from anywhere.",
+        })),
+        ...NEUTRAL_VALUES.map((selector) => ({
+          selector: `Program > ExportNamedDeclaration > VariableDeclaration > VariableDeclarator > ${selector}`,
+          message: "A space, a line break, 0, 1 and -1 are neutral values, not decisions: write them where they are used.",
+        })),
         {
           // The folder is left out of coverage, so it holds values only
           selector: ":matches(FunctionDeclaration, FunctionExpression, ArrowFunctionExpression, ClassDeclaration, ClassExpression)",
