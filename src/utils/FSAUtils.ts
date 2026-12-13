@@ -17,7 +17,6 @@ export const FSAUtils = (() => {
   /*
    * Private methods
    */
-  // `state` is undefined when the caller passed an empty array of states
   function receiveInputDFA(dfa: InstanceType<typeof DFA>, input: string, state: State | undefined): State {
     if (!dfa.getAlphabet().sigma.includes(input)) throw new Error(ErrorCode.INVALID_INPUT_CHAR);
     if (state === undefined || !dfa.getStates().has(state)) throw new Error(ErrorCode.INPUT_STATE_NOT_FOUND);

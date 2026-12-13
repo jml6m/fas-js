@@ -1,7 +1,7 @@
 # Style guide
 
-Rules for the code in `src/` that go beyond formatting. Each one is enforced by ESLint
-([`eslint.config.js`](eslint.config.js), with the project's own rules in
+Rules for the code in `src/` that go beyond formatting. Unless a section says otherwise, each one
+is enforced by ESLint ([`eslint.config.js`](eslint.config.js), with the project's own rules in
 [`eslint-rules/`](eslint-rules/index.js)) or by the compiler ([`tsconfig.json`](tsconfig.json)).
 Inline `eslint-disable` comments are switched off: when a rule is wrong for a case, the rule is
 changed, in a reviewed change to the configuration.
@@ -26,12 +26,24 @@ which read the types the compiler works out. On top of them:
   of asserting it.
 - **No check that can never matter.** A condition the types rule out is removed, or the type is
   corrected to say what can really arrive.
+- **A type is stated once.** `const seen = new Set<string>()`, not
+  `const seen: Set<string> = new Set<string>()`.
 - A type assertion stays an assertion: `value as T` is not rewritten to `value!`.
 
 The rule sets bring the rest, with automatic fixes for most of it: an object type is an
 `interface`, type arguments go on the constructor (`new Map<string, State>()`), `includes()`
 instead of `indexOf() !== -1`, `??` instead of a null check with a fallback, and no annotation or
 assertion that repeats what the compiler already knows.
+
+## Comments
+
+Reviewed, not linted.
+
+- A comment says what the code cannot say for itself: what a function is for, why a line is the
+  way it is, a real trap.
+- A comment does not repeat what a rule or the compiler already enforces: the type of a value, the
+  form a line has to take, or why a check the compiler asked for is there. The rule is the
+  guidance; a comment next to it is a second copy that goes out of date.
 
 ## Constants
 

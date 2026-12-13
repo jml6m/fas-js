@@ -19,6 +19,7 @@ const GENERIC_CONSTRUCTOR = "@typescript-eslint/consistent-generic-constructors"
 const TYPE_DEFINITION = "@typescript-eslint/consistent-type-definitions";
 const INFERRABLE = "@typescript-eslint/no-inferrable-types";
 const UNNECESSARY_CONDITION = "@typescript-eslint/no-unnecessary-condition";
+const RESTRICTED_SYNTAX = "no-restricted-syntax";
 
 const REPORTED = [
   // The form of a named function
@@ -71,6 +72,21 @@ const REPORTED = [
     code: "export function fresh(): Set<string> {\n  const seen: Set<string> = new Set();\n  return seen;\n}\n",
     rules: [GENERIC_CONSTRUCTOR],
   },
+  {
+    name: "the type of a Set on both sides",
+    code: "export function fresh(): Set<string> {\n  const seen: Set<string> = new Set<string>();\n  return seen;\n}\n",
+    rules: [RESTRICTED_SYNTAX],
+  },
+  {
+    name: "the type of a Map on both sides",
+    code: "export function fresh(): Map<string, number> {\n  const seen: Map<string, number> = new Map<string, number>();\n  return seen;\n}\n",
+    rules: [RESTRICTED_SYNTAX],
+  },
+  {
+    name: "the type of a class field on both sides",
+    code: "export class Registry {\n  names: Set<string> = new Set<string>();\n  sizes: Map<string, number> = new Map<string, number>();\n}\n",
+    rules: [RESTRICTED_SYNTAX, RESTRICTED_SYNTAX],
+  },
   { name: "an object type written as a type alias", code: "export type Pair = { left: string; right: string };\n", rules: [TYPE_DEFINITION] },
   {
     name: "a type annotation on a parameter with a literal default",
@@ -103,6 +119,14 @@ const ALLOWED = [
   {
     name: "a check on a value read by key, which may not be there",
     code: "export function countOf(counts: Record<string, number>, name: string): number {\n  const found = counts[name];\n  if (found === undefined) throw new RangeError();\n  return found;\n}\n",
+  },
+  {
+    name: "the type of a Set or Map on the constructor only",
+    code: "export class Registry {\n  names = new Set<string>();\n\n  sizes(): Map<string, number> {\n    const sizes = new Map<string, number>();\n    for (const name of this.names) sizes.set(name, name.length);\n    return sizes;\n  }\n}\n",
+  },
+  {
+    name: "another type on the annotation than the one constructed",
+    code: "export function fresh(): ReadonlySet<string> {\n  const seen: ReadonlySet<string> = new Set<string>();\n  return seen;\n}\n",
   },
   { name: "an object type written as an interface", code: "export interface Pair {\n  left: string;\n  right: string;\n}\n" },
 ];

@@ -19,6 +19,12 @@ const OUTSIDE_VALUES = [
   `ExportAllDeclaration[exportKind!='type']${OUTSIDE}`,
 ];
 
+// The generic classes src/ constructs. `const x: Set<T> = new Set<T>()` states the type twice, and no built-in rule reports it.
+const TYPE_STATED_TWICE = ["Set", "Map"].flatMap((name) => [
+  `VariableDeclarator[id.typeAnnotation.typeAnnotation.typeName.name='${name}'][init.callee.name='${name}'][init.typeArguments]`,
+  `PropertyDefinition[typeAnnotation.typeAnnotation.typeName.name='${name}'][value.callee.name='${name}'][value.typeArguments]`,
+]);
+
 // Values that mean nothing by themselves. The empty string is not one of them here: it is the ε symbol.
 const NEUTRAL_VALUES = ["Literal[value=' ']", "Literal[value='\\n']", "Literal[raw='0']", "Literal[raw='1']", "UnaryExpression[operator='-'] > Literal[raw='1']"];
 
@@ -51,14 +57,10 @@ export default defineConfig(
     extends: [tseslint.configs.recommendedTypeChecked, tseslint.configs.stylisticTypeChecked],
     languageOptions: { parserOptions: { projectService: true, tsconfigRootDir: ROOT } },
     rules: {
-      // A named function is a declaration; an arrow function is for a callback, or where the name has a type annotation
       "func-style": ["error", "declaration", { allowTypeAnnotation: true }],
-      // === and !==, except against null, where == covers undefined as well
       eqeqeq: ["error", "always", { null: "ignore" }],
       "@typescript-eslint/explicit-module-boundary-types": "error",
-      // T[] for a simple element type, Array<T> for anything longer
       "@typescript-eslint/array-type": ["error", { default: "array-simple" }],
-      // A check that can never matter is removed, or the type is corrected to say what can arrive
       "@typescript-eslint/no-unnecessary-condition": "error",
       // It would turn `x as T` into `x!`, which is an assertion all the same
       "@typescript-eslint/non-nullable-type-assertion-style": "off",
@@ -77,6 +79,13 @@ export default defineConfig(
       "local/no-module-scope-constant": ["error", { home: `${CONSTANTS}/` }],
       // Read from the folder, so a new constant needs no change here
       "local/no-constant-value": ["error", { values: constantValues(ROOT, CONSTANTS) }],
+      "no-restricted-syntax": [
+        "error",
+        ...TYPE_STATED_TWICE.map((selector) => ({
+          selector,
+          message: "The type is written twice. Leave the annotation out: the constructor already states it.",
+        })),
+      ],
     },
   },
   {

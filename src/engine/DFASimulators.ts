@@ -11,7 +11,6 @@ export function simulateDFA(
 ): boolean | string {
   if (logging) console.log("Beginning DFA Simulation");
 
-  // Accept either string or string[] for w
   if (!Array.isArray(w)) {
     if (typeof w === "string") w = [...w];
     else {

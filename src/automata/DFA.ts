@@ -99,7 +99,6 @@ export class DFA implements FSA {
       }
     });
 
-    // return template literal
     return `digraph fsa {
           ${this.#utils
             .determineStateOrder(this.#links, this.#tfunc, this.#states, this.#start, this.#accepts)
