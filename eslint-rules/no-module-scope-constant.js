@@ -3,8 +3,8 @@
  *
  * Reported: a module-scope `const` (with or without `export`) whose value is
  *   - a literal: a string, number, boolean, null, pattern, or a template without values;
- *   - a literal with a sign or another operator in front: `-10`, `!true`;
- *   - a fallback, a choice or a calculation with such a part: `x || "text"`, `flag ? "a" : "b"`, `24 * 60`;
+ *   - worked out from literals alone: `-10`, `!true`, `24 * 60`;
+ *   - a fallback, a choice or a calculation with such a part: `x || "text"`, `flag ? "a" : "b"`, `"q" + n`;
  *   - a collection that holds one, at any depth: `["a"]`, `{ A: "a" }`, `{ A: { code: 1 } }`;
  *   - a call or `new` that is given such a collection: `Object.freeze({ A: "a" })`, `new Set(["a"])`.
  *
@@ -13,24 +13,25 @@
  *
  * Where the declaration is decides, not what it is called.
  */
-import { declaredName, isLiteral, moduleScopeConst, unwrap } from "./ast.js";
+import { AST_NODE_TYPES, ASTUtils } from "@typescript-eslint/utils";
 
+import { declaredName, isCollection, moduleScopeConst, unwrap } from "./ast.js";
+
+// A spread (`...others`) has no value of its own, and a hole in an array is null: neither is a constant
 const holdsConstant = (collection) =>
-  collection.type === "ArrayExpression"
-    ? collection.elements.some((element) => element && isConstantValue(element))
-    : collection.properties.some((property) => property.type === "Property" && isConstantValue(property.value));
-
-const isCollection = (node) => node.type === "ArrayExpression" || node.type === "ObjectExpression";
+  (collection.type === AST_NODE_TYPES.ArrayExpression ? collection.elements : collection.properties.map((property) => property.value)).some(isConstantValue);
 
 function isConstantValue(node) {
   const value = unwrap(node);
   if (!value) return false;
-  if (isLiteral(value)) return true;
-  if (value.type === "UnaryExpression") return isConstantValue(value.argument);
-  if (value.type === "LogicalExpression" || value.type === "BinaryExpression") return isConstantValue(value.left) || isConstantValue(value.right);
-  if (value.type === "ConditionalExpression") return isConstantValue(value.consequent) || isConstantValue(value.alternate);
+  // A collection is asked about its members, so that an empty one, or one of functions, is not a constant
   if (isCollection(value)) return holdsConstant(value);
-  if (value.type === "CallExpression" || value.type === "NewExpression") {
+  if (ASTUtils.getStaticValue(value)) return true;
+  if (value.type === AST_NODE_TYPES.LogicalExpression || value.type === AST_NODE_TYPES.BinaryExpression) {
+    return isConstantValue(value.left) || isConstantValue(value.right);
+  }
+  if (value.type === AST_NODE_TYPES.ConditionalExpression) return isConstantValue(value.consequent) || isConstantValue(value.alternate);
+  if (value.type === AST_NODE_TYPES.CallExpression || value.type === AST_NODE_TYPES.NewExpression) {
     return value.arguments.some((argument) => {
       const given = unwrap(argument);
       return Boolean(given) && isCollection(given) && holdsConstant(given);

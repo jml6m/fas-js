@@ -9,7 +9,16 @@
  *
  * Not reported: the path of an import or export, and a literal type (`type T = "a"`).
  */
-const MODULE_PATH_PARENTS = new Set(["ImportDeclaration", "ExportNamedDeclaration", "ExportAllDeclaration", "ImportExpression", "TSImportType", "TSExternalModuleReference"]);
+import { AST_NODE_TYPES } from "@typescript-eslint/utils";
+
+const MODULE_PATH_PARENTS = new Set([
+  AST_NODE_TYPES.ImportDeclaration,
+  AST_NODE_TYPES.ExportNamedDeclaration,
+  AST_NODE_TYPES.ExportAllDeclaration,
+  AST_NODE_TYPES.ImportExpression,
+  AST_NODE_TYPES.TSImportType,
+  AST_NODE_TYPES.TSExternalModuleReference,
+]);
 
 export default {
   meta: {
@@ -37,11 +46,11 @@ export default {
     return {
       Literal(node) {
         if (typeof node.value !== "string") return;
-        if (MODULE_PATH_PARENTS.has(node.parent.type) || node.parent.type === "TSLiteralType") return;
+        if (MODULE_PATH_PARENTS.has(node.parent.type) || node.parent.type === AST_NODE_TYPES.TSLiteralType) return;
         check(node, node.value);
       },
       TemplateLiteral(node) {
-        if (node.parent.type === "TSLiteralType") return;
+        if (node.parent.type === AST_NODE_TYPES.TSLiteralType) return;
         // Between two values, or before the first or after the last, a template has an empty part that nobody wrote
         const written = node.expressions.length === 0 ? node.quasis : node.quasis.filter((part) => part.value.cooked !== "");
         for (const part of written) check(part, part.value.cooked);

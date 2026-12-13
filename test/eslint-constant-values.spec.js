@@ -9,7 +9,7 @@ import path from "node:path";
 
 import tseslint from "typescript-eslint";
 
-import { declaredName, isLiteral, moduleScopeConst, stringValue, unwrap } from "../eslint-rules/ast.js";
+import { declaredName, isCollection, moduleScopeConst, unwrap } from "../eslint-rules/ast.js";
 import { constantValues, declaredStrings } from "../eslint-rules/constant-values.js";
 
 const statements = (code) => tseslint.parser.parseForESLint(code).ast.body;
@@ -29,51 +29,18 @@ describe("eslint-rules/ast", function () {
     });
   });
 
-  describe("isLiteral()", function () {
-    for (const code of ['"a"', "1", "true", "null", "10n", "/a/", "`a`", "``"]) {
+  describe("isCollection()", function () {
+    for (const code of ["[]", '["a"]', "{}", '{ A: "a" }']) {
       it(`is true for ${code}`, function () {
-        assert.isTrue(isLiteral(valueOf(code)));
+        assert.isTrue(isCollection(valueOf(code)));
       });
     }
 
-    for (const code of ["`a${b}`", "-1", "name", "[]", "{}", "helper()", "undefined"]) {
+    for (const code of ['"a"', "1", "name", "helper()", 'new Set(["a"])', '["a"] as const', "() => []"]) {
       it(`is false for ${code}`, function () {
-        assert.isFalse(isLiteral(valueOf(code)));
+        assert.isFalse(isCollection(valueOf(code)));
       });
     }
-
-    it("is false for a missing node", function () {
-      assert.isFalse(isLiteral(null));
-      assert.isFalse(isLiteral(undefined));
-    });
-  });
-
-  describe("stringValue()", function () {
-    const CASES = [
-      ['"a"', "a"],
-      ["'a'", "a"],
-      ["`a`", "a"],
-      ['""', ""],
-      ["``", ""],
-      ['"\\u03b5"', "ε"],
-      ['"a\\"b"', 'a"b'],
-      ["`line\\nbreak`", "line\nbreak"],
-    ];
-    for (const [code, text] of CASES) {
-      it(`reads ${code}`, function () {
-        assert.strictEqual(stringValue(valueOf(code)), text);
-      });
-    }
-
-    for (const code of ["1", "true", "null", "/a/", "`a${b}`", "name", '["a"]']) {
-      it(`gives undefined for ${code}`, function () {
-        assert.isUndefined(stringValue(valueOf(code)));
-      });
-    }
-
-    it("gives undefined for a missing node", function () {
-      assert.isUndefined(stringValue(null));
-    });
   });
 
   describe("moduleScopeConst() and declaredName()", function () {
@@ -126,8 +93,11 @@ describe("eslint-rules/constant-values", function () {
       ],
       ["a quoted key as well as its value", 'export const T = { "k": "v" };', [{ name: "T", value: "k" }, { name: "T", value: "v" }]],
       ["strings at any depth", 'export const T = { a: [{ b: "deep" }] };', [{ name: "T", value: "deep" }]],
-      ["both branches of a fallback", 'export const D = "a" || "b";', [{ name: "D", value: "a" }, { name: "D", value: "b" }]],
-      ["an argument, but not the string a method is called on", 'export const P = " ".repeat(10) + "x".concat("y");', [{ name: "P", value: "y" }]],
+      ["a fallback after a name", 'export const D = other || "b";', [{ name: "D", value: "b" }]],
+      ["joined strings as the string they make", 'export const AB = "a" + "b";', [{ name: "AB", value: "ab" }]],
+      ["the string a calculation on literals makes", "export const T = `${1 + 1}px`;", [{ name: "T", value: "2px" }]],
+      ["an argument, but not the string a method is called on", 'export const P = " ".repeat(10) + helper("y");', [{ name: "P", value: "y" }]],
+      ["the string a method call on literals makes, where it can be worked out", 'export const XY = "x".concat("y");', [{ name: "XY", value: "xy" }]],
       ["two names of one declaration", 'export const A = "a", B = "b";', [{ name: "A", value: "a" }, { name: "B", value: "b" }]],
       ["a repeated value, once per place", 'export const A = ["x", "x"];', [{ name: "A", value: "x" }, { name: "A", value: "x" }]],
       ["nothing for a number, a pattern or a boolean", "export const N = 10;\nexport const P = /a,b/;\nexport const B = true;", []],

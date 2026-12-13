@@ -33,10 +33,16 @@ const VALID = [
   "export const frozen = Object.freeze();",
   // Only Object.freeze is read as freezing
   "export const made = helper.freeze<string>(source);",
+  "export const made = Object.assign<object, object>(first, second);",
+  "export const made = Object.assign({ SMALL: { WIDTH: 1 } });",
   // A Set or Map, typed read-only
   'export const WORDS: ReadonlySet<string> = new Set(["node"]);',
   'export const NAMES: ReadonlyMap<string, number> = new Map([["a", 1]]);',
   'export const WORDS: ReadonlySet<string> = new Set(["node"]) satisfies Set<string>;',
+  // Another type given with `as` or `<T>`: left to @typescript-eslint/consistent-type-assertions
+  'export const Code = Object.freeze({ FIRST: "E-001" } as Record<string, string>);',
+  'export const MARKER = "qi" as string;',
+  'export const MARKER = <string>"qi";',
   // Not constants of this file
   "let state: number = 0;",
   "export declare const later: string;",
@@ -52,14 +58,10 @@ const INVALID = [
   ['export const MARKER: string = "qi";', [fault("annotated", "MARKER")]],
   ['export const WORDS: readonly string[] = ["node"] as const;', [fault("annotated", "WORDS")]],
   ['const Code: Record<string, string> = Object.freeze({ FIRST: "E-001" });', [fault("annotated", "Code")]],
-  // Another type given some other way
-  ['export const Code = { FIRST: "E-001" } as Record<string, string>;', [fault("widened", "Code")]],
-  ['export const Code = <Record<string, string>>{ FIRST: "E-001" };', [fault("widened", "Code")]],
+  // Another type given as a type argument of Object.freeze, however freeze is written
   ['export const Code = Object.freeze<Record<string, string>>({ FIRST: "E-001" });', [fault("widened", "Code")]],
-  ['export const Code = Object.freeze({ FIRST: "E-001" } as Record<string, string>);', [fault("widened", "Code")]],
-  ['export const Code = Object.freeze(<Record<string, string>>{ FIRST: "E-001" });', [fault("widened", "Code")]],
-  ['export const MARKER = "qi" as string;', [fault("widened", "MARKER")]],
-  ['export const Code = ({ FIRST: "E-001" } as Record<string, string>) satisfies object;', [fault("widened", "Code")]],
+  ['export const Code = Object["freeze"]<Record<string, string>>({ FIRST: "E-001" });', [fault("widened", "Code")]],
+  ['export const Size = Object["freeze"]({ SMALL: { WIDTH: 1 } });', [fault("shallow", "Size")]],
   // Can be changed
   ['export const WORDS = ["node", "edge"];', [fault("changeable", "WORDS")]],
   ['export const Code = { FIRST: "E-001" };', [fault("changeable", "Code")]],

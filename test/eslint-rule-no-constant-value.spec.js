@@ -56,6 +56,7 @@ const VALID = [
   'export { helper } from "qi";',
   'export * from "qi";',
   'const loaded = import("qi");',
+  'type Loaded = import("qi").Thing;',
   'import helper = require("qi");',
   // Literal types
   'type Marker = "qi";',

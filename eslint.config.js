@@ -66,6 +66,8 @@ export default defineConfig(
     rules: {
       "local/require-constant-comment": "error",
       "local/exact-constant-type": "error",
+      // No other type given with `as` or `<T>`; `as const` passes
+      "@typescript-eslint/consistent-type-assertions": ["error", { assertionStyle: "never" }],
       // A value is UPPER_CASE. An enum-like object is PascalCase, and its members are UPPER_CASE.
       "@typescript-eslint/naming-convention": [
         "error",

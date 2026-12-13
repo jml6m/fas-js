@@ -5,23 +5,28 @@
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
+import { AST_NODE_TYPES, ASTUtils } from "@typescript-eslint/utils";
 import tseslint from "typescript-eslint";
 
-import { declaredName, moduleScopeConst, stringValue } from "./ast.js";
+import { declaredName, moduleScopeConst } from "./ast.js";
 
 const NOT_CHILDREN = new Set(["parent", "loc", "range"]);
 
-// Every string under a node. A string that a method is called on (`" ".repeat(10)`) is an ingredient of the value, not the value.
+/*
+ * Every string under a node. Where a string can be worked out from literals alone (`"a" + "b"`),
+ * the result counts, not its parts. A string that a method is called on (`" ".repeat(10)`) is an
+ * ingredient of the value, not the value.
+ */
 function* stringsUnder(node, isCallee = false) {
   if (!node || typeof node.type !== "string") return;
-  const text = stringValue(node);
-  if (text !== undefined) {
-    if (!isCallee) yield text;
+  const found = ASTUtils.getStaticValue(node);
+  if (typeof found?.value === "string") {
+    if (!isCallee) yield found.value;
     return;
   }
   for (const [key, child] of Object.entries(node)) {
     if (NOT_CHILDREN.has(key)) continue;
-    const calledOn = node.type === "MemberExpression" && key === "object";
+    const calledOn = node.type === AST_NODE_TYPES.MemberExpression && key === "object";
     for (const item of Array.isArray(child) ? child : [child]) {
       if (item && typeof item === "object") yield* stringsUnder(item, calledOn);
     }

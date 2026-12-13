@@ -20,6 +20,9 @@ const INVALID = [
   ["const WIDTH = -10;", ["WIDTH"]],
   ["const OFF = !true;", ["OFF"]],
   ["const DAY = 24 * 60;", ["DAY"]],
+  ["const KIND = typeof 1;", ["KIND"]],
+  ['const LENGTH = "abc".length;', ["LENGTH"]],
+  ["const LABEL = `${1 + 1}px`;", ["LABEL"]],
   ['const PREFIX = "q" + suffix;', ["PREFIX"]],
   ["const DEBUG = false;", ["DEBUG"]],
   ["const NOTHING = null;", ["NOTHING"]],
@@ -71,6 +74,7 @@ const VALID = [
   "const frozen = Object.freeze({});",
   "const all = [first, second];",
   "const all = [...others];",
+  "const sparse = [, first];",
   "const merged = { ...others };",
   // Functions and classes
   "const add = (a: number, b: number) => a + b;",
