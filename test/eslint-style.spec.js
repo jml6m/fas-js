@@ -20,6 +20,7 @@ const TYPE_DEFINITION = "@typescript-eslint/consistent-type-definitions";
 const INFERRABLE = "@typescript-eslint/no-inferrable-types";
 const UNNECESSARY_CONDITION = "@typescript-eslint/no-unnecessary-condition";
 const RESTRICTED_SYNTAX = "no-restricted-syntax";
+const READONLY = "@typescript-eslint/prefer-readonly";
 
 const REPORTED = [
   // The form of a named function
@@ -87,6 +88,16 @@ const REPORTED = [
     code: "export class Registry {\n  names: Set<string> = new Set<string>();\n  sizes: Map<string, number> = new Map<string, number>();\n}\n",
     rules: [RESTRICTED_SYNTAX, RESTRICTED_SYNTAX],
   },
+  {
+    name: "a private field that only the constructor assigns, not marked readonly",
+    code: "export class Counter {\n  #start: number;\n\n  constructor(start: number) {\n    this.#start = start;\n  }\n\n  start(): number {\n    return this.#start;\n  }\n}\n",
+    rules: [READONLY],
+  },
+  {
+    name: "a private field initialised where it is declared and never assigned again, not marked readonly",
+    code: "export class Registry {\n  #names = new Set<string>();\n\n  has(name: string): boolean {\n    return this.#names.has(name);\n  }\n}\n",
+    rules: [READONLY],
+  },
   { name: "an object type written as a type alias", code: "export type Pair = { left: string; right: string };\n", rules: [TYPE_DEFINITION] },
   {
     name: "a type annotation on a parameter with a literal default",
@@ -127,6 +138,14 @@ const ALLOWED = [
   {
     name: "another type on the annotation than the one constructed",
     code: "export function fresh(): ReadonlySet<string> {\n  const seen: ReadonlySet<string> = new Set<string>();\n  return seen;\n}\n",
+  },
+  {
+    name: "a readonly private field",
+    code: "export class Counter {\n  readonly #start: number;\n\n  constructor(start: number) {\n    this.#start = start;\n  }\n\n  start(): number {\n    return this.#start;\n  }\n}\n",
+  },
+  {
+    name: "a private field that a method assigns",
+    code: "export class Counter {\n  #count: number;\n\n  constructor(start: number) {\n    this.#count = start;\n  }\n\n  next(): number {\n    this.#count += 1;\n    return this.#count;\n  }\n}\n",
   },
   { name: "an object type written as an interface", code: "export interface Pair {\n  left: string;\n  right: string;\n}\n" },
 ];

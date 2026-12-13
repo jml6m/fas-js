@@ -19,7 +19,7 @@ import { LanguageOperations } from "./LanguageOperations";
 import { subsetConstruction } from "./NFAtoDFA";
 
 export class RegularLanguage extends Language {
-  #automaton: FSA;
+  readonly #automaton: FSA;
 
   constructor(automaton: FSA) {
     super();

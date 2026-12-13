@@ -26,6 +26,9 @@ which read the types the compiler works out. On top of them:
   of asserting it.
 - **No check that can never matter.** A condition the types rule out is removed, or the type is
   corrected to say what can really arrive.
+- **A private field that is never assigned outside the constructor is `readonly`.** A field whose
+  value does not depend on a constructor parameter is initialised where it is declared; one that
+  does is declared with its type and assigned in the constructor.
 - **A type is stated once.** `const seen = new Set<string>()`, not
   `const seen: Set<string> = new Set<string>()`.
 - A type assertion stays an assertion: `value as T` is not rewritten to `value!`.

@@ -8,16 +8,16 @@ import { DFAUtils } from "../utils/DFAUtils";
 
 export class DFA implements FSA {
   // Primary FSA attributes
-  #states: Set<State>;
-  #alphabet: Alphabet;
-  #tfunc: Set<Transition>;
-  #start: State;
-  #accepts: Set<State>;
+  readonly #states: Set<State>;
+  readonly #alphabet: Alphabet;
+  readonly #tfunc: Set<Transition>;
+  readonly #start: State;
+  readonly #accepts: Set<State>;
 
   // Intermediary attributes used in constructor
-  #paths: Map<State, Set<string>>; // States mapped to each member of Σ, will be empty after constructor returns
-  #links = new Map<string, Set<string>>(); // State names mapped to their dest state names
-  #utils: typeof DFAUtils;
+  readonly #paths: Map<State, Set<string>>; // States mapped to each member of Σ, will be empty after constructor returns
+  readonly #links = new Map<string, Set<string>>(); // State names mapped to their dest state names
+  readonly #utils: typeof DFAUtils;
 
   constructor(
     states: Set<State>,

@@ -62,6 +62,7 @@ export default defineConfig(
       "@typescript-eslint/explicit-module-boundary-types": "error",
       "@typescript-eslint/array-type": ["error", { default: "array-simple" }],
       "@typescript-eslint/no-unnecessary-condition": "error",
+      "@typescript-eslint/prefer-readonly": "error",
       // It would turn `x as T` into `x!`, which is an assertion all the same
       "@typescript-eslint/non-nullable-type-assertion-style": "off",
     },
