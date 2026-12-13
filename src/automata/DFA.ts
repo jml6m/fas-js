@@ -90,8 +90,7 @@ export class DFA implements FSA {
         /*
          * To edit an existing line, split out the input(s), convert to number, sort them ascending, and add the new one
          */
-        // A line is always written with its label in quotes
-        const [, _oldinput] = _line.split('"');
+        const _oldinput = _line.split('"')[1];
         if (_oldinput === undefined) return;
         const _toAdd: string[] = _oldinput.split(DOT_LABEL_SEPARATOR);
         _toAdd.push(_input);

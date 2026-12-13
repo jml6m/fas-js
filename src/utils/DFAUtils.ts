@@ -57,7 +57,7 @@ export class DFAUtils {
   }
 
   static createPaths(_states: Set<State>, _alph: Alphabet): Map<State, Set<string>> {
-    const _paths: Map<State, Set<string>> = new Map<State, Set<string>>();
+    const _paths = new Map<State, Set<string>>();
     for (const state of _states) {
       for (const char of _alph.sigma) {
         const pathStateVals: Set<string> = getOrDefault(_paths, state, new Set());

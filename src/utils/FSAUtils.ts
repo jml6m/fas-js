@@ -52,7 +52,7 @@ export const FSAUtils = (() => {
     const resultArr: State[] = path.map(_t => _t.dest);
 
     // Empty transitions on result set
-    const retSet: Set<State> = new Set<State>(populateEpsilons(nfa.getTFunc(), resultArr));
+    const retSet = new Set<State>(populateEpsilons(nfa.getTFunc(), resultArr));
 
     return retSet;
   }

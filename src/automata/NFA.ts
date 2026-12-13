@@ -15,7 +15,7 @@ export class NFA extends DFA {
     if (!alphabet.sigma.includes(EMPTY_SYMBOL)) alphabet.sigma.push(EMPTY_SYMBOL);
 
     // If NFATransition has multiple dest states, break them up into separate Transitions
-    const expandedTfunc: Set<Transition> = new Set<Transition>();
+    const expandedTfunc = new Set<Transition>();
     for (const _t of tfunc) {
       _t.dest.forEach(_dest => {
         expandedTfunc.add(new Transition(_t.origin, _dest, _t.input));

@@ -7,9 +7,11 @@ export function count(names: string[]): Record<string, number> {
 
 // Returns keys with value > 1
 export function duplicates(dict: Record<string, number>): string[] {
-  return Object.entries(dict)
-    .filter(([, instances]) => instances > 1)
-    .map(([name]) => name);
+  const repeated: string[] = [];
+  for (const [name, instances] of Object.entries(dict)) {
+    if (instances > 1) repeated.push(name);
+  }
+  return repeated;
 }
 
 // Equality function for Arrays containing primitive typed values
