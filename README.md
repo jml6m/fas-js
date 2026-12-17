@@ -184,11 +184,9 @@ else
 
 The [online simulator](https://jml6m.github.io/fas-js-apps/demo/) runs the latest fas-js release in the browser: pick a preset DFA or NFA or write your own, simulate an input or step through it, and follow the active states on its graph. It lives on the [fas-js apps site](https://jml6m.github.io/fas-js-apps/), alongside other projects built on the library.
 
-The original 2019 [ObservableHQ notebook](https://observablehq.com/@jml6m/state-machine-simulator) is still online.
-
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Report security problems privately, as described in [SECURITY.md](SECURITY.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 This library is distributed under the GPL 3.0 license found in the [LICENSE](LICENSE) file.
