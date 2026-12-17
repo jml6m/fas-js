@@ -25,7 +25,7 @@ const NEUTRAL_VALUES = ["Literal[value=' ']", "Literal[value='\\n']", "Literal[r
 export default defineConfig(
   includeIgnoreFile(fileURLToPath(new URL(".gitignore", import.meta.url)), { gitignoreResolution: true }),
   {
-    ignores: ["demo/**/vendor/**", "dist/**"],
+    ignores: ["dist/**"],
   },
   eslint.configs.recommended,
   tseslint.configs.recommended,
