@@ -1,4 +1,4 @@
-import { ErrorCode } from "../globals/errors";
+import { ErrorCode } from "../constants/errors";
 import { count, duplicates } from "../globals/globals";
 
 export class Alphabet {

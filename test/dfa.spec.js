@@ -1,6 +1,6 @@
 import { DFA } from "../src/automata";
 import { State, Alphabet, Transition } from "../src/components";
-import { ErrorCode } from "../src/globals/errors";
+import { ErrorCode } from "../src/constants/errors";
 import { instanceOf, isSubsetOf } from "../src/globals/globals";
 import { createFSA } from "../src/utils";
 
