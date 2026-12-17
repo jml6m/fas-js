@@ -24,10 +24,13 @@ which read the types the compiler works out. On top of them:
   `record[key]` are `T | undefined`, and the code says what happens then. Where the entry is always
   there, write the code so that the compiler can see it (destructure, iterate the entries) instead
   of asserting it.
-- **No check for a value the types rule out.** The check is removed. A parameter gets a wider type
-  (`State | undefined`) only when a caller in the library really passes the wider value, never to
-  keep a check. What a JavaScript caller may pass by mistake is checked once, in the public
-  functions.
+- **No check for a value the types rule out.** The check is removed. What a JavaScript caller may
+  pass by mistake is checked once, in the public functions, and the parameter's type stays the
+  type the function works on.
+- **A parameter is not widened with `null` or `undefined`.** A caller that holds `T | undefined`
+  narrows before the call. A function that works without an argument takes an optional parameter
+  (`logging = false`), which is not written as `boolean | undefined`. A return type or a local may
+  be `T | undefined`. Reviewed, not linted.
 - **Types are imported in a statement of their own:** `import type { State } from "./State"`, and
   a module that gives both has two statements, one for its values and one for its types. Never
   `import { type State }`. The same for exports.
