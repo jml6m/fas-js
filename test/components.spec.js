@@ -1,5 +1,5 @@
 import { State, Alphabet, Transition } from "../src/components";
-import { ErrorCode } from "../src/globals/errors";
+import { ErrorCode } from "../src/constants/errors";
 import { assert, expect } from "chai";
 
 describe("State Creation", function() {

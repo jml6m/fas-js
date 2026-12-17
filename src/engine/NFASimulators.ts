@@ -1,4 +1,5 @@
 import type { State } from "../components/State";
+import { EMPTY_SYMBOL } from "../constants/symbols";
 import type { NFA } from "../automata";
 import type { FSAUtils } from "../utils";
 
@@ -14,7 +15,7 @@ export function simulateNFA(
   // Accept either string or string[] for w
   if (!Array.isArray(w)) {
     if (typeof w === "string") {
-      if (w === "") w = [""];
+      if (w.length === 0) w = [EMPTY_SYMBOL];
       else w = [...w];
     } else {
       if (logging) console.error("Input w was invalid type: %O", w);

@@ -42,4 +42,5 @@ Markdown.
 ## Where the rules live
 
 [AGENTS.md](AGENTS.md) has the build commands, the architecture and the locked-files rule.
+[style-guide.md](style-guide.md) has the code style rules and how each is enforced.
 Security reports go through [SECURITY.md](SECURITY.md).

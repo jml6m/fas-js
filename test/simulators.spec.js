@@ -1,7 +1,7 @@
 import { simulateFSA, stepOnceFSA } from "../src/modules";
 import { DFA, NFA } from "../src/automata";
 import { State, Alphabet, Transition, NFATransition } from "../src/components";
-import { ErrorCode } from "../src/globals/errors";
+import { ErrorCode } from "../src/constants/errors";
 import { compare } from "../src/globals/globals";
 
 import { assert, expect } from "chai";
