@@ -27,8 +27,8 @@ describe("A read that finds nothing", function () {
       assert.throws(() => stepOnceFSA("0", [], dfa), ErrorCode.INPUT_STATE_NOT_FOUND);
     });
 
-    it("reports a symbol outside the alphabet first", function () {
-      assert.throws(() => stepOnceFSA("x", [], dfa), ErrorCode.INVALID_INPUT_CHAR);
+    it("reports the missing state before a symbol outside the alphabet", function () {
+      assert.throws(() => stepOnceFSA("x", [], dfa), ErrorCode.INPUT_STATE_NOT_FOUND);
     });
   });
 

@@ -17,9 +17,9 @@ export const FSAUtils = (() => {
   /*
    * Private methods
    */
-  function receiveInputDFA(dfa: InstanceType<typeof DFA>, input: string, state: State | undefined): State {
+  function receiveInputDFA(dfa: InstanceType<typeof DFA>, input: string, state: State): State {
     if (!dfa.getAlphabet().sigma.includes(input)) throw new Error(ErrorCode.INVALID_INPUT_CHAR);
-    if (state === undefined || !dfa.getStates().has(state)) throw new Error(ErrorCode.INPUT_STATE_NOT_FOUND);
+    if (!dfa.getStates().has(state)) throw new Error(ErrorCode.INPUT_STATE_NOT_FOUND);
 
     const path = Array.from(dfa.getTFunc()).find(obj => {
       return obj.origin === state && obj.input === input;
@@ -77,7 +77,9 @@ export const FSAUtils = (() => {
             console.error("State array can only contain one state for DFAs");
             throw new Error(ErrorCode.INVALID_STATE_ARRAY);
           }
-          return receiveInputDFA(fsa as InstanceType<typeof DFA>, input, state[0]);
+          const [only] = state;
+          if (only === undefined) throw new Error(ErrorCode.INPUT_STATE_NOT_FOUND);
+          return receiveInputDFA(fsa as InstanceType<typeof DFA>, input, only);
         }
         return receiveInputDFA(fsa as InstanceType<typeof DFA>, input, state);
       }
