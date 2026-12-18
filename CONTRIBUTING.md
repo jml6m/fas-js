@@ -3,22 +3,22 @@
 fas-js is maintained by one person. Issues and pull requests are welcome, and response times are
 best-effort.
 
-## What's wanted
-
-- Bug reports with a minimal reproduction: the automaton, the input, what you expected.
-- Fixes and tests for the regular-language core, and documentation corrections.
-- Performance work that keeps the public API unchanged.
-
-Changes to the public API (`createFSA`, `simulateFSA`, `stepOnceFSA` and their types) need a
-maintainer decision first, and are usually saved for a major version.
+Security reports go through [SECURITY.md](SECURITY.md).
 
 ## Before you open a PR
 
-Open an issue first for anything beyond a typo, so the design is agreed before code is written.
-Use the templates under [`.github/ISSUE_TEMPLATE/`](.github/ISSUE_TEMPLATE/).
+Open an issue first (except for small things like typos or minor code changes), so the design is agreed before code is written.
+Use the templates under [`.github/ISSUE_TEMPLATE/`](.github/ISSUE_TEMPLATE/). Target the current release integration branch (`chore/vX.Y-*`), not the default branch. In general it is better to focus on issues already in the backlog because those have been cleared by the maintainers as a future goal.
 
-Target the current release integration branch (`chore/vX.Y-*`), not `master`. A check rejects
-other PRs into `master`.
+## Contributing from a fork
+
+- **Branch.** Fork the repository, branch from the current release integration branch (or default branch if no current release) and open the
+  PR against it.
+- **CI and edits.** CI on a first contribution runs after a maintainer approves it. Leave "Allow
+  edits from maintainers" checked.
+- **Review.** A maintainer reviews and approves every PR into the integration branch before it
+  merges, as time allows; there is no fixed response time.
+- Don't open a PR you don't plan to see through.
 
 ## Local gates
 
@@ -28,18 +28,9 @@ npm test            # the full chain: typecheck, lint, build, guard checks, test
 npm run docs:lint   # markdownlint, if you touched Markdown
 ```
 
-`npm test` is not only the unit tests: it fails on type errors, lint, a broken build, the guard
-scripts, or coverage under 90%. CI runs the same steps, plus `npm audit` and a link check on
-Markdown.
-
 ## PR conventions
 
-- The PR description has a line starting with `Relates to #N` for the issue it serves. The
-  `issue-link` check requires it.
-- Keep a PR to one change. PRs are squash-merged.
+- The PR description has a line starting with `Closes #N`, or `Relates to #N` if the PR does only
+  part of the issue. The issue must be open.
+- One PR can handle multiple issues
 - Don't bump the version in `package.json`. That happens in the release.
-
-## Where the rules live
-
-[AGENTS.md](AGENTS.md) has the build commands, the architecture and the locked-files rule.
-Security reports go through [SECURITY.md](SECURITY.md).

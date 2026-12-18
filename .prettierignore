@@ -5,8 +5,5 @@
 lib/
 dist/
 
-# Vendored demo bundles
-demo/**/vendor/
-
 # Lockfile
 package-lock.json

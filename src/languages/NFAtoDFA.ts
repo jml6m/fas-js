@@ -4,6 +4,7 @@ import { NFA } from "../automata";
 import type { TransitionInput } from "../utils/DFAUtils";
 import { languageAlphabetSymbols } from "./fsaHelpers";
 import { instanceOf } from "../globals/globals";
+import { EMPTY_SYMBOL, SUBSET_STATE_SEPARATOR } from "../constants/symbols";
 
 export type SubsetConstructionDefinition = {
   states: string[];
@@ -32,7 +33,7 @@ function epsilonClosure(states: State[], fsa: FSA): State[] {
   while (stack.length > 0) {
     const current = stack.pop() as State;
     for (const transition of fsa.getTFunc()) {
-      if (transition.origin === current && transition.input === "") {
+      if (transition.origin === current && transition.input === EMPTY_SYMBOL) {
         if (!closure.has(transition.dest.name)) {
           closure.set(transition.dest.name, transition.dest);
           stack.push(transition.dest);
@@ -60,7 +61,7 @@ function move(states: State[], symbol: string, fsa: FSA): State[] {
 }
 
 function stateSetKey(states: State[]): string {
-  return states.map(state => state.name).join(",");
+  return states.map(state => state.name).join(SUBSET_STATE_SEPARATOR);
 }
 
 function subsetWitness(members: State[]): readonly string[] {
