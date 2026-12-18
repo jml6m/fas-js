@@ -3,7 +3,7 @@ import { State } from "../components/State";
 import { DFA, NFA } from "../automata";
 import { FSAUtils } from "../utils";
 import { ErrorCode } from "../constants/errors";
-import { instanceOf } from "../globals/globals";
+import { instanceOf, toSymbols } from "../globals/globals";
 import { simulateDFA } from "./DFASimulators";
 import { simulateNFA } from "./NFASimulators";
 
@@ -18,10 +18,17 @@ export function simulateFSA(
   logging = false,
   returnEndState = false
 ): boolean | string | string[] {
+  // A string is split into its symbols here, so the simulators only ever see an array
+  if (typeof w !== "string" && !Array.isArray(w)) {
+    if (logging) console.error("Input w was invalid type: %O", w);
+    throw new TypeError();
+  }
+  const symbols = toSymbols(w);
+
   if (instanceOf(NFA, fsa)) {
-    return simulateNFA(w, fsa, new FSAUtils(NFA), logging, returnEndState);
+    return simulateNFA(symbols, fsa, new FSAUtils(NFA), logging, returnEndState);
   } else {
-    return simulateDFA(w, fsa as InstanceType<typeof DFA>, new FSAUtils(DFA), logging, returnEndState);
+    return simulateDFA(symbols, fsa as InstanceType<typeof DFA>, new FSAUtils(DFA), logging, returnEndState);
   }
 }
 
@@ -51,8 +58,9 @@ export function stepOnceFSA(
       throw new Error(ErrorCode.INVALID_STATE_NAME);
   } else {
     prevState = [];
+    const names = new Set(qin);
     for (const state of fsa.getStates().values()) {
-      if (qin.includes(state.name)) prevState.push(state);
+      if (names.has(state.name)) prevState.push(state);
     }
     if (prevState.length !== qin.length) {
       throw new Error(ErrorCode.INVALID_STATE_NAME);
