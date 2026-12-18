@@ -4,7 +4,7 @@
 
 ## Related issues
 
-<!-- A line starting with `Relates to #123` (or Closes / Fixes / Resolves #123). The issue must be open and in a milestone; the issue-link check enforces it. -->
+<!-- A line starting with `Relates to #123` (or Closes / Fixes / Resolves #123). The issue must be open. -->
 
 ## Why
 
@@ -22,7 +22,7 @@
 
 ## Checklist
 
-- [ ] PR targets the current version integration branch (`chore/vX.Y-*`), not `master`, unless this is the release merge PR or an approved stable hotfix
+- [ ] PR targets the current version integration branch (`chore/vX.Y-*`), not the default branch, unless this is the release merge PR or an approved stable hotfix
 - [ ] Changes are focused and optimized
 - [ ] Tests added or updated for new/changed behavior
 - [ ] Test Coverage maintained (see [.c8rc.json](../.c8rc.json))
