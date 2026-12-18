@@ -57,11 +57,11 @@ A finite automaton is a formally defined state machine, a concept that can then 
 
 A **Finite State Automaton (FSA)** is defined as a 5-tuple (Q, Σ, δ, q0, F) where:
 
-1. Q is a finite set called **states**
-2. Σ is a finite set called **alphabet**
-3. δ: Q x Σ → Q is the **transition function**
-4. q0 ∈ Q is the **start state**
-5. F ⊆ Q is the set of **accept states**
+1. Q is a finite set called **states**.
+2. Σ is a finite set called **alphabet**.
+3. δ: Q x Σ → Q is the **transition function**.
+4. q0 ∈ Q is the **start state**.
+5. F ⊆ Q is the set of **accept states**.
 
 An FSA can be conceptualized as a [Directed Graph](https://en.wikipedia.org/wiki/Directed_graph), or more specifically, an [Oriented Graph](https://en.wikipedia.org/wiki/Orientation_(graph_theory)). It's often visualized in this way for teaching and demonstration purposes. It is also important to understand [Sets](https://en.wikipedia.org/wiki/Set_(mathematics)) and their logical operators when working with FSAs.
 
@@ -73,7 +73,7 @@ This library offers one method for creating an FSA. The parameters correspond to
 <span style="font-size:20px"><a name="createFSA" href="#createFSA">#</a> <b>createFSA</b>(<i>Q</i>: string[], <i>Σ</i>: string | string[], <i>δ</i>: Object[], <i>q0</i>: string, <i>F</i>: string[]): FSA [<>](https://github.com/jml6m/fas-js/blob/HEAD/src/utils/FSAUtils.ts "Source")</span>
 
 ### Inputs
-<b>Q</b> cannot be empty, and each state name must be unique
+<b>Q</b> cannot be empty, and each state name must be unique.
 
 ```javascript
 const states = ["q1", "q2"];
@@ -123,7 +123,7 @@ const start = "q1";
 
 <b>F</b> is the set of accept states, which determine whether a given input string is "accepted" by the FSA or "rejected". This determination is made after the last symbol of the input has been read. If any of the final states are in the accepting set, that string is accepted.
 
-The set of accept states must be a subset of Q - it can also be an empty set (an FSA that always rejects). For simulation purposes, F is passed in as a string array that cannot contain duplicate states
+The set of accept states must be a subset of Q - it can also be an empty set (an FSA that always rejects). For simulation purposes, F is passed in as a string array that cannot contain duplicate states.
 
 ```javascript
 const accepts = ["q1"]; // Start state can also be an accept state
@@ -140,9 +140,11 @@ const nfa = createFSA(states2, alphabet, nfa_tfunc, start, accepts2);
 <span style="font-size:24px"><a name="FSA" href="#FSA">#</a> <b>FSA</b></span><br />
 `createFSA()` returns an object with custom type. This object has no public properties, but does include helper methods available to the user.
 
-<span style="font-size:18px"><b>getType</b>(): string</span> - returns either `"DFA"` or `"NFA"`
+<span style="font-size:18px"><b>getType</b>(): string</span> - returns either `"DFA"` or `"NFA"`.
 
 <span style="font-size:18px"><b>generateDigraph</b>(): string</span> - returns digraph according to [DOT](https://www.graphviz.org/doc/info/lang.html) language to be used for visualization.
+
+Helper methods to inspect the components of the FSA are also available: `getStates`, `getAlphabet`, `getTFunc`, `getStartState`, `getAcceptStates`.
 
 ## Simulation
 There are two simulation options available:<br />
