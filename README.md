@@ -7,7 +7,7 @@
 [![downloads](https://img.shields.io/npm/dm/fas-js.svg)](https://npmjs.org/package/fas-js)
 [![jsDelivr](https://data.jsdelivr.com/v1/package/npm/fas-js/badge)](https://www.jsdelivr.com/package/npm/fas-js)
 
-Easily create and simulate state machines using this JS library. Import into your own server side or browser based JS application.
+Easily create and simulate state machines. Import into your own server side or browser based applications.
 
 ```mermaid
 flowchart LR
@@ -24,13 +24,11 @@ flowchart LR
     r2 -- b --> r1
 ```
 
-<h6>A DFA that accepts the strings over {a, b} that start and end with the same symbol. It starts in s, and the double circles q1 and r1 are its accept states.</h6>
-
-Try this machine and others in the [live demo](https://jml6m.github.io/fas-js-apps/demo/).
+<h6>Visualization of an FSA</h6>
 
 ## Installation
 
-Install the package. It is a runtime dependency.
+Install the package as a runtime dependency.
 
 ```
 npm install fas-js
@@ -40,8 +38,6 @@ ESM import:
 
 ```javascript
 import { createFSA, simulateFSA, stepOnceFSA } from "fas-js";
-// Optional type-only: TransitionInput describes each createFSA transition object
-// import type { TransitionInput } from "fas-js";
 ```
 
 CommonJS:
@@ -50,7 +46,7 @@ CommonJS:
 const { createFSA, simulateFSA, stepOnceFSA } = require("fas-js");
 ```
 
-A page loads the browser build from jsDelivr. The script defines the global `fasJs`, with `createFSA`, `simulateFSA`, and `stepOnceFSA`. `@latest` follows the current release. A page that must not move pins the version it tested.
+HTML import:
 
 ```html
 <script src="https://cdn.jsdelivr.net/npm/fas-js@latest/lib/bundle.js"></script>
@@ -164,7 +160,7 @@ Returns the destination state(s), based on input symbol `w` and input state `qin
 <sub>Note: In both functions above, a third `logging` parameter is available (defaults to false) which will print useful messages to the console as the simulator processes the input string. This can be used for debugging purposes or server-side logs. It is recommended to leave it defaulted to false for browser applications.
 
 ### Examples
-Both simulators require an FSA object created with createFSA(). Here we will use the FSAs created in the [Examples](#examples) above.
+Both simulators require an FSA object created with createFSA(). Here we will use the FSAs created in the section above.
 
 ```javascript
 // DFA Simulations
@@ -201,7 +197,7 @@ else
 
 ## Demo
 
-The [online simulator](https://jml6m.github.io/fas-js-apps/demo/) runs the latest fas-js release in the browser: pick a preset DFA or NFA or write your own, simulate an input or step through it, and follow the active states on its graph. It lives on the [fas-js apps site](https://jml6m.github.io/fas-js-apps/), alongside other projects built on the library.
+The [online demo](https://jml6m.github.io/fas-js-apps/demo/) runs the latest fas-js release in the browser: pick a preset DFA or NFA or write your own, simulate an input or step through it, and follow the active states on its graph.
 
 ## Contributing
 
