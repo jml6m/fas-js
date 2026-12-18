@@ -5,12 +5,15 @@ best-effort.
 
 ## What's wanted
 
-- Bug reports with a minimal reproduction: the automaton, the input, what you expected.
-- Fixes and tests for the regular-language core, and documentation corrections.
+- A bug report with the automaton, the input, and what you expected.
+- A documentation correction that matches the library.
+- A fix, with tests, in the regular-language core. The public API stays unchanged.
 - Performance work that keeps the public API unchanged.
 
 Changes to the public API (`createFSA`, `simulateFSA`, `stepOnceFSA` and their types) need a
 maintainer decision first, and are usually saved for a major version.
+
+A pull request that repeats a change already in an open maintainer pull request waits.
 
 ## Before you open a PR
 
@@ -19,6 +22,9 @@ Use the templates under [`.github/ISSUE_TEMPLATE/`](.github/ISSUE_TEMPLATE/).
 
 Target the current release integration branch (`chore/vX.Y-*`), not the default branch. A check
 rejects other PRs into the default branch.
+
+`npm test` passes. A behavior change has tests. A documentation-only change does not need new
+tests when its examples were run.
 
 ## Contributing from a fork
 
