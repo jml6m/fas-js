@@ -19,13 +19,31 @@ const OUTSIDE_VALUES = [
   `ExportAllDeclaration[exportKind!='type']${OUTSIDE}`,
 ];
 
+// The generic classes src/ constructs. `const x: Set<T> = new Set<T>()` states the type twice, and no built-in rule reports it.
+const TYPE_STATED_TWICE = ["Set", "Map"].flatMap((name) => [
+  `VariableDeclarator[id.typeAnnotation.typeAnnotation.typeName.name='${name}'][init.callee.name='${name}'][init.typeArguments]`,
+  `PropertyDefinition[typeAnnotation.typeAnnotation.typeName.name='${name}'][value.callee.name='${name}'][value.typeArguments]`,
+]);
+
+// How every file under src/ is written, where no built-in rule reports the other form
+const SOURCE_FORM = [
+  ...TYPE_STATED_TWICE.map((selector) => ({
+    selector,
+    message: "The type is written twice. Leave the annotation out: the constructor already states it.",
+  })),
+  {
+    selector: ":matches(ImportSpecifier[importKind='type'], ExportSpecifier[exportKind='type'])",
+    message: "Types are imported and exported in a statement of their own: `import type { A }`, not `import { type A }`.",
+  },
+];
+
 // Values that mean nothing by themselves. The empty string is not one of them here: it is the ε symbol.
 const NEUTRAL_VALUES = ["Literal[value=' ']", "Literal[value='\\n']", "Literal[raw='0']", "Literal[raw='1']", "UnaryExpression[operator='-'] > Literal[raw='1']"];
 
 export default defineConfig(
   includeIgnoreFile(fileURLToPath(new URL(".gitignore", import.meta.url)), { gitignoreResolution: true }),
   {
-    ignores: ["demo/**/vendor/**", "dist/**"],
+    ignores: ["dist/**"],
   },
   eslint.configs.recommended,
   tseslint.configs.recommended,
@@ -39,10 +57,26 @@ export default defineConfig(
       "@typescript-eslint/no-explicit-any": "error",
       "@typescript-eslint/consistent-type-imports": [
         "error",
-        { prefer: "type-imports", fixStyle: "inline-type-imports" },
+        { prefer: "type-imports", fixStyle: "separate-type-imports" },
       ],
       // Cap source file size (ESLint docs default 300; 400 fits this focused lib).
       "max-lines": ["error", { max: 400, skipBlankLines: true, skipComments: true }],
+    },
+  },
+  {
+    // Rules that read the types, and the style rules: how src/ is written (style-guide.md)
+    files: ["src/**/*.ts"],
+    extends: [tseslint.configs.recommendedTypeChecked, tseslint.configs.stylisticTypeChecked],
+    languageOptions: { parserOptions: { projectService: true, tsconfigRootDir: ROOT } },
+    rules: {
+      "func-style": ["error", "declaration", { allowTypeAnnotation: true }],
+      eqeqeq: ["error", "always", { null: "ignore" }],
+      "@typescript-eslint/explicit-module-boundary-types": "error",
+      "@typescript-eslint/array-type": ["error", { default: "array-simple" }],
+      "@typescript-eslint/no-unnecessary-condition": "error",
+      "@typescript-eslint/prefer-readonly": "error",
+      // It would turn `x as T` into `x!`, which is an assertion all the same
+      "@typescript-eslint/non-nullable-type-assertion-style": "off",
     },
   },
   {
@@ -58,6 +92,7 @@ export default defineConfig(
       "local/no-module-scope-constant": ["error", { home: `${CONSTANTS}/` }],
       // Read from the folder, so a new constant needs no change here
       "local/no-constant-value": ["error", { values: constantValues(ROOT, CONSTANTS) }],
+      "no-restricted-syntax": ["error", ...SOURCE_FORM],
     },
   },
   {
@@ -76,6 +111,7 @@ export default defineConfig(
       ],
       "no-restricted-syntax": [
         "error",
+        ...SOURCE_FORM,
         ...["Program > VariableDeclaration", "Program > ExportNamedDeclaration > VariableDeclaration"].map((declaration) => ({
           selector: `${declaration} > VariableDeclarator[id.name=/^[A-Z][a-z0-9]/]:not(:has(ObjectExpression))`,
           message: "A PascalCase name is for an enum-like object. A value that is not one is named in UPPER_CASE.",

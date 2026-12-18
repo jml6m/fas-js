@@ -1,6 +1,6 @@
 import { ErrorCode } from "../constants/errors";
 import { EMPTY_SYMBOL } from "../constants/symbols";
-import { type State, type Alphabet, type Transition } from "../components";
+import type { State, Alphabet, Transition } from "../components";
 import { getOrDefault } from "../globals/globals";
 
 export class DFAUtils {
@@ -14,7 +14,7 @@ export class DFAUtils {
     _tfunc: Set<Transition>,
     _alph: Alphabet
   ): Set<Transition> {
-    const newTFunc: Set<Transition> = new Set(); // Will contain only necessary transitions
+    const newTFunc = new Set<Transition>(); // Will contain only necessary transitions
 
     for (const _t of _tfunc) {
       // Check for valid states
@@ -57,7 +57,7 @@ export class DFAUtils {
   }
 
   static createPaths(_states: Set<State>, _alph: Alphabet): Map<State, Set<string>> {
-    const _paths: Map<State, Set<string>> = new Map<State, Set<string>>();
+    const _paths = new Map<State, Set<string>>();
     for (const state of _states) {
       for (const char of _alph.sigma) {
         const pathStateVals: Set<string> = getOrDefault(_paths, state, new Set());
@@ -72,7 +72,7 @@ export class DFAUtils {
   // DFA does not allow empty symbol
   static isValidInputChar(input: string, _alph: Alphabet): boolean {
     if (input === EMPTY_SYMBOL) return false;
-    return _alph.sigma.indexOf(input) !== -1;
+    return _alph.sigma.includes(input);
   }
 }
 

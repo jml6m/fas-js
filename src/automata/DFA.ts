@@ -1,5 +1,5 @@
-import { type FSA } from "../interfaces/FSA";
-import { type State, type Alphabet, type Transition } from "../components";
+import type { FSA } from "../interfaces/FSA";
+import type { State, Alphabet, Transition } from "../components";
 import { ErrorCode } from "../constants/errors";
 import { checkStateDuplicates, isSubsetOf } from "../globals/globals";
 import { DFAUtils } from "../utils/DFAUtils";
@@ -7,15 +7,15 @@ import { toDot } from "../utils/Digraph";
 
 export class DFA implements FSA {
   // Primary FSA attributes
-  #states: Set<State>;
-  #alphabet: Alphabet;
-  #tfunc: Set<Transition>;
-  #start: State;
-  #accepts: Set<State>;
+  readonly #states: Set<State>;
+  readonly #alphabet: Alphabet;
+  readonly #tfunc: Set<Transition>;
+  readonly #start: State;
+  readonly #accepts: Set<State>;
 
   // Intermediary attributes used in constructor
-  #paths: Map<State, Set<string>>; // States mapped to each member of Σ, will be empty after constructor returns
-  #utils: typeof DFAUtils;
+  readonly #paths: Map<State, Set<string>>; // States mapped to each member of Σ, will be empty after constructor returns
+  readonly #utils: typeof DFAUtils;
 
   constructor(
     states: Set<State>,

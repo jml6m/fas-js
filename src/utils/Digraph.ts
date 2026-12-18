@@ -1,4 +1,4 @@
-import { type State, type Transition } from "../components";
+import type { State, Transition } from "../components";
 import { DOT_IDENTIFIER, DOT_INDENT, DOT_KEYWORDS, DOT_LABEL_SEPARATOR, DOT_NUMERAL, DOT_START_MARKER, EPSILON } from "../constants/dot";
 import { EMPTY_SYMBOL } from "../constants/symbols";
 
@@ -13,39 +13,45 @@ import { EMPTY_SYMBOL } from "../constants/symbols";
  * empty string is shown as ε, and a symbol that is itself "ε" is written `\ε`.
  */
 
-const quote = (text: string): string => `"${text.replace(/[\\"]/g, "\\$&")}"`;
+function quote(text: string): string {
+  return `"${text.replace(/[\\"]/g, "\\$&")}"`;
+}
 
 // String(): JavaScript callers can pass names and symbols that are not strings, numbers for example
-const id = (name: string): string => {
+function id(name: string): string {
   const text = String(name);
   const bare = DOT_NUMERAL.test(text) || (DOT_IDENTIFIER.test(text) && !DOT_KEYWORDS.has(text.toLowerCase()));
   return bare ? text : quote(text);
-};
+}
 
-const symbolText = (symbol: string): string => {
+function symbolText(symbol: string): string {
   const text = String(symbol);
   if (text === EMPTY_SYMBOL) return EPSILON;
   if (text === EPSILON) return "\\" + EPSILON;
   return text.replace(/[\\,]/g, "\\$&");
-};
+}
 
 // States reachable from the start state: depth first, following each state's destinations in
 // the order the transition set first names them
-const reachableStates = (tfunc: Set<Transition>, start: State): State[] => {
-  const links: Map<State, Set<State>> = new Map();
+function reachableStates(tfunc: Set<Transition>, start: State): State[] {
+  const links = new Map<State, Set<State>>();
   for (const tr of tfunc) {
     const dests = links.get(tr.origin);
     if (dests) dests.add(tr.dest);
     else links.set(tr.origin, new Set([tr.dest]));
   }
-  const destinations = (state: State): Iterator<State> => (links.get(state) ?? new Set<State>()).values();
+  function destinations(state: State): Iterator<State> {
+    return (links.get(state) ?? new Set<State>()).values();
+  }
 
   // An explicit stack instead of recursion, so a long chain of states cannot overflow the call stack
   const order: State[] = [start];
-  const seen: Set<State> = new Set(order);
-  const pending: Iterator<State>[] = [destinations(start)];
+  const seen = new Set<State>(order);
+  const pending: Array<Iterator<State>> = [destinations(start)];
   while (pending.length > 0) {
-    const next = pending[pending.length - 1].next();
+    const current = pending[pending.length - 1];
+    if (current === undefined) break;
+    const next = current.next();
     if (next.done) {
       pending.pop();
     } else if (!seen.has(next.value)) {
@@ -55,7 +61,7 @@ const reachableStates = (tfunc: Set<Transition>, start: State): State[] => {
     }
   }
   return order;
-};
+}
 
 interface Edge {
   origin: State;
@@ -64,9 +70,9 @@ interface Edge {
 }
 
 // One edge for each pair of reachable states, in the order the transition set first joins them
-const mergeEdges = (tfunc: Set<Transition>, reachable: Set<State>): Edge[] => {
+function mergeEdges(tfunc: Set<Transition>, reachable: Set<State>): Edge[] {
   const edges: Edge[] = [];
-  const byPair: Map<State, Map<State, Edge>> = new Map();
+  const byPair = new Map<State, Map<State, Edge>>();
   for (const tr of tfunc) {
     if (!reachable.has(tr.origin)) continue;
 
@@ -84,20 +90,20 @@ const mergeEdges = (tfunc: Set<Transition>, reachable: Set<State>): Edge[] => {
     edge.symbols.push(symbolText(tr.input));
   }
   return edges;
-};
+}
 
 // The point that marks the start state needs a name no state has
-const startMarker = (states: Set<State>): string => {
-  const names: Set<string> = new Set();
+function startMarker(states: Set<State>): string {
+  const names = new Set<string>();
   for (const state of states) names.add(state.name);
 
   let marker = DOT_START_MARKER;
   while (names.has(marker)) marker += "_";
   return marker;
-};
+}
 
 // Reads the automaton and changes nothing in it
-export const toDot = (states: Set<State>, tfunc: Set<Transition>, start: State, accepts: Set<State>): string => {
+export function toDot(states: Set<State>, tfunc: Set<Transition>, start: State, accepts: Set<State>): string {
   const order = reachableStates(tfunc, start);
   const marker = startMarker(states);
 
@@ -117,4 +123,4 @@ export const toDot = (states: Set<State>, tfunc: Set<Transition>, start: State, 
     "      }",
     "      ",
   ].join("\n");
-};
+}

@@ -1,19 +1,20 @@
 import { DFAUtils } from "./DFAUtils";
-import { type State, type Transition, type Alphabet } from "../components";
+import type { State, Transition, Alphabet } from "../components";
 import { ErrorCode } from "../constants/errors";
 import { EMPTY_SYMBOL } from "../constants/symbols";
-import { type IndexedTransition, transitionIndex, transitionsFrom } from "./TransitionIndex";
+import type { IndexedTransition } from "./TransitionIndex";
+import { transitionIndex, transitionsFrom } from "./TransitionIndex";
 
 export class NFAUtils extends DFAUtils {
   // NFA inheritly allows for ε (empty string) transition if specified
   static isValidInputChar(input: string, _alph: Alphabet): boolean {
-    return _alph.sigma.indexOf(input) !== -1 || input === EMPTY_SYMBOL;
+    return _alph.sigma.includes(input) || input === EMPTY_SYMBOL;
   }
 
   // Follow all ε transitions and add to `state` (origin states)
   static populateEpsilons(_tfunc: Set<Transition>, state: State[]): State[] {
     const index = transitionIndex(_tfunc);
-    const reached: Set<State> = new Set(state);
+    const reached = new Set<State>(state);
 
     // Only the states added in the previous round can lead somewhere new
     let frontier: State[] = [...reached];
@@ -45,8 +46,8 @@ export class NFAUtils extends DFAUtils {
     _tfunc: Set<Transition>,
     _alph: Alphabet
   ): Set<Transition> {
-    const newTFunc: Set<Transition> = new Set(); // Will contain only necessary transitions
-    const added: Map<State, Map<string, Set<State>>> = new Map(); // origin -> input -> dests in newTFunc
+    const newTFunc = new Set<Transition>(); // Will contain only necessary transitions
+    const added = new Map<State, Map<string, Set<State>>>(); // origin -> input -> dests in newTFunc
 
     for (const _t of _tfunc) {
       // Check for valid states

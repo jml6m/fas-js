@@ -273,8 +273,8 @@ describe('Regular languages', function () {
     });
 
     it('rejects subset construction on nullish input', function () {
-      expect(() => subsetConstruction(null)).to.throw(TypeError, 'subsetConstruction received nullish input');
-      expect(() => subsetConstruction(undefined)).to.throw(TypeError, 'subsetConstruction received nullish input');
+      expect(() => subsetConstruction(null)).to.throw(TypeError, 'subsetConstruction requires an NFA');
+      expect(() => subsetConstruction(undefined)).to.throw(TypeError, 'subsetConstruction requires an NFA');
     });
   });
 
