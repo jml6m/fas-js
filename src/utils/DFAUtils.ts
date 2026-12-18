@@ -1,6 +1,6 @@
 import { ErrorCode } from "../constants/errors";
 import { EMPTY_SYMBOL } from "../constants/symbols";
-import { type State, type Alphabet, type Transition } from "../components";
+import type { State, Alphabet, Transition } from "../components";
 import { getOrDefault } from "../globals/globals";
 
 export class DFAUtils {
@@ -14,7 +14,7 @@ export class DFAUtils {
     _tfunc: Set<Transition>,
     _alph: Alphabet
   ): Set<Transition> {
-    const newTFunc: Set<Transition> = new Set(); // Will contain only necessary transitions
+    const newTFunc = new Set<Transition>(); // Will contain only necessary transitions
 
     for (const _t of _tfunc) {
       // Check for valid states
@@ -57,7 +57,7 @@ export class DFAUtils {
   }
 
   static createPaths(_states: Set<State>, _alph: Alphabet): Map<State, Set<string>> {
-    const _paths: Map<State, Set<string>> = new Map<State, Set<string>>();
+    const _paths = new Map<State, Set<string>>();
     for (const state of _states) {
       for (const char of _alph.sigma) {
         const pathStateVals: Set<string> = getOrDefault(_paths, state, new Set());
@@ -92,7 +92,7 @@ export class DFAUtils {
 
     // Check for dead states and reduce FSA if necessary
     const stateArr: string[] = [];
-    (Object.values([..._states]) as State[]).map((state: State) => stateArr.push(state.name));
+    for (const state of _states) stateArr.push(state.name);
     const deadStates = stateArr.filter(x => !statesOrder.includes(x));
     if (deadStates.length > 0) {
       console.warn("Dead states detected, removing them and associated transitions: %O", deadStates);
@@ -108,34 +108,34 @@ export class DFAUtils {
     _states: Set<State>,
     _accepts: Set<State>,
     _tfunc: Set<Transition>
-  ) {
+  ): void {
     // Q
     for (const state of _states) {
-      if (deadStates.indexOf(state.name) !== -1) _states.delete(state);
+      if (deadStates.includes(state.name)) _states.delete(state);
     }
     // F
     for (const state of _accepts) {
-      if (deadStates.indexOf(state.name) !== -1) _accepts.delete(state);
+      if (deadStates.includes(state.name)) _accepts.delete(state);
     }
     // δ
     for (const tr of _tfunc) {
-      if (deadStates.indexOf(tr.origin.name) !== -1 || deadStates.indexOf(tr.dest.name) !== -1) _tfunc.delete(tr);
+      if (deadStates.includes(tr.origin.name) || deadStates.includes(tr.dest.name)) _tfunc.delete(tr);
     }
   }
 
   // Recursively parse graph while adding to an array in order, beginning with q0
-  static parseLinks(arr: string[], name: string, _links: Map<string, Set<string>>) {
+  static parseLinks(arr: string[], name: string, _links: Map<string, Set<string>>): void {
     arr.push(name);
     const nameVal = getOrDefault(_links, name, new Set<string>());
     for (const st of nameVal) {
-      if (arr.indexOf(st) === -1) this.parseLinks(arr, st, _links);
+      if (!arr.includes(st)) this.parseLinks(arr, st, _links);
     }
   }
 
   // DFA does not allow empty symbol
   static isValidInputChar(input: string, _alph: Alphabet): boolean {
     if (input === EMPTY_SYMBOL) return false;
-    return _alph.sigma.indexOf(input) !== -1;
+    return _alph.sigma.includes(input);
   }
 }
 

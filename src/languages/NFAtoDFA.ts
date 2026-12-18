@@ -1,4 +1,4 @@
-import { type State } from "../components/State";
+import type { State } from "../components/State";
 import type { FSA } from "../interfaces/FSA";
 import { NFA } from "../automata";
 import type { TransitionInput } from "../utils/DFAUtils";
@@ -6,19 +6,19 @@ import { languageAlphabetSymbols } from "./fsaHelpers";
 import { instanceOf } from "../globals/globals";
 import { EMPTY_SYMBOL, SUBSET_STATE_SEPARATOR } from "../constants/symbols";
 
-export type SubsetConstructionDefinition = {
+export interface SubsetConstructionDefinition {
   states: string[];
   alphabet: string[];
   transitions: TransitionInput[];
   start: string;
   accepts: string[];
-};
+}
 
-export type SubsetConstructionResult = {
+export interface SubsetConstructionResult {
   definition: SubsetConstructionDefinition;
   /** DFA state name → sorted NFA state names in that subset (empty for dead). */
   subsetOf: ReadonlyMap<string, readonly string[]>;
-};
+}
 
 // ε-closure E(R): states reachable from R via zero or more ε-transitions.
 function epsilonClosure(states: State[], fsa: FSA): State[] {
@@ -68,12 +68,8 @@ function subsetWitness(members: State[]): readonly string[] {
   return members.map(state => state.name).sort();
 }
 
-/** Powerset (subset) construction with ε-closure. Requires an NFA (enforced by type and runtime class check). */
+/** Powerset (subset) construction with ε-closure. Requires an NFA: a DFA has the same shape, so the class is checked. */
 export function subsetConstruction(nfa: NFA): SubsetConstructionResult {
-  if (nfa == null) {
-    throw new TypeError("subsetConstruction received nullish input");
-  }
-
   if (!instanceOf(NFA, nfa)) {
     throw new TypeError("subsetConstruction requires an NFA");
   }
@@ -87,7 +83,7 @@ export function subsetConstruction(nfa: NFA): SubsetConstructionResult {
   const setMembers = new Map<string, State[]>();
   const transitions: TransitionInput[] = [];
 
-  const nameSet = (states: State[]): string => {
+  function nameSet(states: State[]): string {
     const key = stateSetKey(states);
     if (!setRegistry.has(key)) {
       const name = `d${setRegistry.size}`;
@@ -95,7 +91,7 @@ export function subsetConstruction(nfa: NFA): SubsetConstructionResult {
       setMembers.set(name, states);
     }
     return setRegistry.get(key) as string;
-  };
+  }
 
   const startName = nameSet(startSet);
   const worklist: State[][] = [startSet];

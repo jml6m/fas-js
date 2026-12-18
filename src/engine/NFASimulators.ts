@@ -12,7 +12,6 @@ export function simulateNFA(
 ): boolean | string[] {
   if (logging) console.log("Beginning NFA Simulation");
 
-  // Accept either string or string[] for w
   if (!Array.isArray(w)) {
     if (typeof w === "string") {
       if (w.length === 0) w = [EMPTY_SYMBOL];
