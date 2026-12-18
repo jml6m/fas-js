@@ -29,7 +29,8 @@ flowchart LR
 Try this machine and others in the [live demo](https://jml6m.github.io/fas-js-apps/demo/).
 
 ## Installation
-Add the latest version of `fas-js` to your package.json:
+
+Install the package. It is a runtime dependency.
 
 ```
 npm install fas-js
@@ -49,10 +50,10 @@ CommonJS:
 const { createFSA, simulateFSA, stepOnceFSA } = require("fas-js");
 ```
 
-Import into HTML file
+A page loads the browser build from jsDelivr. The script defines the global `fasJs`, with `createFSA`, `simulateFSA`, and `stepOnceFSA`. `@latest` follows the current release. A page that must not move pins the version it tested.
 
-```
-<script src="https://cdn.jsdelivr.net/npm/fas-js/lib/bundle.js"></script>
+```html
+<script src="https://cdn.jsdelivr.net/npm/fas-js@latest/lib/bundle.js"></script>
 ```
 
 ## Background
