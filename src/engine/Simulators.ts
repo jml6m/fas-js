@@ -3,7 +3,7 @@ import { State } from "../components/State";
 import { DFA, NFA } from "../automata";
 import { FSAUtils } from "../utils";
 import { ErrorCode } from "../constants/errors";
-import { instanceOf } from "../globals/globals";
+import { instanceOf, toSymbols } from "../globals/globals";
 import { requireString } from "../utils/requireString";
 import { simulateDFA } from "./DFASimulators";
 import { simulateNFA } from "./NFASimulators";
@@ -32,11 +32,13 @@ export function simulateFSA(
   if (Array.isArray(w)) {
     for (const symbol of w) requireString(symbol);
   }
+  // A string is split into its symbols here, so the simulators only ever see an array
+  const symbols = toSymbols(w);
 
   if (instanceOf(NFA, machine)) {
-    return simulateNFA(w, machine, new FSAUtils(NFA), logging, returnEndState);
+    return simulateNFA(symbols, machine, new FSAUtils(NFA), logging, returnEndState);
   } else {
-    return simulateDFA(w, machine, new FSAUtils(DFA), logging, returnEndState);
+    return simulateDFA(symbols, machine, new FSAUtils(DFA), logging, returnEndState);
   }
 }
 
@@ -68,8 +70,9 @@ export function stepOnceFSA(
       throw new Error(ErrorCode.INVALID_STATE_NAME);
   } else {
     prevState = [];
+    const wanted = new Set(names);
     for (const state of machine.getStates().values()) {
-      if (names.includes(state.name)) prevState.push(state);
+      if (wanted.has(state.name)) prevState.push(state);
     }
     if (prevState.length !== names.length) {
       throw new Error(ErrorCode.INVALID_STATE_NAME);

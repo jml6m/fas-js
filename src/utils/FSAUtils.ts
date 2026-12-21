@@ -1,6 +1,6 @@
 import { ErrorCode } from "../constants/errors";
 import { DESTINATION_SEPARATOR, EMPTY_SYMBOL } from "../constants/symbols";
-import { instanceOf, getOrDefault } from "../globals/globals";
+import { instanceOf, getOrDefault, toArray } from "../globals/globals";
 import type { FSA } from "../interfaces/FSA";
 import { State, Transition, Alphabet, NFATransition } from "../components";
 import { DFA, NFA } from "../automata";
@@ -155,23 +155,19 @@ export function createFSA(
   accepts: string | string[]
 ): FSA {
   // Type check and conversion for states
+  if (typeof states !== "string" && !Array.isArray(states)) throw new TypeError(String(states));
   const _states = new Map<string, State>();
-  if (typeof states === "string") {
-    _states.set(states, new State(states));
-  } else if (Array.isArray(states)) {
-    for (const state of states) {
-      const name = requireString(state);
-      if (!_states.has(name)) _states.set(name, new State(name));
-    }
-  } else {
-    throw new TypeError(String(states));
+  for (const state of toArray(states)) {
+    const name = requireString(state);
+    if (!_states.has(name)) _states.set(name, new State(name));
   }
 
-  // Convert remaining inputs
+  // The automaton keeps its own copy of an alphabet array: an NFA adds
+  // the empty string to its alphabet, and that must not reach the caller's array.
   if (Array.isArray(alphabet)) {
     for (const symbol of alphabet) requireString(symbol);
   }
-  const _alphabet = new Alphabet(alphabet);
+  const _alphabet = new Alphabet(Array.isArray(alphabet) ? [...alphabet] : alphabet);
   if (typeof start !== "string") throw new TypeError(String(start));
   const _start: State = getOrDefault(_states, start, null as unknown as State);
 
