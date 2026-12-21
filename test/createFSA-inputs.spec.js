@@ -64,8 +64,8 @@ describe("createFSA inputs", function () {
       assert.throws(() => createFSA(["q"], ["a", "a"], [{ from: "q", to: "q", input: "a" }], "q", []), ErrorCode.DUPLICATE_ALPHABET_VALS);
     });
 
-    it("are rejected when one is a number and the other the same text, as before", function () {
-      assert.throws(() => createFSA(["q"], [1, "1"], [{ from: "q", to: "q", input: "1" }], "q", []), ErrorCode.DUPLICATE_ALPHABET_VALS);
+    it("rejects a number before it can match the same text", function () {
+      assert.throws(() => createFSA(["q"], [1, "1"], [{ from: "q", to: "q", input: "1" }], "q", []), TypeError);
     });
 
     for (const name of OBJECT_MEMBER_NAMES) {

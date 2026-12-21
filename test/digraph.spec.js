@@ -167,18 +167,21 @@ describe("generateDigraph()", function () {
     );
   });
 
-  it("still draws a machine whose symbols are numbers instead of strings", function () {
-    const dot = createFSA(
-      ["p"],
-      [1, 2],
-      [
-        { from: "p", to: "p", input: 1 },
-        { from: "p", to: "p", input: 2 },
-      ],
-      "p",
-      []
-    ).generateDigraph();
-    assert.include(dot, 'p -> p [ label = "1,2" ];');
+  it("rejects numbers where a symbol must be a string", function () {
+    assert.throws(
+      () =>
+        createFSA(
+          ["p"],
+          [1, 2],
+          [
+            { from: "p", to: "p", input: 1 },
+            { from: "p", to: "p", input: 2 },
+          ],
+          "p",
+          []
+        ),
+      TypeError
+    );
   });
 
   it("draws a chain of 20,000 states without overflowing the call stack", function () {

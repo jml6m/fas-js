@@ -17,18 +17,15 @@ function quote(text: string): string {
   return `"${text.replace(/[\\"]/g, "\\$&")}"`;
 }
 
-// String(): JavaScript callers can pass names and symbols that are not strings, numbers for example
 function id(name: string): string {
-  const text = String(name);
-  const bare = DOT_NUMERAL.test(text) || (DOT_IDENTIFIER.test(text) && !DOT_KEYWORDS.has(text.toLowerCase()));
-  return bare ? text : quote(text);
+  const bare = DOT_NUMERAL.test(name) || (DOT_IDENTIFIER.test(name) && !DOT_KEYWORDS.has(name.toLowerCase()));
+  return bare ? name : quote(name);
 }
 
 function symbolText(symbol: string): string {
-  const text = String(symbol);
-  if (text === EMPTY_SYMBOL) return EPSILON;
-  if (text === EPSILON) return "\\" + EPSILON;
-  return text.replace(/[\\,]/g, "\\$&");
+  if (symbol === EMPTY_SYMBOL) return EPSILON;
+  if (symbol === EPSILON) return "\\" + EPSILON;
+  return symbol.replace(/[\\,]/g, "\\$&");
 }
 
 // States reachable from the start state: depth first, following each state's destinations in
