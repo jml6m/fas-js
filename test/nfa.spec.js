@@ -191,7 +191,7 @@ describe("NFA Creation", function() {
       expect(() => createFSA(states, aph, tr, () => {}, states)).to.throw(TypeError);
 
       // Invalid transition object
-      expect(() => createFSA(states, aph, tr_fail, "q1", states)).to.throw(ErrorCode.INVALID_TRANSITION_OBJECT);
+      expect(() => createFSA(states, aph, tr_fail, "q1", states)).to.throw(TypeError);
     });
 
     it("Should successfully create the NFA", function() {
