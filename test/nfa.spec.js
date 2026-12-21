@@ -46,10 +46,13 @@ describe("NFA Creation", function() {
     it("Should return valid class attributes", function() {
       const nfa = new NFA(states, alphabet, transitions, q1, accepts);
 
-      assert(nfa.getStates() === states);
-      assert(nfa.getAlphabet() === alphabet);
+      assert(nfa.getStates() !== states);
+      assert.deepEqual([...nfa.getStates()], [...states]);
+      assert(nfa.getAlphabet() !== alphabet);
+      assert.deepEqual([...nfa.getAlphabet().sigma], [...alphabet.sigma]);
       assert(nfa.getStartState() === q1);
-      assert(nfa.getAcceptStates() === accepts);
+      assert(nfa.getAcceptStates() !== accepts);
+      assert.deepEqual([...nfa.getAcceptStates()], [...accepts]);
       assert(nfa.getType() === "NFA");
 
       // Validate TFunc
@@ -66,7 +69,8 @@ describe("NFA Creation", function() {
       const emptySet = new Set([]);
       const nfa = new NFA(states, alphabet, transitions, q1, emptySet);
       const nfa2 = new NFA(states, alphabet, transitions, q1, {});
-      assert(nfa.getAcceptStates() === emptySet);
+      assert(nfa.getAcceptStates() !== emptySet);
+      assert(nfa.getAcceptStates().size === 0);
       assert(nfa2.getAcceptStates().size === 0);
     });
 
@@ -74,6 +78,7 @@ describe("NFA Creation", function() {
       const alph2 = new Alphabet("01");
       const nfa = new NFA(states, alph2, transitions, q1, accepts);
       assert(compare(nfa.getAlphabet().sigma, alphabet.sigma));
+      assert.deepEqual(alph2.sigma, ["0", "1"]);
     });
 
     it("Should fail because tfunc contains invalid origin state", function() {

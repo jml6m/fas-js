@@ -1,5 +1,6 @@
 import type { State } from "../components/State";
 import type { DFA } from "../automata";
+import { ownAccepts, ownStart } from "../automata/owned";
 import type { FSAUtils } from "../utils";
 
 export function simulateDFA(
@@ -13,7 +14,7 @@ export function simulateDFA(
 
   // Step through the DFA. On the empty word the loop does not run, so the start state decides.
   if (logging) console.log("Input Processing Started");
-  let currentState: State = dfa.getStartState();
+  let currentState: State = ownStart(dfa);
   for (const char of w) {
     const prevState: State = currentState;
     currentState = utils.receiveInput(dfa, char, prevState) as State;
@@ -22,7 +23,7 @@ export function simulateDFA(
   if (logging) console.log("Input Processing Ended");
 
   // Check for acceptance
-  if (dfa.getAcceptStates().has(currentState)) {
+  if (ownAccepts(dfa).has(currentState)) {
     if (logging) console.log("Input Accepted!");
     if (returnEndState) return currentState.name;
     else return true;

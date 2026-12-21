@@ -1,6 +1,7 @@
 import type { State } from "../components/State";
 import { EMPTY_SYMBOL } from "../constants/symbols";
 import type { NFA } from "../automata";
+import { ownAccepts, ownStart } from "../automata/owned";
 import type { FSAUtils } from "../utils";
 
 export function simulateNFA(
@@ -16,7 +17,7 @@ export function simulateNFA(
   if (w.length === 0) w = [EMPTY_SYMBOL];
 
   if (logging) console.log("Input Processing Started");
-  let currentState: State[] = [nfa.getStartState()];
+  let currentState: State[] = [ownStart(nfa)];
   for (const char of w) {
     const prevState: State[] = currentState;
     currentState = [...(utils.receiveInput(nfa, char, currentState) as Set<State>)];
@@ -31,7 +32,7 @@ export function simulateNFA(
    *    If reject, return all final states or if no final state return empty string
    */
   const retObj: string[] = [];
-  for (const _accState of nfa.getAcceptStates()) {
+  for (const _accState of ownAccepts(nfa)) {
     if (currentState.includes(_accState)) {
       if (!returnEndState) {
         if (logging) console.log("Input Accepted!");

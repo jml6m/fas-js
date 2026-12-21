@@ -3,6 +3,7 @@ import { State } from "../components/State";
 import { DFA, NFA } from "../automata";
 import { FSAUtils } from "../utils";
 import { ErrorCode } from "../constants/errors";
+import { ownStates } from "../automata/owned";
 import { instanceOf, toSymbols } from "../globals/globals";
 import { requireString } from "../utils/requireString";
 import { simulateDFA } from "./DFASimulators";
@@ -63,7 +64,7 @@ export function stepOnceFSA(
   if (logging) console.log("Input Processing Started");
   let prevState: State | State[] = [];
   if (typeof names === "string") {
-    for (const state of machine.getStates().values()) {
+    for (const state of ownStates(machine).values()) {
       if (names === state.name) prevState = state;
     }
     if (Array.isArray(prevState) && prevState.length === 0)
@@ -71,7 +72,7 @@ export function stepOnceFSA(
   } else {
     prevState = [];
     const wanted = new Set(names);
-    for (const state of machine.getStates().values()) {
+    for (const state of ownStates(machine).values()) {
       if (wanted.has(state.name)) prevState.push(state);
     }
     if (prevState.length !== names.length) {
