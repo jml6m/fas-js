@@ -8,7 +8,7 @@ import { requireString } from "../utils/requireString";
 import { simulateDFA } from "./DFASimulators";
 import { simulateNFA } from "./NFASimulators";
 
-function requireAutomaton(fsa: unknown): FSA {
+function requireAutomaton(fsa: unknown): InstanceType<typeof DFA> {
   if (instanceOf(NFA, fsa) || instanceOf(DFA, fsa)) return fsa;
   throw new TypeError(String(fsa));
 }
@@ -36,7 +36,7 @@ export function simulateFSA(
   if (instanceOf(NFA, machine)) {
     return simulateNFA(w, machine, new FSAUtils(NFA), logging, returnEndState);
   } else {
-    return simulateDFA(w, machine as InstanceType<typeof DFA>, new FSAUtils(DFA), logging, returnEndState);
+    return simulateDFA(w, machine, new FSAUtils(DFA), logging, returnEndState);
   }
 }
 
