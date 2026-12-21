@@ -1,3 +1,4 @@
+import { requireString } from "../utils/requireString";
 import type { State } from "./State";
 
 export class Transition {
@@ -8,6 +9,6 @@ export class Transition {
   constructor(origin: State, dest: State, input: string) {
     this.origin = origin;
     this.dest = dest;
-    this.input = input;
+    this.input = requireString(input);
   }
 }

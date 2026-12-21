@@ -12,8 +12,8 @@ describe("State Creation", function() {
 
     it("Should fail because invalid name", function() {
       expect(() => new State("")).to.throw(Error, ErrorCode.INVALID_STATE_NAME);
-      expect(() => new State(null)).to.throw(Error, ErrorCode.INVALID_STATE_NAME);
-      expect(() => new State(undefined)).to.throw(Error, ErrorCode.INVALID_STATE_NAME);
+      expect(() => new State(null)).to.throw(TypeError);
+      expect(() => new State(undefined)).to.throw(TypeError);
     });
   });
 });

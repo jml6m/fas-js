@@ -4,8 +4,14 @@ import { DFA, NFA } from "../automata";
 import { FSAUtils } from "../utils";
 import { ErrorCode } from "../constants/errors";
 import { instanceOf } from "../globals/globals";
+import { requireString } from "../utils/requireString";
 import { simulateDFA } from "./DFASimulators";
 import { simulateNFA } from "./NFASimulators";
+
+function requireAutomaton(fsa: unknown): FSA {
+  if (instanceOf(NFA, fsa) || instanceOf(DFA, fsa)) return fsa;
+  throw new TypeError(String(fsa));
+}
 
 /**
  * Public simulation entrypoints. Kind-specific `simulate*` implementations live in
@@ -18,10 +24,19 @@ export function simulateFSA(
   logging = false,
   returnEndState = false
 ): boolean | string | string[] {
-  if (instanceOf(NFA, fsa)) {
-    return simulateNFA(w, fsa, new FSAUtils(NFA), logging, returnEndState);
+  const machine = requireAutomaton(fsa);
+  if (typeof w !== "string" && !Array.isArray(w)) {
+    if (logging) console.error("Input w was invalid type: %O", w);
+    throw new TypeError(String(w));
+  }
+  if (Array.isArray(w)) {
+    for (const symbol of w) requireString(symbol);
+  }
+
+  if (instanceOf(NFA, machine)) {
+    return simulateNFA(w, machine, new FSAUtils(NFA), logging, returnEndState);
   } else {
-    return simulateDFA(w, fsa as InstanceType<typeof DFA>, new FSAUtils(DFA), logging, returnEndState);
+    return simulateDFA(w, machine as InstanceType<typeof DFA>, new FSAUtils(DFA), logging, returnEndState);
   }
 }
 
@@ -33,35 +48,37 @@ export function stepOnceFSA(
 ): string | string[] {
   if (typeof w !== "string") {
     if (logging) console.error("Input w was invalid type: %O", w);
-    throw new TypeError();
+    throw new TypeError(String(w));
   }
+  const machine = requireAutomaton(fsa);
   if (typeof qin !== "string" && !Array.isArray(qin)) {
     if (logging) console.error("Input state was invalid type: %O", qin);
-    throw new TypeError();
+    throw new TypeError(String(qin));
   }
+  const names = Array.isArray(qin) ? qin.map(requireString) : qin;
 
   // Step once
   if (logging) console.log("Input Processing Started");
   let prevState: State | State[] = [];
-  if (typeof qin === "string") {
-    for (const state of fsa.getStates().values()) {
-      if (qin === state.name) prevState = state;
+  if (typeof names === "string") {
+    for (const state of machine.getStates().values()) {
+      if (names === state.name) prevState = state;
     }
     if (Array.isArray(prevState) && prevState.length === 0)
       throw new Error(ErrorCode.INVALID_STATE_NAME);
   } else {
     prevState = [];
-    for (const state of fsa.getStates().values()) {
-      if (qin.includes(state.name)) prevState.push(state);
+    for (const state of machine.getStates().values()) {
+      if (names.includes(state.name)) prevState.push(state);
     }
-    if (prevState.length !== qin.length) {
+    if (prevState.length !== names.length) {
       throw new Error(ErrorCode.INVALID_STATE_NAME);
     }
   }
 
   let newState: State | State[];
-  if (instanceOf(NFA, fsa)) newState = [...(new FSAUtils(NFA).receiveInput(fsa, w, prevState) as Set<State>)];
-  else newState = new FSAUtils(DFA).receiveInput(fsa, w, prevState) as State;
+  if (instanceOf(NFA, machine)) newState = [...(new FSAUtils(NFA).receiveInput(machine, w, prevState) as Set<State>)];
+  else newState = new FSAUtils(DFA).receiveInput(machine, w, prevState) as State;
 
   if (logging) console.log("%o x '%s' -> %o", JSON.stringify(prevState), w, JSON.stringify(newState));
   if (logging) console.log("Input Processing Ended");
