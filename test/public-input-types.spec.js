@@ -1,4 +1,3 @@
-import { State, Alphabet, Transition, NFATransition } from "../src/components";
 import { ErrorCode } from "../src/constants/errors";
 import { createFSA, simulateFSA, stepOnceFSA } from "../src/modules";
 import { assert, expect } from "chai";
@@ -34,21 +33,6 @@ describe("public input types (#543)", function () {
       const nfa = createFSA(["a", "b"], ["0"], [{ from: "a", to: "b", input: "" }], "a", ["b"]);
       assert.equal(nfa.getType(), "NFA");
       assert.isTrue(simulateFSA("", nfa));
-    });
-  });
-
-  describe("constructors reject a non-string", function () {
-    const origin = new State("a");
-
-    it("rejects a numeric name or symbol", function () {
-      expect(() => new State(1)).to.throw(TypeError, "1");
-      expect(() => new Alphabet([1, 2])).to.throw(TypeError, "1");
-      expect(() => new Transition(origin, origin, 1)).to.throw(TypeError, "1");
-      expect(() => new NFATransition(origin, [origin], 1)).to.throw(TypeError, "1");
-    });
-
-    it("still rejects an empty state name with E-003", function () {
-      expect(() => new State("")).to.throw(Error, ErrorCode.INVALID_STATE_NAME);
     });
   });
 

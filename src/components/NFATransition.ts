@@ -1,4 +1,3 @@
-import { requireString } from "../utils/requireString";
 import type { State } from "./State";
 
 export class NFATransition {
@@ -9,6 +8,6 @@ export class NFATransition {
   constructor(origin: State, dest: State[], input: string) {
     this.origin = origin;
     this.dest = dest;
-    this.input = requireString(input);
+    this.input = input;
   }
 }

@@ -168,6 +168,9 @@ export function createFSA(
   }
 
   // Convert remaining inputs
+  if (Array.isArray(alphabet)) {
+    for (const symbol of alphabet) requireString(symbol);
+  }
   const _alphabet = new Alphabet(alphabet);
   if (typeof start !== "string") throw new TypeError(String(start));
   const _start: State = getOrDefault(_states, start, null as unknown as State);
