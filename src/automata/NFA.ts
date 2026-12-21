@@ -3,6 +3,7 @@ import { EMPTY_SYMBOL } from "../constants/symbols";
 import { Alphabet, Transition } from "../components";
 import type { State, NFATransition } from "../components";
 import { NFAUtils } from "../utils/NFAUtils";
+import { compile } from "../utils/TransitionLookup";
 
 export class NFA extends DFA {
   constructor(
@@ -26,6 +27,7 @@ export class NFA extends DFA {
     }
 
     super(states, ownAlphabet, expandedTfunc, start, accepts, NFAUtils);
+    compile(this);
   }
 
   getType(): string {
