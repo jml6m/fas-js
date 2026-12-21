@@ -15,6 +15,8 @@ export class DFAUtils {
     _alph: Alphabet
   ): Set<Transition> {
     const newTFunc = new Set<Transition>(); // Will contain only necessary transitions
+    const symbols = new Set<string>();
+    for (const symbol of _alph.sigma) symbols.add(symbol);
 
     for (const _t of _tfunc) {
       // Check for valid states
@@ -30,7 +32,7 @@ export class DFAUtils {
       const pathStateVals: Set<string> = getOrDefault(_paths, _t.origin, new Set());
 
       // Map transition to a path and remove on match
-      if (this.isValidInputChar(_t.input, _alph)) {
+      if (this.isValidInputChar(_t.input, symbols)) {
         if (_paths.has(_t.origin) && pathStateVals.has(_t.input)) {
           newTFunc.add(_t);
           pathStateVals.delete(_t.input);
@@ -70,9 +72,9 @@ export class DFAUtils {
   }
 
   // DFA does not allow empty symbol
-  static isValidInputChar(input: string, _alph: Alphabet): boolean {
+  static isValidInputChar(input: string, symbols: ReadonlySet<string>): boolean {
     if (input === EMPTY_SYMBOL) return false;
-    return _alph.sigma.includes(input);
+    return symbols.has(input);
   }
 }
 

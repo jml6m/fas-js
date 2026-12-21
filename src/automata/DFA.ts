@@ -6,6 +6,7 @@ import { checkStateDuplicates, isSubsetOf } from "../globals/globals";
 import { DFAUtils } from "../utils/DFAUtils";
 import { toDot } from "../utils/Digraph";
 import { keepOwned } from "./owned";
+import { compile } from "../utils/TransitionLookup";
 
 export class DFA implements FSA {
   // Primary FSA attributes
@@ -50,6 +51,8 @@ export class DFA implements FSA {
     // TFunc validations
     this.#tfunc = this.#utils.validateTFunc(this.#states, this.#paths, tfunc, this.#alphabet);
     this.#seal();
+    // An NFA compiles after super returns, once its own getType is the one the lookup should see.
+    if (this.getType() === "DFA") compile(this);
   }
 
   // The parts a caller can reach are frozen. Assigning to one cannot change the machine.
