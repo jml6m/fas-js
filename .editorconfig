@@ -3,6 +3,7 @@ root = true
 
 [*]
 charset = utf-8
+end_of_line = lf
 indent_style = space
 indent_size = 2
 insert_final_newline = true
@@ -16,4 +17,9 @@ quote_type = single
 
 [*.md]
 max_line_length = off
+trim_trailing_whitespace = false
+
+# Expected DOT output is compared byte for byte, trailing spaces and missing final newline included
+[test/fixtures/**.dot]
+insert_final_newline = false
 trim_trailing_whitespace = false

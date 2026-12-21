@@ -1,11 +1,12 @@
 import { ErrorCode } from "../constants/errors";
 import { DESTINATION_SEPARATOR, EMPTY_SYMBOL } from "../constants/symbols";
-import { instanceOf, getOrDefault } from "../globals/globals";
+import { instanceOf, getOrDefault, toArray } from "../globals/globals";
 import type { FSA } from "../interfaces/FSA";
 import { State, Transition, Alphabet, NFATransition } from "../components";
 import { DFA, NFA } from "../automata";
 import type { TransitionInput } from "./DFAUtils";
 import { NFAUtils } from "./NFAUtils";
+import { requireString } from "./requireString";
 import { transitionIndex, transitionsFrom } from "./TransitionIndex";
 
 export type { TransitionInput };
@@ -131,6 +132,17 @@ function createNFA(
   return new NFA(new Set(states.values()), alphabet, _tfunc, start, accepts);
 }
 
+// A missing field is an invalid transition. A field that is present and not a string is a type error.
+function requireTransition(value: unknown): TransitionInput {
+  if (value === null || typeof value !== "object" || Array.isArray(value)) throw new TypeError(String(value));
+  if (!("from" in value) || !("to" in value) || !("input" in value)) throw new Error(ErrorCode.INVALID_TRANSITION_OBJECT);
+  return {
+    from: requireString(Reflect.get(value, "from")),
+    to: requireString(Reflect.get(value, "to")),
+    input: requireString(Reflect.get(value, "input")),
+  };
+}
+
 // Global export method for creating FSA
 export function createFSA(
   states: string | string[],
@@ -140,19 +152,19 @@ export function createFSA(
   accepts: string | string[]
 ): FSA {
   // Type check and conversion for states
+  if (typeof states !== "string" && !Array.isArray(states)) throw new TypeError(String(states));
   const _states = new Map<string, State>();
-  if (typeof states === "string") {
-    _states.set(states, new State(states));
-  } else if (Array.isArray(states)) {
-    for (const state of states) {
-      if (!_states.has(state)) _states.set(state, new State(state));
-    }
-  } else {
-    throw new TypeError(String(states));
+  for (const state of toArray(states)) {
+    const name = requireString(state);
+    if (!_states.has(name)) _states.set(name, new State(name));
   }
 
-  // Convert remaining inputs
-  const _alphabet = new Alphabet(alphabet);
+  // The automaton keeps its own copy of an alphabet array: an NFA adds
+  // the empty string to its alphabet, and that must not reach the caller's array.
+  if (Array.isArray(alphabet)) {
+    for (const symbol of alphabet) requireString(symbol);
+  }
+  const _alphabet = new Alphabet(Array.isArray(alphabet) ? [...alphabet] : alphabet);
   if (typeof start !== "string") throw new TypeError(String(start));
   const _start: State = getOrDefault(_states, start, null as unknown as State);
 
@@ -161,7 +173,8 @@ export function createFSA(
     if (_states.has(accepts)) _accepts.add(getOrDefault(_states, accepts, null as unknown as State));
   } else if (Array.isArray(accepts)) {
     for (const state of accepts) {
-      _accepts.add(getOrDefault(_states, state, null as unknown as State));
+      const name = requireString(state);
+      _accepts.add(getOrDefault(_states, name, null as unknown as State));
     }
   } else {
     throw new TypeError(String(accepts));
@@ -172,10 +185,11 @@ export function createFSA(
    * If the "to" field of any member of the tfunc object is comma separated, or any input
    * char is "", then create an NFA
    */
+  const received: unknown = transitions;
   let transitionList: TransitionInput[];
-  if (!Array.isArray(transitions) && typeof transitions === "object") transitionList = [transitions];
-  else if (Array.isArray(transitions)) transitionList = transitions;
-  else throw new TypeError(String(transitions));
+  if (Array.isArray(received)) transitionList = received.map(requireTransition);
+  else if (received !== null && typeof received === "object") transitionList = [requireTransition(received)];
+  else throw new TypeError(String(received));
 
   for (const tr of transitionList) {
     if (tr.to.includes(DESTINATION_SEPARATOR) || tr.input === EMPTY_SYMBOL)
