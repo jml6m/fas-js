@@ -8,8 +8,6 @@ import type { TransitionInput } from "./DFAUtils";
 import { NFAUtils } from "./NFAUtils";
 import { requireString } from "./requireString";
 
-export type { TransitionInput };
-
 /*
  * Steps an FSA on one input symbol. It is constructed with the FSA's constructor
  * function, and receiveInput picks the DFA or NFA rules from the FSA it is given.
