@@ -2,7 +2,7 @@
  * Regular language theory — definitions, operations, closure.
  */
 import { createFSA, simulateFSA } from '../src/modules';
-import { ErrorCode } from '../src/globals/errors';
+import { ErrorCode } from '../src/constants/errors';
 import { Language } from '../src/languages/Language';
 import { RegularLanguage } from '../src/languages/RegularLanguage';
 import { subsetConstruction } from '../src/languages/NFAtoDFA';
@@ -273,8 +273,8 @@ describe('Regular languages', function () {
     });
 
     it('rejects subset construction on nullish input', function () {
-      expect(() => subsetConstruction(null)).to.throw(TypeError, 'subsetConstruction received nullish input');
-      expect(() => subsetConstruction(undefined)).to.throw(TypeError, 'subsetConstruction received nullish input');
+      expect(() => subsetConstruction(null)).to.throw(TypeError, 'subsetConstruction requires an NFA');
+      expect(() => subsetConstruction(undefined)).to.throw(TypeError, 'subsetConstruction requires an NFA');
     });
   });
 

@@ -1,5 +1,7 @@
 import { DFA } from "./DFA";
-import { type State, type Alphabet, type NFATransition, Transition } from "../components";
+import { EMPTY_SYMBOL } from "../constants/symbols";
+import { Alphabet, Transition } from "../components";
+import type { State, NFATransition } from "../components";
 import { NFAUtils } from "../utils/NFAUtils";
 
 export class NFA extends DFA {
@@ -8,20 +10,22 @@ export class NFA extends DFA {
     alphabet: Alphabet,
     tfunc: Set<NFATransition>,
     start: State,
-    accepts: Set<State> | Record<string, never>
+    accepts: Set<State>
   ) {
-    // Implicitly add ε to alphabet
-    if (!alphabet.sigma.includes("")) alphabet.sigma.push("");
+    // ε is added to this automaton's own alphabet, not the caller's.
+    const symbols = [...alphabet.sigma];
+    if (!symbols.includes(EMPTY_SYMBOL)) symbols.push(EMPTY_SYMBOL);
+    const ownAlphabet = new Alphabet(symbols);
 
     // If NFATransition has multiple dest states, break them up into separate Transitions
-    const expandedTfunc: Set<Transition> = new Set<Transition>();
+    const expandedTfunc = new Set<Transition>();
     for (const _t of tfunc) {
       _t.dest.forEach(_dest => {
         expandedTfunc.add(new Transition(_t.origin, _dest, _t.input));
       });
     }
 
-    super(states, alphabet, expandedTfunc, start, accepts, NFAUtils);
+    super(states, ownAlphabet, expandedTfunc, start, accepts, NFAUtils);
   }
 
   getType(): string {

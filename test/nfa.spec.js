@@ -1,6 +1,6 @@
 import { State, Alphabet, NFATransition, Transition } from "../src/components";
 import { NFA } from "../src/automata";
-import { ErrorCode } from "../src/globals/errors";
+import { ErrorCode } from "../src/constants/errors";
 import { compare, instanceOf } from "../src/globals/globals";
 import { createFSA } from "../src/utils";
 
@@ -46,10 +46,13 @@ describe("NFA Creation", function() {
     it("Should return valid class attributes", function() {
       const nfa = new NFA(states, alphabet, transitions, q1, accepts);
 
-      assert(nfa.getStates() === states);
-      assert(nfa.getAlphabet() === alphabet);
+      assert(nfa.getStates() !== states);
+      assert.deepEqual([...nfa.getStates()], [...states]);
+      assert(nfa.getAlphabet() !== alphabet);
+      assert.deepEqual([...nfa.getAlphabet().sigma], [...alphabet.sigma]);
       assert(nfa.getStartState() === q1);
-      assert(nfa.getAcceptStates() === accepts);
+      assert(nfa.getAcceptStates() !== accepts);
+      assert.deepEqual([...nfa.getAcceptStates()], [...accepts]);
       assert(nfa.getType() === "NFA");
 
       // Validate TFunc
@@ -65,15 +68,15 @@ describe("NFA Creation", function() {
     it("Should allow accepts to be empty set", function() {
       const emptySet = new Set([]);
       const nfa = new NFA(states, alphabet, transitions, q1, emptySet);
-      const nfa2 = new NFA(states, alphabet, transitions, q1, {});
-      assert(nfa.getAcceptStates() === emptySet);
-      assert(nfa2.getAcceptStates().size === 0);
+      assert(nfa.getAcceptStates() !== emptySet);
+      assert(nfa.getAcceptStates().size === 0);
     });
 
     it("Should automatically add empty string to alphabet", function() {
       const alph2 = new Alphabet("01");
       const nfa = new NFA(states, alph2, transitions, q1, accepts);
       assert(compare(nfa.getAlphabet().sigma, alphabet.sigma));
+      assert.deepEqual(alph2.sigma, ["0", "1"]);
     });
 
     it("Should fail because tfunc contains invalid origin state", function() {
@@ -191,7 +194,7 @@ describe("NFA Creation", function() {
       expect(() => createFSA(states, aph, tr, () => {}, states)).to.throw(TypeError);
 
       // Invalid transition object
-      expect(() => createFSA(states, aph, tr_fail, "q1", states)).to.throw(ErrorCode.INVALID_TRANSITION_OBJECT);
+      expect(() => createFSA(states, aph, tr_fail, "q1", states)).to.throw(TypeError);
     });
 
     it("Should successfully create the NFA", function() {

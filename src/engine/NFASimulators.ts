@@ -1,9 +1,10 @@
 import type { State } from "../components/State";
+import { EMPTY_SYMBOL } from "../constants/symbols";
 import type { NFA } from "../automata";
 import type { FSAUtils } from "../utils";
 
 export function simulateNFA(
-  w: string | string[],
+  w: string[],
   nfa: InstanceType<typeof NFA>,
   utils: InstanceType<typeof FSAUtils>,
   logging: boolean,
@@ -11,16 +12,8 @@ export function simulateNFA(
 ): boolean | string[] {
   if (logging) console.log("Beginning NFA Simulation");
 
-  // Accept either string or string[] for w
-  if (!Array.isArray(w)) {
-    if (typeof w === "string") {
-      if (w === "") w = [""];
-      else w = [...w];
-    } else {
-      if (logging) console.error("Input w was invalid type: %O", w);
-      throw new TypeError();
-    }
-  }
+  // On the empty word nothing is read, but the ε-closure of the start state still decides: one ε step computes it
+  if (w.length === 0) w = [EMPTY_SYMBOL];
 
   if (logging) console.log("Input Processing Started");
   let currentState: State[] = [nfa.getStartState()];

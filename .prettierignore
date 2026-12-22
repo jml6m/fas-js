@@ -3,11 +3,7 @@
 
 # Build output / generated
 lib/
-coverage/
 dist/
-
-# Vendored demo bundles
-demo/**/vendor/
 
 # Lockfile
 package-lock.json

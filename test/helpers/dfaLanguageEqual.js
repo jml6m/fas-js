@@ -6,7 +6,7 @@
  * recognize the same language iff their start states are not distinguishable.
  */
 import { stepOnceFSA } from "../../src/modules";
-import { ErrorCode } from "../../src/globals/errors";
+import { ErrorCode } from "../../src/constants/errors";
 
 function stateNames(fsa) {
   return [...fsa.getStates()].map(state => state.name).sort();

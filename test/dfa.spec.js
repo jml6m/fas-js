@@ -1,6 +1,6 @@
 import { DFA } from "../src/automata";
 import { State, Alphabet, Transition } from "../src/components";
-import { ErrorCode } from "../src/globals/errors";
+import { ErrorCode } from "../src/constants/errors";
 import { instanceOf, isSubsetOf } from "../src/globals/globals";
 import { createFSA } from "../src/utils";
 
@@ -38,11 +38,14 @@ describe("DFA Creation", function() {
     it("Should return valid class attributes", function() {
       const dfa = new DFA(states, alphabet, transitions, q1, accepts);
 
-      assert(dfa.getStates() === states);
-      assert(dfa.getAlphabet() === alphabet);
+      assert(dfa.getStates() !== states);
+      assert(isSubsetOf(dfa.getStates(), states) && isSubsetOf(states, dfa.getStates()));
+      assert(dfa.getAlphabet() !== alphabet);
+      assert.deepEqual(dfa.getAlphabet().sigma, alphabet.sigma);
       assert(isSubsetOf(dfa.getTFunc(), transitions)); // tfunc can be reduced
       assert(dfa.getStartState() === q1);
-      assert(dfa.getAcceptStates() === accepts);
+      assert(dfa.getAcceptStates() !== accepts);
+      assert(isSubsetOf(dfa.getAcceptStates(), accepts) && isSubsetOf(accepts, dfa.getAcceptStates()));
       assert(dfa.getType() === "DFA");
     });
 
@@ -51,7 +54,8 @@ describe("DFA Creation", function() {
       const dfa = new DFA(states, alph2, tfunc_with_space, q1, accepts);
 
       assert(dfa.getAlphabet().sigma.length === 3);
-      assert(dfa.getAlphabet() === alph2);
+      assert(dfa.getAlphabet() !== alph2);
+      assert.deepEqual(dfa.getAlphabet().sigma, alph2.sigma);
     });
 
     it("Should not allow '' (ε) as sigma character", function() {
@@ -67,9 +71,8 @@ describe("DFA Creation", function() {
     it("Should allow accepts to be empty set", function() {
       const emptySet = new Set([]);
       const dfa = new DFA(states, alphabet, transitions, q1, emptySet);
-      const dfa2 = new DFA(states, alphabet, transitions, q1, {});
-      assert(dfa.getAcceptStates() === emptySet);
-      assert(dfa2.getAcceptStates().size === 0);
+      assert(dfa.getAcceptStates() !== emptySet);
+      assert(dfa.getAcceptStates().size === 0);
     });
 
     it("Should fail because states contains duplicates", function() {
@@ -121,7 +124,8 @@ describe("DFA Creation", function() {
       const dfa = new DFA(states, alphabet, transitions, q1, accepts);
 
       assert(isSubsetOf(dfa.getStates(), states));
-      assert(dfa.getAlphabet() === alphabet);
+      assert(dfa.getAlphabet() !== alphabet);
+      assert.deepEqual(dfa.getAlphabet().sigma, alphabet.sigma);
       assert(isSubsetOf(dfa.getTFunc(), transitions)); // tfunc can be reduced
       assert(dfa.getStartState() === q1);
       assert(isSubsetOf(dfa.getAcceptStates(), accepts));

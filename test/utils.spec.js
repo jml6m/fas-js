@@ -1,7 +1,7 @@
 import { FSAUtils } from "../src/utils/FSAUtils";
 import { DFA, NFA } from "../src/automata";
 import { State, Alphabet, Transition, NFATransition } from "../src/components";
-import { ErrorCode } from "../src/globals/errors";
+import { ErrorCode } from "../src/constants/errors";
 import {
   isSubsetOf,
   isSupersetOf,
@@ -42,7 +42,7 @@ describe("FSAUtils test", function() {
     transitions = new Set([t1, t2, t3, t4]);
     n_transitions = new Set([nt1, nt2, nt3, nt4]);
     dfa = new DFA(states, alphabet, transitions, q1, accepts);
-    nfa = new NFA(states, alphabet, n_transitions, q1, accepts);
+    nfa = new NFA(states, new Alphabet("ab"), n_transitions, q1, accepts);
     dfa_utils = new FSAUtils(DFA);
     nfa_utils = new FSAUtils(NFA);
   });

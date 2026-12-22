@@ -14,12 +14,17 @@ npm run docs:lint    # markdownlint
 npm run docs:agent-length  # AGENTS/CLAUDE char cap
 npm run build        # tsup → lib/
 npm test             # typecheck + lint + build + check:security + c8 mocha
-npm run health:dead  # knip (unused files fatal; unused exports warn)
+npm run health:dead  # knip (unused files, exports, and types fatal; dependency warnings stay)
 ```
 
 - Coverage floor: **90%**. Policy in [`coverage-policy.md`](coverage-policy.md).
 - Guard scripts under `scripts/check-*.mjs` must have a matching `test/check-*.spec.js`
   (`check:security`).
+- Code style is in [style-guide.md](style-guide.md): a named function is a function declaration,
+  an export states its return type, and constant values live in `src/constants/` (read
+  [Constants](style-guide.md#constants) before adding or using one). ESLint and the compiler
+  enforce every rule there, and there are no `eslint-disable` comments: fix the finding, or change
+  the rule in `eslint.config.js`.
 - Single Mocha file: `cross-env NODE_OPTIONS=--import=tsx npx mocha "test/foo.spec.js"`.
 - Don't change `version` in `package.json`.
 
@@ -29,7 +34,6 @@ npm run health:dead  # knip (unused files fatal; unused exports warn)
   plus the type `TransitionInput`.
 - Regular core: `src/automata/`, `src/components/`, `src/engine/` (`Simulators.ts` indexes
   `DFASimulators` and `NFASimulators`), `src/languages/`, `src/utils/`.
-- Demo: [`src/demo-bundle.ts`](src/demo-bundle.ts) + `demo/` (local `npm run serve:demo`).
 - **Do not** change the public API surface. That is a major-version decision for the maintainer.
 
 ## Locked files

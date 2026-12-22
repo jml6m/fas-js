@@ -1,7 +1,7 @@
 import { simulateFSA, stepOnceFSA } from "../src/modules";
 import { DFA, NFA } from "../src/automata";
 import { State, Alphabet, Transition, NFATransition } from "../src/components";
-import { ErrorCode } from "../src/globals/errors";
+import { ErrorCode } from "../src/constants/errors";
 import { compare } from "../src/globals/globals";
 
 import { assert, expect } from "chai";
@@ -55,7 +55,7 @@ describe("DFA Simulations", function() {
       });
 
       it("Should only accept DFAs", function() {
-        const test_nfa = new NFA(states, alphabet, new Set([new NFATransition(q1, [q1], "0")]), q1, accepts);
+        const test_nfa = new NFA(states, new Alphabet("01"), new Set([new NFATransition(q1, [q1], "0")]), q1, accepts);
         expect(() => simulateFSA(null, test_nfa)).to.throw(TypeError);
       });
 
@@ -140,7 +140,7 @@ describe("DFA Simulations", function() {
         nfaTFunc = new Set([ndt1, ndt2, ndt3, ndt4]);
         accepts = new Set([q2]);
         dfa = new DFA(states, alphabet, transitions, q1, accepts);
-        nfa = new NFA(states, alphabet, nfaTFunc, q1, accepts);
+        nfa = new NFA(states, new Alphabet("01"), nfaTFunc, q1, accepts);
       });
 
       it("Should not accept invalid w type", function() {
@@ -378,7 +378,7 @@ describe("Simulators logging + reject end-state paths", function () {
     );
     nfa = new NFA(
       new Set([q1, q2]),
-      alphabet,
+      new Alphabet("01"),
       new Set([
         new NFATransition(q1, [q1], "0"),
         new NFATransition(q1, [q1, q2], "1"),
