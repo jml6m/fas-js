@@ -23,7 +23,7 @@ export class DFA implements FSA {
     alphabet: Alphabet,
     tfunc: Set<Transition>,
     start: State,
-    accepts: Set<State> | Record<string, never>,
+    accepts: Set<State>,
     utils: typeof DFAUtils = DFAUtils // a subclass passes its own
   ) {
     // initialize utils
@@ -42,9 +42,8 @@ export class DFA implements FSA {
     // Start/Accept validations
     if (!this.#states.has(start)) throw new Error(ErrorCode.START_STATE_NOT_FOUND);
     this.#start = start;
-    if (Object.keys(accepts).length === 0 && accepts.constructor === Object) accepts = new Set([]); // Allow for {}
-    if (!isSubsetOf(accepts as Set<State>, this.#states)) throw new Error(ErrorCode.ACCEPTS_NOT_SUBSET);
-    this.#accepts = new Set(accepts as Set<State>);
+    if (!isSubsetOf(accepts, this.#states)) throw new Error(ErrorCode.ACCEPTS_NOT_SUBSET);
+    this.#accepts = new Set(accepts);
 
     // TFunc validations
     this.#tfunc = this.#utils.validateTFunc(this.#states, this.#paths, tfunc, this.#alphabet);

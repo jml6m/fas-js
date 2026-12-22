@@ -10,7 +10,7 @@ export class NFA extends DFA {
     alphabet: Alphabet,
     tfunc: Set<NFATransition>,
     start: State,
-    accepts: Set<State> | Record<string, never>
+    accepts: Set<State>
   ) {
     // ε is added to this automaton's own alphabet, not the caller's.
     const symbols = [...alphabet.sigma];

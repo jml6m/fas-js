@@ -68,10 +68,8 @@ describe("NFA Creation", function() {
     it("Should allow accepts to be empty set", function() {
       const emptySet = new Set([]);
       const nfa = new NFA(states, alphabet, transitions, q1, emptySet);
-      const nfa2 = new NFA(states, alphabet, transitions, q1, {});
       assert(nfa.getAcceptStates() !== emptySet);
       assert(nfa.getAcceptStates().size === 0);
-      assert(nfa2.getAcceptStates().size === 0);
     });
 
     it("Should automatically add empty string to alphabet", function() {

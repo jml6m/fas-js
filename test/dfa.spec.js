@@ -71,10 +71,8 @@ describe("DFA Creation", function() {
     it("Should allow accepts to be empty set", function() {
       const emptySet = new Set([]);
       const dfa = new DFA(states, alphabet, transitions, q1, emptySet);
-      const dfa2 = new DFA(states, alphabet, transitions, q1, {});
       assert(dfa.getAcceptStates() !== emptySet);
       assert(dfa.getAcceptStates().size === 0);
-      assert(dfa2.getAcceptStates().size === 0);
     });
 
     it("Should fail because states contains duplicates", function() {
