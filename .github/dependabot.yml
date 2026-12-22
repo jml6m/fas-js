@@ -1,24 +1,49 @@
-# Dependabot: security updates only.
+# Dependabot: one grouped pull request a month, plus security updates.
 #
-# Version updates are taken once per release, in one pull request into the release integration
-# branch, so every upgrade is reviewed and tested with the release it ships in. A version-update
-# pull request opened by Dependabot would target the default branch, which only takes release
-# pull requests, so it could never merge.
-#
-# Major upgrades of eslint, @eslint/js, typescript, typescript-eslint, @typescript-eslint/utils,
-# mocha, chai and cross-env are held: each needs its own issue.
+# Its pull requests open against the default branch. Release planning retargets them to the release
+# integration branch, so every upgrade is reviewed and tested with the release it ships in.
 version: 2
+
+multi-ecosystem-groups:
+  all-dependencies:
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 1
+    labels:
+      - "dependencies"
 
 updates:
   - package-ecosystem: "npm"
     directory: "/"
-    schedule:
-      interval: "monthly"
-    # 0 turns version updates off. Security updates are not affected by this limit.
-    open-pull-requests-limit: 0
+    patterns:
+      - "*"
+    multi-ecosystem-group: "all-dependencies"
+    versioning-strategy: "increase"
+    # These majors are held: each needs its own issue.
+    ignore:
+      - dependency-name: "eslint"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@eslint/js"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "typescript-eslint"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@typescript-eslint/utils"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "mocha"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "chai"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "cross-env"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "knip"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "tsup"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: "github-actions"
     directory: "/"
-    schedule:
-      interval: "monthly"
-    open-pull-requests-limit: 0
+    patterns:
+      - "*"
+    multi-ecosystem-group: "all-dependencies"
