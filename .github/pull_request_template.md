@@ -4,7 +4,7 @@
 
 ## Related issues
 
-<!-- A line starting with `Relates to #123` (or Closes / Fixes / Resolves #123). The issue must be open. -->
+<!-- A line starting with `Closes #123` (or Fixes / Resolves) for each issue this PR finishes: it closes when the PR merges. `Relates to #123` for an issue this PR does only part of: it stays open. The issue must be open. -->
 
 ## Why
 
