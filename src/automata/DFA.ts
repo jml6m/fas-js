@@ -14,7 +14,6 @@ export class DFA implements FSA {
   readonly #accepts: Set<State>;
 
   // Intermediary attributes used in constructor
-  readonly #paths: Map<State, Set<string>>; // States mapped to each member of Σ, will be empty after constructor returns
   readonly #utils: typeof DFAUtils;
 
   constructor(
@@ -34,8 +33,8 @@ export class DFA implements FSA {
 
     this.#alphabet = alphabet;
 
-    // Create paths map
-    this.#paths = this.#utils.createPaths(this.#states, this.#alphabet);
+    // Every state and symbol, for the check below. An NFA does not thin it out, so it stays local.
+    const paths = this.#utils.createPaths(this.#states, this.#alphabet);
 
     // Start/Accept validations
     if (!states.has(start)) throw new Error(ErrorCode.START_STATE_NOT_FOUND);
@@ -45,7 +44,7 @@ export class DFA implements FSA {
     this.#accepts = accepts as Set<State>;
 
     // TFunc validations
-    this.#tfunc = this.#utils.validateTFunc(this.#states, this.#paths, tfunc, this.#alphabet);
+    this.#tfunc = this.#utils.validateTFunc(this.#states, paths, tfunc, this.#alphabet);
   }
 
   /*
