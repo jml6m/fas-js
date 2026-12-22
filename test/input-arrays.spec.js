@@ -5,7 +5,7 @@
 import { assert, expect } from "chai";
 
 import { toArray, toSymbols } from "../src/globals/globals";
-import { createFSA, simulateFSA } from "../src/modules";
+import { createFSA, simulateFSA, stepOnceFSA } from "../src/modules";
 
 const STRESS = 1_000_000;
 
@@ -275,5 +275,26 @@ describe("createFSA() reads its states and transitions through toArray()", funct
     for (const transitions of [undefined, "a", 5, true]) {
       expect(() => createFSA(["a"], "0", transitions, "a", ["a"]), String(transitions)).to.throw(TypeError);
     }
+  });
+});
+
+describe("a Unicode character is an alphabet symbol", function () {
+  it("keeps one code point whole, as a string or as an array", function () {
+    for (const symbol of ["λ", "🙂"]) {
+      const fsa = createFSA(["q"], symbol, [{ from: "q", to: "q", input: symbol }], "q", ["q"]);
+      assert.deepEqual(fsa.getAlphabet().sigma, [symbol]);
+      assert.isTrue(simulateFSA(symbol, fsa));
+      assert.isTrue(simulateFSA([symbol], fsa));
+      assert.equal(stepOnceFSA(symbol, "q", fsa), "q");
+    }
+  });
+
+  it("keeps several code points as one symbol only when they are one array element", function () {
+    const symbol = "🇺🇸";
+    const fsa = createFSA(["q"], [symbol], [{ from: "q", to: "q", input: symbol }], "q", ["q"]);
+    assert.deepEqual(fsa.getAlphabet().sigma, [symbol]);
+    assert.isTrue(simulateFSA([symbol], fsa));
+    assert.equal(stepOnceFSA(symbol, "q", fsa), "q");
+    expect(() => simulateFSA(symbol, fsa)).to.throw("E-009");
   });
 });

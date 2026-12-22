@@ -184,6 +184,13 @@ const directions = createFSA(["q1", "q2"], ["down", "up"], [
 ], "q1", ["q2"]);
 simulateFSA(["down", "up"], directions); // returns true
 
+// One code point is one alphabet symbol, in a string or in an array
+const face = createFSA(["q"], emojiAlphabet, [
+    { from: "q", to: "q", input: "🙂" }
+], "q", ["q"]);
+simulateFSA("🙂", face); // returns true
+simulateFSA(["🙂"], face); // returns true
+
 // NFA Simulations
 simulateFSA("0", nfa); // returns false
 simulateFSA("01", nfa); // returns true
