@@ -9,14 +9,25 @@ PR conventions) is in [CONTRIBUTING.md](CONTRIBUTING.md). Keep this file under 9
 ```bash
 npm ci
 npm run typecheck    # tsc --noEmit
-npm run lint         # ESLint src/
+npm run lint         # ESLint src/, then the UTF-8 and LF check (lint:encoding)
 npm run docs:lint    # markdownlint
 npm run docs:agent-length  # AGENTS/CLAUDE char cap
 npm run build        # tsup → lib/
-npm test             # typecheck + lint + build + check:security + c8 mocha
+npm test             # the library gate, below
 npm run health:dead  # knip (unused files, exports, and types fatal; dependency warnings stay)
+npm run audit:ci     # known high and critical advisories
 ```
 
+- **`npm test` is the library gate.** It runs, in order: `check:package-scripts`, `typecheck`, `lint`,
+  `build`, `check:security` (guard-test pairing, public API, npm pack), then Mocha with coverage. CI
+  runs it on every supported Node version, and a release runs it again. The audit, the dead-code
+  check and the docs checks run beside it.
+- The Node version for development, CI and releases is set in [`.nvmrc`](.nvmrc) (`nvm use` and
+  `fnm use` read it). Workflows read that file and state no version of their own, except the list of
+  tested versions in `ci.yml`.
+- Two commands are run by hand only. `npm run git:reset` deletes every uncommitted change and every
+  untracked file that Git doesn't ignore. `npm run npm:reinstall` deletes `node_modules` and
+  `package-lock.json`, then installs the newest versions the ranges allow.
 - Coverage floor: **90%**. Policy in [`coverage-policy.md`](coverage-policy.md).
 - Guard scripts under `scripts/check-*.mjs` must have a matching `test/check-*.spec.js`
   (`check:security`).

@@ -17,29 +17,25 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Environment-independent gates: once per PR (not per Node version).
+  # What npm test does not cover, once per PR. Everything in npm test runs in the test job.
   static-gates:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 24
+          node-version-file: .nvmrc
           cache: npm
       - run: npm install -g npm@^11.5.1
       - run: npm ci
-      - run: node scripts/check-package-scripts.mjs
-      - run: npm run typecheck
-      - run: npm run lint
-      - run: npm audit --audit-level=high
-      - run: npm run build
-      - run: node scripts/check-guard-tests.mjs
-      - run: node scripts/check-public-api.mjs
-      - run: node scripts/check-npm-pack.mjs
+      - name: Dependency audit
+        run: npm run audit:ci
       - name: Dead-code check
         run: npm run health:dead
 
-  # One leg per supported Node version; tests-passed below is the check to require.
+  # npm test, the same command a release runs, on each supported Node version. This list is the
+  # only place a workflow states a version; every other job reads .nvmrc. tests-passed below is
+  # the check to require.
   test:
     runs-on: ubuntu-latest
     env:
@@ -60,10 +56,8 @@ jobs:
           cache: npm
       - run: npm install -g npm@^11.5.1
       - run: npm ci
-      - run: node scripts/check-package-scripts.mjs
-      - run: npm run build
-      - name: Run tests with coverage
-        run: npx cross-env NODE_OPTIONS=--import=tsx c8 mocha "test/**/*.spec.js"
+      - name: The library gate
+        run: npm test
       - name: Upload coverage to Codecov
         if: matrix.node == 24
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1

@@ -35,7 +35,17 @@ export function validatePackageJson(pkg) {
       field: 'scripts.test',
       actual: pkg?.scripts?.test,
       expected:
-        'npm run typecheck && npm run lint && npm run build && npm run check:security && cross-env NODE_OPTIONS=--import=tsx c8 mocha "test/**/*.spec.js"',
+        'npm run check:package-scripts && npm run typecheck && npm run lint && npm run build && npm run check:security && cross-env NODE_OPTIONS=--import=tsx c8 mocha "test/**/*.spec.js"',
+    },
+    {
+      field: 'scripts.lint',
+      actual: pkg?.scripts?.lint,
+      expected: 'eslint src --max-warnings 0 && npm run lint:encoding',
+    },
+    {
+      field: 'scripts["lint:encoding"]',
+      actual: pkg?.scripts?.['lint:encoding'],
+      expected: 'node scripts/check-encoding.mjs',
     },
     {
       field: 'scripts.build',

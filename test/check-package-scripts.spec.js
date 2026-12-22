@@ -38,6 +38,18 @@ describe("check-package-scripts", function () {
     assert.isFalse(isPackageJsonValid(tampered));
   });
 
+  it("detects a tampered lint script", function () {
+    const tampered = JSON.parse(JSON.stringify(REAL_PKG));
+    tampered.scripts.lint = "eslint src";
+    assert.isFalse(isPackageJsonValid(tampered));
+  });
+
+  it("detects a tampered lint:encoding script", function () {
+    const tampered = JSON.parse(JSON.stringify(REAL_PKG));
+    tampered.scripts["lint:encoding"] = "echo ok";
+    assert.isFalse(isPackageJsonValid(tampered));
+  });
+
   it("detects a tampered check:security script", function () {
     const tampered = JSON.parse(JSON.stringify(REAL_PKG));
     tampered.scripts["check:security"] = "echo ok";

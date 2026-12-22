@@ -33,7 +33,7 @@
     "docs:lint": "markdownlint-cli2 \"**/*.md\"",
     "docs:lint:fix": "markdownlint-cli2 --fix \"**/*.md\"",
     "test:languages": "cross-env NODE_OPTIONS=--import=tsx mocha \"test/languages.spec.js\"",
-    "test": "npm run typecheck && npm run lint && npm run build && npm run check:security && cross-env NODE_OPTIONS=--import=tsx c8 mocha \"test/**/*.spec.js\"",
+    "test": "npm run check:package-scripts && npm run typecheck && npm run lint && npm run build && npm run check:security && cross-env NODE_OPTIONS=--import=tsx c8 mocha \"test/**/*.spec.js\"",
     "audit:ci": "npm audit --audit-level=high",
     "health:dead": "knip",
     "health:dead:strict": "knip --production --strict",

@@ -62,7 +62,7 @@ jobs:
         if: steps.changed.outputs.relevant == 'true'
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 24
+          node-version-file: .nvmrc
           cache: npm
 
       # Use the lockfile version of markdownlint-cli2 (not a stale global pin).
@@ -72,11 +72,11 @@ jobs:
 
       - name: Run markdownlint
         if: steps.changed.outputs.relevant == 'true'
-        run: npx markdownlint-cli2 '**/*.md'
+        run: npm run docs:lint
 
       - name: Agent-instruction file length
         if: steps.changed.outputs.relevant == 'true'
-        run: node scripts/check-agent-file-length.mjs
+        run: npm run docs:agent-length
 
   docs-policy:
     runs-on: ubuntu-latest

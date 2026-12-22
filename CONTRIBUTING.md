@@ -22,11 +22,27 @@ Use the templates under [`.github/ISSUE_TEMPLATE/`](.github/ISSUE_TEMPLATE/). Ta
 
 ## Local gates
 
+Use the Node version in [`.nvmrc`](.nvmrc), the one CI and releases run on: `nvm use` and `fnm use`
+read it.
+
 ```bash
 npm ci
 npm test            # the full chain: typecheck, lint, build, guard checks, tests with coverage
 npm run docs:lint   # markdownlint, if you touched Markdown
 ```
+
+## Dependency advisories
+
+fas-js has no runtime dependencies, so a known advisory in an installed package concerns the tools
+that build and test the library, not the people who install it.
+
+- **High and critical** advisories fail every pull request and every release (`npm run audit:ci`).
+- **Lower** ones are reviewed once per release, in the pull request that updates versions for it. A
+  fix inside a tool's current major version is taken. A fix that needs a new major version gets its
+  own issue.
+- **In public**, name an advisory only when it is already published and affects development tools
+  only. Report anything that could affect users of the package privately, as
+  [SECURITY.md](SECURITY.md) describes.
 
 ## PR conventions
 
