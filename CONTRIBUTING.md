@@ -34,3 +34,16 @@ npm run docs:lint   # markdownlint, if you touched Markdown
   part of the issue. The issue must be open.
 - One PR can handle multiple issues
 - Don't bump the version in `package.json`. That happens in the release.
+
+## Issue order
+
+GitHub's blocked-by link is the merge order of two issues. "A is blocked by B" means B lands first.
+Use it only when A cannot be finished until B has merged. Related work that can proceed on its own
+is a comment or a `Relates to` line, not a blocker.
+
+When the order changes, update the link in that same edit. A comment that names a different order
+is stale until the link matches it. Remove the link when the blocker has merged, or when the wait
+no longer applies. A closed issue can remain listed until someone removes it.
+
+Before naming the next pull request, read `blockedBy` on the issue that pull request closes. A
+blocked issue is not next.

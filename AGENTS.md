@@ -4,6 +4,10 @@ Project-facing guidance for coding agents and reviewers. Contribution flow (issu
 PR conventions) is in [CONTRIBUTING.md](CONTRIBUTING.md). Keep this file under 9,000 characters
 (enforced by [`scripts/check-agent-file-length.mjs`](scripts/check-agent-file-length.mjs)).
 
+Before naming the next pull request, read `blockedBy` on the issue it closes. "A is blocked by B"
+means B lands first. The rule is in [CONTRIBUTING.md](CONTRIBUTING.md#issue-order). A comment that
+names a different order is stale until the link matches it. A blocked issue is not next.
+
 ## Build & test
 
 ```bash
