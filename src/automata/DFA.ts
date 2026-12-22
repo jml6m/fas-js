@@ -1,5 +1,6 @@
 import type { FSA } from "../interfaces/FSA";
-import type { State, Alphabet, Transition } from "../components";
+import { Alphabet } from "../components";
+import type { State, Transition } from "../components";
 import { ErrorCode } from "../constants/errors";
 import { checkStateDuplicates, isSubsetOf } from "../globals/globals";
 import { DFAUtils } from "../utils/DFAUtils";
@@ -22,49 +23,62 @@ export class DFA implements FSA {
     alphabet: Alphabet,
     tfunc: Set<Transition>,
     start: State,
-    accepts: Set<State> | Record<string, never>,
+    accepts: Set<State>,
     utils: typeof DFAUtils = DFAUtils // a subclass passes its own
   ) {
     // initialize utils
     this.#utils = utils;
 
-    // states validations
-    if (checkStateDuplicates(states)) throw new Error(ErrorCode.DUPLICATE_STATE_NAMES);
-    this.#states = states;
+    // The automaton keeps its own collections. The caller's sets and alphabet stay as they were.
+    const ownStateSet = new Set(states);
+    if (checkStateDuplicates(ownStateSet)) throw new Error(ErrorCode.DUPLICATE_STATE_NAMES);
+    this.#states = ownStateSet;
 
-    this.#alphabet = alphabet;
+    this.#alphabet = new Alphabet([...alphabet.sigma]);
 
     // Create paths map
     this.#paths = this.#utils.createPaths(this.#states, this.#alphabet);
 
     // Start/Accept validations
-    if (!states.has(start)) throw new Error(ErrorCode.START_STATE_NOT_FOUND);
+    if (!this.#states.has(start)) throw new Error(ErrorCode.START_STATE_NOT_FOUND);
+    // The start state is the same object the membership check found in the state set. Sealing
+    // freezes every state in that set, so this object is frozen with them. getStartState returns
+    // it, so a start state that is also an accept state is found by
+    // getAcceptStates().has(getStartState()).
     this.#start = start;
-    if (Object.keys(accepts).length === 0 && accepts.constructor === Object) accepts = new Set([]); // Allow for {}
-    if (!isSubsetOf(accepts as Set<State>, states)) throw new Error(ErrorCode.ACCEPTS_NOT_SUBSET);
-    this.#accepts = accepts as Set<State>;
+    if (!isSubsetOf(accepts, this.#states)) throw new Error(ErrorCode.ACCEPTS_NOT_SUBSET);
+    this.#accepts = new Set(accepts);
 
     // TFunc validations
     this.#tfunc = this.#utils.validateTFunc(this.#states, this.#paths, tfunc, this.#alphabet);
+    this.#seal();
+  }
+
+  // The parts a caller can reach are frozen. Assigning to one cannot change the machine.
+  #seal(): void {
+    for (const state of this.#states) Object.freeze(state);
+    for (const transition of this.#tfunc) Object.freeze(transition);
+    Object.freeze(this.#alphabet.sigma);
+    Object.freeze(this.#alphabet);
   }
 
   /*
    * Getters
    */
   getStates(): Set<State> {
-    return this.#states;
+    return new Set(this.#states);
   }
   getAlphabet(): Alphabet {
     return this.#alphabet;
   }
   getTFunc(): Set<Transition> {
-    return this.#tfunc;
+    return new Set(this.#tfunc);
   }
   getStartState(): State {
     return this.#start;
   }
   getAcceptStates(): Set<State> {
-    return this.#accepts;
+    return new Set(this.#accepts);
   }
   getType(): string {
     return "DFA";
