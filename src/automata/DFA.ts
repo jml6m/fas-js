@@ -41,6 +41,10 @@ export class DFA implements FSA {
 
     // Start/Accept validations
     if (!this.#states.has(start)) throw new Error(ErrorCode.START_STATE_NOT_FOUND);
+    // The start state is the same object the membership check found in the state set. Sealing
+    // freezes every state in that set, so this object is frozen with them. getStartState returns
+    // it, so a start state that is also an accept state is found by
+    // getAcceptStates().has(getStartState()).
     this.#start = start;
     if (!isSubsetOf(accepts, this.#states)) throw new Error(ErrorCode.ACCEPTS_NOT_SUBSET);
     this.#accepts = new Set(accepts);
