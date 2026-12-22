@@ -80,11 +80,12 @@ const states = ["q1", "q2"];
 const states2 = ["q1", "q2", "q3", "q4"];
 ```
 
-<b>Σ</b> cannot be empty, and can be passed in as one string (each character will be interpreted as a separate symbol) or a string array. Cannot contain duplicate symbols. For NFAs, you do not need to specify the empty string, it is implicitly added.
+<b>Σ</b> cannot be empty, and can be passed in as one string or a string array. A string is read one Unicode code point at a time: `"01"` is two symbols and `"🙂"` is one. Use an array element when a symbol is more than one code point, such as `"up"`, a letter with a combining accent, or an emoji made of several code points (a skin-tone variant, a flag, or a joined sequence). Cannot contain duplicate symbols. For NFAs, you do not need to specify the empty string, it is implicitly added.
 
 ```javascript
-const alphabet = "01"; // ["0", "1"]
-const alph_array = ["0", "1", "up", "down", "*"];
+const alphabet = "01"; // two symbols: ["0", "1"]
+const emojiAlphabet = "🙂"; // one symbol: ["🙂"]
+const alph_array = ["0", "1", "up", "down", "*"]; // "up" and "down" are each one symbol
 ```
 
 <b>δ</b> is an array of objects that define the transitions between states. This object differs for DFAs and NFAs, and createFSA() will determine which to create based on the structure of this input.
@@ -94,7 +95,7 @@ const alph_array = ["0", "1", "up", "down", "*"];
 
 Input array for DFAs must contain a transition for each alphabet symbol on each origin state. Thus, the size of δ = size of Σ x size of Q. Σ cannot contain an empty string as a symbol for DFAs.
 
-For NFAs, the `to` field can contain one or more destination states, comma separated, no spaces between state names. The `input` field can be `""`, indicating an ε (empty) transition. In JSON and simulation, always use `""` for ε; graph labels may display ε (U+03B5). Pass multi-symbol alphabets as a string array (e.g. `["0", "1", "up", "down"]`) so each entry is one symbol — including UTF-8 characters.
+For NFAs, the `to` field can contain one or more destination states, comma separated, no spaces between state names. The `input` field can be `""`, indicating an ε (empty) transition. In JSON and simulation, always use `""` for ε; graph labels may display ε (U+03B5). Pass an alphabet of multi-code-point symbols as a string array (e.g. `["0", "1", "up", "down"]`) so each entry is one symbol.
 
 ```javascript
 const dfa_tfunc = [
@@ -151,7 +152,7 @@ There are two simulation options available:<br />
 
 <span style="font-size:18px"><a name="simulateFSA" href="#simulateFSA">#</a> <b>simulateFSA</b>(<i>w</i>: string | string[], <i>fsa</i>: FSA, <i>logging</i>: boolean = false, <i>returnEndState</i>: boolean = false) [<>](https://github.com/jml6m/fas-js/blob/HEAD/src/engine/Simulators.ts "Source")</span>
 
-Runs the entire input `w` through the `fsa`. `w` must only contain symbols from the alphabet defined in `fsa`. By default, the function returns a boolean signifying whether `w` was accepted by the `fsa`. If `returnEndState` is set to true, the function will instead return the final state (string) or the final array of states (string[]), depending on whether `fsa` is a DFA or NFA.
+Runs the entire input `w` through the `fsa`. `w` must only contain symbols from the alphabet defined in `fsa`. A string is split into code points the same way as the alphabet. By default, the function returns a boolean signifying whether `w` was accepted by the `fsa`. If `returnEndState` is set to true, the function will instead return the final state (string) or the final array of states (string[]), depending on whether `fsa` is a DFA or NFA.
 
 When `returnEndState` is set, a DFA returns the state it ended in. An NFA that accepts `w` returns only the accept states it ended in; an NFA that rejects `w` returns every state it ended in, which may be an empty array. To get every active state at any point, step through the input with `stepOnceFSA`.
 
@@ -174,11 +175,20 @@ simulateFSA("011", dfa, false, true); // returnEndState enabled, returns "q2"
 stepOnceFSA("0", "q1", dfa); // returns "q1"
 stepOnceFSA("1", "q1", dfa); // returns "q2"
 
+// A symbol of more than one code point is an array element, in the alphabet and in the input
+const directions = createFSA(["q1", "q2"], ["down", "up"], [
+    { from: "q1", to: "q1", input: "down" },
+    { from: "q1", to: "q2", input: "up" },
+    { from: "q2", to: "q1", input: "down" },
+    { from: "q2", to: "q2", input: "up" }
+], "q1", ["q2"]);
+simulateFSA(["down", "up"], directions); // returns true
+
 // NFA Simulations
 simulateFSA("0", nfa); // returns false
 simulateFSA("01", nfa); // returns true
 simulateFSA("0100", nfa); // returns false
-simulateFSA("011", nfa, false, true); // returnEndState enabled, returns ["q1", "q2", "q3", "q4"]
+simulateFSA("011", nfa, false, true); // returnEndState enabled, returns ["q3", "q4"]
 
 stepOnceFSA("1", "q1", nfa); // returns ["q1", "q2", "q3"]
 stepOnceFSA("0", ["q1","q2","q3"], nfa); // returns ["q1", "q3"]
@@ -191,6 +201,17 @@ for (const symbol of w) {
 }
 // Now, check for acceptance
 if(accepts.indexOf(inputState) !== -1)
+    console.log("Accepted!");
+else
+    console.log("Rejected!");
+
+// An NFA starts in the ε-closure of its start state. simulateFSA does this
+// itself. The first hand step takes the empty symbol, then each code point.
+let active = stepOnceFSA("", start, nfa);
+for (const symbol of "011") {
+    active = stepOnceFSA(symbol, active, nfa);
+}
+if(active.some(state => accepts2.indexOf(state) !== -1))
     console.log("Accepted!");
 else
     console.log("Rejected!");
