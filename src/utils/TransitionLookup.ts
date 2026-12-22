@@ -107,19 +107,12 @@ function build(machine: FSA, nfa: boolean): IntegerLookup {
   const count = states.length;
   const symbolCount = symbols.size;
   const next = new Uint32Array(nfa ? 0 : count * symbolCount);
-  const buckets: Bucket[][] = [];
-  const epsilon: number[][] = [];
-  for (let id = 0; id < count; id++) {
-    buckets.push([]);
-    epsilon.push([]);
-  }
-  if (nfa) {
-    for (const transition of ownTransitions(machine)) addNfaEdge(idOf, symbols, buckets, epsilon, transition);
-    for (const row of buckets) row.sort((left, right) => left.symbol - right.symbol);
-  } else {
+  // A DFA step reads next. The group tables and the two scratch sets are for an NFA.
+  const tables = nfa ? nfaTables(machine, idOf, symbols, count) : emptyNfaTables();
+  if (!nfa) {
     for (const transition of ownTransitions(machine)) addDfaEdge(idOf, symbols, next, symbolCount, transition);
   }
-  const tables = pack(count, buckets, epsilon);
+  const scratch = nfa ? count : 0;
   return {
     states,
     idOf,
@@ -128,9 +121,40 @@ function build(machine: FSA, nfa: boolean): IntegerLookup {
     symbolCount,
     next,
     ...tables,
-    active: makeSparse(count),
-    moved: makeSparse(count),
+    active: makeSparse(scratch),
+    moved: makeSparse(scratch),
   };
+}
+
+function emptyNfaTables(): Pick<
+  IntegerLookup,
+  "groupStart" | "groupSymbol" | "edgeStart" | "destinations" | "epsStart" | "epsDest"
+> {
+  return {
+    groupStart: new Uint32Array(0),
+    groupSymbol: new Uint32Array(0),
+    edgeStart: new Uint32Array(0),
+    destinations: new Uint32Array(0),
+    epsStart: new Uint32Array(0),
+    epsDest: new Uint32Array(0),
+  };
+}
+
+function nfaTables(
+  machine: FSA,
+  idOf: ReadonlyMap<State, number>,
+  symbols: ReadonlyMap<string, number>,
+  count: number
+): Pick<IntegerLookup, "groupStart" | "groupSymbol" | "edgeStart" | "destinations" | "epsStart" | "epsDest"> {
+  const buckets: Bucket[][] = [];
+  const epsilon: number[][] = [];
+  for (let id = 0; id < count; id++) {
+    buckets.push([]);
+    epsilon.push([]);
+  }
+  for (const transition of ownTransitions(machine)) addNfaEdge(idOf, symbols, buckets, epsilon, transition);
+  for (const row of buckets) row.sort((left, right) => left.symbol - right.symbol);
+  return pack(count, buckets, epsilon);
 }
 
 function addDfaEdge(
