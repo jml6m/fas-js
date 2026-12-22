@@ -29,7 +29,7 @@ export function validatePackageJson(pkg) {
       field: "scripts.test",
       actual: pkg?.scripts?.test,
       expected:
-        'npm run check:package-scripts && npm run typecheck && npm run lint && npm run build && npm run check:security && cross-env NODE_OPTIONS=--import=tsx c8 mocha "test/**/*.spec.js"',
+        'npm run check:package-scripts && npm run typecheck && npm run lint && npm run health:circular && npm run build && npm run check:security && cross-env NODE_OPTIONS=--import=tsx c8 mocha "test/**/*.spec.js"',
     },
     {
       field: "scripts.lint",
@@ -59,7 +59,17 @@ export function validatePackageJson(pkg) {
     {
       field: 'scripts["check:security"]',
       actual: pkg?.scripts?.["check:security"],
-      expected: "node scripts/check-guard-tests.mjs && node scripts/check-public-api.mjs && node scripts/check-npm-pack.mjs",
+      expected: "node scripts/check-guard-tests.mjs && node scripts/check-public-api.mjs && node scripts/check-npm-pack.mjs && npm run check:published-imports",
+    },
+    {
+      field: 'scripts["check:published-imports"]',
+      actual: pkg?.scripts?.["check:published-imports"],
+      expected: "depcruise --config .dependency-cruiser.lib.cjs lib/index.js lib/index.cjs lib/bundle.js lib/index.d.ts lib/index.d.cts",
+    },
+    {
+      field: 'scripts["health:circular"]',
+      actual: pkg?.scripts?.["health:circular"],
+      expected: "depcruise src",
     },
     {
       field: "scripts.prepublishOnly",
