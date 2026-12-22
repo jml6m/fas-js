@@ -5,7 +5,6 @@ import { ErrorCode } from "../constants/errors";
 import { checkStateDuplicates, isSubsetOf } from "../globals/globals";
 import { DFAUtils } from "../utils/DFAUtils";
 import { toDot } from "../utils/Digraph";
-import { keepOwned } from "./owned";
 
 export class DFA implements FSA {
   // Primary FSA attributes
@@ -58,13 +57,6 @@ export class DFA implements FSA {
     for (const transition of this.#tfunc) Object.freeze(transition);
     Object.freeze(this.#alphabet.sigma);
     Object.freeze(this.#alphabet);
-    keepOwned(this, {
-      states: this.#states,
-      alphabet: this.#alphabet,
-      transitions: this.#tfunc,
-      start: this.#start,
-      accepts: this.#accepts,
-    });
   }
 
   /*
