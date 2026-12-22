@@ -3,7 +3,7 @@ import type { DFA } from "../automata";
 import type { FSAUtils } from "../utils";
 
 export function simulateDFA(
-  w: string | string[],
+  w: string[],
   dfa: InstanceType<typeof DFA>,
   utils: InstanceType<typeof FSAUtils>,
   logging: boolean,
@@ -11,16 +11,7 @@ export function simulateDFA(
 ): boolean | string {
   if (logging) console.log("Beginning DFA Simulation");
 
-  // Accept either string or string[] for w
-  if (!Array.isArray(w)) {
-    if (typeof w === "string") w = [...w];
-    else {
-      if (logging) console.error("Input w was invalid type: %O", w);
-      throw new TypeError();
-    }
-  }
-
-  // Step through the DFA
+  // Step through the DFA. On the empty word the loop does not run, so the start state decides.
   if (logging) console.log("Input Processing Started");
   let currentState: State = dfa.getStartState();
   for (const char of w) {

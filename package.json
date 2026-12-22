@@ -27,7 +27,8 @@
     "clean": "node scripts/prebuild.mjs",
     "prepublishOnly": "npm run build && npm test",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint src --max-warnings 0",
+    "lint": "eslint src --max-warnings 0 && npm run lint:encoding",
+    "lint:encoding": "node scripts/check-encoding.mjs",
     "lint:fix": "eslint src --fix --max-warnings 0",
     "docs:lint": "markdownlint-cli2 \"**/*.md\"",
     "docs:lint:fix": "markdownlint-cli2 --fix \"**/*.md\"",
@@ -47,6 +48,7 @@
   "license": "GPL-3.0-or-later",
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@hpcc-js/wasm-graphviz": "1.30.0",
     "@types/chai": "^4.3.20",
     "@types/mocha": "^10.0.10",
     "@types/node": "^26.6.7",

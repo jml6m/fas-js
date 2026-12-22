@@ -1,12 +1,12 @@
 import { DFAUtils } from "./DFAUtils";
-import { type State, type Transition, type Alphabet } from "../components";
+import type { State, Transition, Alphabet } from "../components";
 import { ErrorCode } from "../constants/errors";
 import { EMPTY_SYMBOL } from "../constants/symbols";
 
 export class NFAUtils extends DFAUtils {
   // NFA inheritly allows for ε (empty string) transition if specified
   static isValidInputChar(input: string, _alph: Alphabet): boolean {
-    return _alph.sigma.indexOf(input) !== -1 || input === EMPTY_SYMBOL;
+    return _alph.sigma.includes(input) || input === EMPTY_SYMBOL;
   }
 
   // Follow all ε transitions and add to `state` (origin states)
@@ -38,7 +38,7 @@ export class NFAUtils extends DFAUtils {
     _tfunc: Set<Transition>,
     _alph: Alphabet
   ): Set<Transition> {
-    const newTFunc: Set<Transition> = new Set(); // Will contain only necessary transitions
+    const newTFunc = new Set<Transition>(); // Will contain only necessary transitions
 
     for (const _t of _tfunc) {
       let skip = false;

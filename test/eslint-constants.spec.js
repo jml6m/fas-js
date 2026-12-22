@@ -5,10 +5,8 @@
  * detail is in the eslint-rule-*.spec.js files.
  */
 import { assert } from "chai";
-import { ESLint } from "eslint";
 
-const SOURCE_FILE = "src/utils/Sample.ts";
-const CONSTANTS_FILE = "src/constants/sample.ts";
+import { CONSTANTS_FILE, SOURCE_FILE, sampleLinter } from "./helpers/lintSample.js";
 
 const MODULE_SCOPE = "local/no-module-scope-constant";
 const NAMED_VALUE = "local/no-constant-value";
@@ -18,6 +16,7 @@ const NAMING = "@typescript-eslint/naming-convention";
 const TYPE_ASSERTION = "@typescript-eslint/consistent-type-assertions";
 const MAGIC_NUMBER = "@typescript-eslint/no-magic-numbers";
 const RESTRICTED_SYNTAX = "no-restricted-syntax";
+const FUNCTION_FORM = "func-style";
 
 const SOURCE_SAMPLES = [
   { name: "a module-scope string constant", code: 'export const GREETING = "hello";\n', rules: [MODULE_SCOPE] },
@@ -29,27 +28,27 @@ const SOURCE_SAMPLES = [
     rules: [MODULE_SCOPE],
   },
   { name: "a module-scope set of words", code: 'export const WORDS = new Set(["alpha"]);\n', rules: [MODULE_SCOPE] },
-  { name: "a magic number inside a function", code: 'export const indent = () => "-".repeat(10);\n', rules: [MAGIC_NUMBER] },
-  { name: "the empty symbol written out", code: 'export const isEmpty = (s: string) => s === "";\n', rules: [NAMED_VALUE] },
-  { name: "ε written out", code: 'export const show = (s: string) => s || "ε";\n', rules: [NAMED_VALUE] },
-  { name: "a comma separator written out", code: 'export const parts = (s: string) => s.split(",");\n', rules: [NAMED_VALUE] },
+  { name: "a magic number inside a function", code: 'export function indent(): string {\n  return "-".repeat(10);\n}\n', rules: [MAGIC_NUMBER] },
+  { name: "the empty symbol written out", code: 'export function isEmpty(s: string): boolean {\n  return s === "";\n}\n', rules: [NAMED_VALUE] },
+  { name: "ε written out", code: 'export function show(s: string): string {\n  return s || "ε";\n}\n', rules: [NAMED_VALUE] },
+  { name: "a comma separator written out", code: 'export function parts(s: string): string[] {\n  return s.split(",");\n}\n', rules: [NAMED_VALUE] },
   {
     name: "a comma separator inside a template",
-    code: "export const pair = (a: string, b: string) => `${a},${b}`;\n",
+    code: "export function pair(a: string, b: string): string {\n  return `${a},${b}`;\n}\n",
     rules: [NAMED_VALUE],
   },
-  { name: "an error code written out", code: 'export const fail = () => { throw new Error("E-001"); };\n', rules: [NAMED_VALUE] },
+  { name: "an error code written out", code: 'export function fail(): never {\n  throw new Error("E-001");\n}\n', rules: [NAMED_VALUE] },
 ];
 
 const ALLOWED_IN_SOURCE = [
-  { name: "a named constant inside a function", code: 'export const greet = () => {\n  const word = "hello";\n  return word;\n};\n' },
-  { name: "0, 1 and -1", code: "export const last = (w: string[]) => (w.length === 0 ? -1 : w.length - 1);\n" },
-  { name: "a template with other text around its values", code: "export const edge = (a: string, b: string) => `${a} -> ${b};`;\n" },
+  { name: "a named constant inside a function", code: 'export function greet(): string {\n  const word = "hello";\n  return word;\n}\n' },
+  { name: "0, 1 and -1", code: "export function last(w: string[]): number {\n  return w.length === 0 ? -1 : w.length - 1;\n}\n" },
+  { name: "a template with other text around its values", code: "export function edge(a: string, b: string): string {\n  return `${a} -> ${b};`;\n}\n" },
   { name: "a module-scope constant that holds no literal", code: "export const seen = new Set<string>();\n" },
-  { name: "a string that has no named constant", code: 'export const isText = (v: unknown) => typeof v === "string";\n' },
-  { name: "a let at module scope", code: "export let calls = 0;\nexport const count = () => ++calls;\n" },
-  { name: "a pattern inside a function", code: "export const clean = (s: string) => s.replace(/[,;]/g, s);\n" },
-  { name: "an import from a constants file", code: 'import { EMPTY_SYMBOL } from "../constants/symbols";\nexport const empty = () => EMPTY_SYMBOL;\n' },
+  { name: "a string that has no named constant", code: 'export function isText(v: unknown): boolean {\n  return typeof v === "string";\n}\n' },
+  { name: "a let at module scope", code: "export let calls = 0;\nexport function count(): number {\n  return ++calls;\n}\n" },
+  { name: "a pattern inside a function", code: "export function clean(s: string): string {\n  return s.replace(/[,;]/g, s);\n}\n" },
+  { name: "an import from a constants file", code: 'import { EMPTY_SYMBOL } from "../constants/symbols";\nexport function empty(): string {\n  return EMPTY_SYMBOL;\n}\n' },
 ];
 
 const CONSTANTS_SAMPLES = [
@@ -81,10 +80,10 @@ const CONSTANTS_SAMPLES = [
     rules: [RESTRICTED_SYNTAX],
   },
   { name: "a type import from the rest of src/", code: 'import type { State } from "../components/State";\n// None\nexport const NONE = [] as const satisfies readonly State[];\n', rules: [] },
-  { name: "an inline type import from the rest of src/", code: 'import { type State } from "../components/State";\n// None\nexport const NONE = [] as const satisfies readonly State[];\n', rules: [] },
+  { name: "an inline type import from the rest of src/", code: 'import { type State } from "../components/State";\n// None\nexport const NONE = [] as const satisfies readonly State[];\n', rules: [RESTRICTED_SYNTAX] },
   { name: "a type re-exported from the rest of src/", code: 'export type { State } from "../components/State";\n', rules: [] },
-  { name: "a value imported next to a type", code: 'import { type State, helper } from "../components/State";\n// One\nexport const ONE = helper satisfies State;\n', rules: [RESTRICTED_SYNTAX] },
-  { name: "a default import from the rest of src/", code: 'import State from "../components/State";\n// One\nexport const ONE = State;\n', rules: [RESTRICTED_SYNTAX] },
+  { name: "a value imported next to a type", code: 'import { type Alphabet, State } from "../components";\n// One\nexport const ONE = State satisfies new (name: string) => State | Alphabet;\n', rules: [RESTRICTED_SYNTAX, RESTRICTED_SYNTAX] },
+  { name: "a default import from the rest of src/", code: 'import State from "../components/State";\nexport { State };\n', rules: [RESTRICTED_SYNTAX] },
   { name: "a namespace import from the rest of src/", code: 'import * as components from "../components";\n// One\nexport const ONE = components;\n', rules: [RESTRICTED_SYNTAX] },
   { name: "an import run for its side effects", code: 'import "../components/State";\n', rules: [RESTRICTED_SYNTAX] },
   { name: "a value re-exported from the rest of src/", code: 'export { State } from "../components/State";\n', rules: [RESTRICTED_SYNTAX] },
@@ -95,8 +94,8 @@ const CONSTANTS_SAMPLES = [
   { name: "0, 1 and -1 as constants", code: "// Numbers\nexport const ZERO = 0;\nexport const ONE = 1;\nexport const MINUS_ONE = -1;\n", rules: [RESTRICTED_SYNTAX, RESTRICTED_SYNTAX, RESTRICTED_SYNTAX] },
   { name: "the empty string as a constant: here it is the ε symbol", code: '// Another empty thing\nexport const NO_NAME = "";\n', rules: [] },
   { name: "a neutral value inside a collection or a calculation", code: '// Sizes\nexport const SIZES = [0, 1, 2] as const;\n// Ten spaces\nexport const INDENT = " ".repeat(10);\n// The symbol 0\nexport const ZERO_SYMBOL = "0";\n', rules: [] },
-  { name: "a function", code: "// Adds\nexport function add(a: number, b: number) { return a + b; }\n", rules: [RESTRICTED_SYNTAX] },
-  { name: "an arrow function", code: "// Adds\nexport const ADD = (a: number, b: number) => a + b;\n", rules: [RESTRICTED_SYNTAX] },
+  { name: "a function", code: "// Adds\nexport function add(a: number, b: number): number {\n  return a + b;\n}\n", rules: [RESTRICTED_SYNTAX] },
+  { name: "an arrow function", code: "// Adds\nexport const ADD = (a: number, b: number): number => a + b;\n", rules: [FUNCTION_FORM, RESTRICTED_SYNTAX] },
   { name: "a method inside a constant", code: "// Operations\nexport const Operation = Object.freeze({ DOUBLE(n: number) { return n + n; } });\n", rules: [RESTRICTED_SYNTAX] },
   { name: "a class", code: "// A thing\nexport class Thing {}\n", rules: [RESTRICTED_SYNTAX] },
   { name: "an import of a package", code: 'import path from "node:path";\n// Separator\nexport const SEP = path.sep;\n', rules: [RESTRICTED_SYNTAX] },
@@ -107,7 +106,7 @@ describe("ESLint: constant values live in src/constants/", function () {
 
   let eslint;
   before(function () {
-    eslint = new ESLint();
+    eslint = sampleLinter();
   });
 
   const reportedRules = async (code, filePath) => {
@@ -138,13 +137,13 @@ describe("ESLint: constant values live in src/constants/", function () {
   });
 
   it("does not let an eslint-disable comment switch a rule off", async function () {
-    const code = '// eslint-disable-next-line local/no-constant-value\nexport const parts = (s: string) => s.split(",");\n';
+    const code = '// eslint-disable-next-line local/no-constant-value\nexport function parts(s: string): string[] {\n  return s.split(",");\n}\n';
     const [result] = await eslint.lintText(code, { filePath: SOURCE_FILE });
     assert.deepEqual(
       result.messages.map((message) => [message.line, message.ruleId]),
       [
         [1, null],
-        [2, NAMED_VALUE],
+        [3, NAMED_VALUE],
       ]
     );
     assert.include(result.messages[0].message, "noInlineConfig");
@@ -153,10 +152,10 @@ describe("ESLint: constant values live in src/constants/", function () {
   it("names the constant to use, and every constant when one value has several purposes", async function () {
     const messageFor = async (code) => (await eslint.lintText(code, { filePath: SOURCE_FILE }))[0].messages.map((message) => message.message);
 
-    assert.deepEqual(await messageFor('export const isEmpty = (s: string) => s === "";\n'), [
+    assert.deepEqual(await messageFor('export function isEmpty(s: string): boolean {\n  return s === "";\n}\n'), [
       '"" has a named constant: use EMPTY_SYMBOL (src/constants/symbols.ts). If this is another thing that happens to have the same value, give it its own constant there.',
     ]);
-    assert.deepEqual(await messageFor('export const parts = (s: string) => s.split(",");\n'), [
+    assert.deepEqual(await messageFor('export function parts(s: string): string[] {\n  return s.split(",");\n}\n'), [
       '"," has a named constant: use DOT_LABEL_SEPARATOR (src/constants/dot.ts), DESTINATION_SEPARATOR (src/constants/symbols.ts) or SUBSET_STATE_SEPARATOR (src/constants/symbols.ts), whichever this is. If this is another thing that happens to have the same value, give it its own constant there.',
     ]);
     assert.deepEqual(await messageFor('export const GREETING = "hello";\n'), [
@@ -172,6 +171,6 @@ describe("ESLint: constant values live in src/constants/", function () {
 
   it("runs the lint script so that a warning fails it", async function () {
     const { default: pkg } = await import("../package.json", { with: { type: "json" } });
-    assert.strictEqual(pkg.scripts.lint, "eslint src --max-warnings 0");
+    assert.strictEqual(pkg.scripts.lint, "eslint src --max-warnings 0 && npm run lint:encoding");
   });
 });
