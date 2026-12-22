@@ -6,7 +6,7 @@ import { languageAlphabetSymbols } from "./fsaHelpers";
 import { instanceOf } from "../globals/globals";
 import { EMPTY_SYMBOL, SUBSET_STATE_SEPARATOR } from "../constants/symbols";
 
-export interface SubsetConstructionDefinition {
+interface SubsetConstructionDefinition {
   states: string[];
   alphabet: string[];
   transitions: TransitionInput[];
@@ -14,7 +14,7 @@ export interface SubsetConstructionDefinition {
   accepts: string[];
 }
 
-export interface SubsetConstructionResult {
+interface SubsetConstructionResult {
   definition: SubsetConstructionDefinition;
   /** DFA state name → sorted NFA state names in that subset (empty for dead). */
   subsetOf: ReadonlyMap<string, readonly string[]>;

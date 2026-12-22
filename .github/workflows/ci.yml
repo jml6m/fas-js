@@ -36,8 +36,8 @@ jobs:
       - run: node scripts/check-guard-tests.mjs
       - run: node scripts/check-public-api.mjs
       - run: node scripts/check-npm-pack.mjs
-      - name: Dead-code check (warn)
-        run: npm run health:dead || echo "::warning::knip reported dead code or unused files (see log); this is non-blocking on PRs but blocks publish."
+      - name: Dead-code check
+        run: npm run health:dead
 
   # One leg per supported Node version; tests-passed below is the check to require.
   test:
