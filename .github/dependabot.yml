@@ -1,12 +1,14 @@
-# Dependabot — monthly multi-ecosystem baseline
-# https://docs.github.com/en/code-security/how-tos/secure-your-supply-chain/secure-your-dependencies/configuring-multi-ecosystem-updates
+# Dependabot: one grouped pull request a month, plus security updates.
+#
+# Its pull requests open against the default branch. Release planning retargets them to the release
+# integration branch, so every upgrade is reviewed and tested with the release it ships in.
 version: 2
 
 multi-ecosystem-groups:
   all-dependencies:
     schedule:
       interval: "monthly"
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 1
     labels:
       - "dependencies"
 
@@ -17,23 +19,27 @@ updates:
       - "*"
     multi-ecosystem-group: "all-dependencies"
     versioning-strategy: "increase"
-    # Majors need deliberate review on a published library — Dependabot keeps minors/patches.
+    # These majors are held: each needs its own issue.
     ignore:
       - dependency-name: "eslint"
         update-types: ["version-update:semver-major"]
       - dependency-name: "@eslint/js"
         update-types: ["version-update:semver-major"]
-      - dependency-name: "@typescript-eslint/utils"
-        update-types: ["version-update:semver-major"]
       - dependency-name: "typescript"
         update-types: ["version-update:semver-major"]
       - dependency-name: "typescript-eslint"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@typescript-eslint/utils"
         update-types: ["version-update:semver-major"]
       - dependency-name: "mocha"
         update-types: ["version-update:semver-major"]
       - dependency-name: "chai"
         update-types: ["version-update:semver-major"]
       - dependency-name: "cross-env"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "knip"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "tsup"
         update-types: ["version-update:semver-major"]
 
   - package-ecosystem: "github-actions"

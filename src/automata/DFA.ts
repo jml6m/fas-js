@@ -5,7 +5,6 @@ import { ErrorCode } from "../constants/errors";
 import { checkStateDuplicates, isSubsetOf } from "../globals/globals";
 import { DFAUtils } from "../utils/DFAUtils";
 import { toDot } from "../utils/Digraph";
-import { keepOwned } from "./owned";
 import { compile } from "../utils/TransitionLookup";
 
 export class DFA implements FSA {
@@ -17,7 +16,6 @@ export class DFA implements FSA {
   readonly #accepts: Set<State>;
 
   // Intermediary attributes used in constructor
-  readonly #paths: Map<State, Set<string>>; // States mapped to each member of Σ, will be empty after constructor returns
   readonly #utils: typeof DFAUtils;
 
   constructor(
@@ -25,7 +23,7 @@ export class DFA implements FSA {
     alphabet: Alphabet,
     tfunc: Set<Transition>,
     start: State,
-    accepts: Set<State> | Record<string, never>,
+    accepts: Set<State>,
     utils: typeof DFAUtils = DFAUtils // a subclass passes its own
   ) {
     // initialize utils
@@ -38,18 +36,21 @@ export class DFA implements FSA {
 
     this.#alphabet = new Alphabet([...alphabet.sigma]);
 
-    // Create paths map
-    this.#paths = this.#utils.createPaths(this.#states, this.#alphabet);
+    // Every state and symbol, for the check below. An NFA does not thin it out, so it stays local.
+    const paths = this.#utils.createPaths(this.#states, this.#alphabet);
 
     // Start/Accept validations
     if (!this.#states.has(start)) throw new Error(ErrorCode.START_STATE_NOT_FOUND);
+    // The start state is the same object the membership check found in the state set. Sealing
+    // freezes every state in that set, so this object is frozen with them. getStartState returns
+    // it, so a start state that is also an accept state is found by
+    // getAcceptStates().has(getStartState()).
     this.#start = start;
-    if (Object.keys(accepts).length === 0 && accepts.constructor === Object) accepts = new Set([]); // Allow for {}
-    if (!isSubsetOf(accepts as Set<State>, this.#states)) throw new Error(ErrorCode.ACCEPTS_NOT_SUBSET);
-    this.#accepts = new Set(accepts as Set<State>);
+    if (!isSubsetOf(accepts, this.#states)) throw new Error(ErrorCode.ACCEPTS_NOT_SUBSET);
+    this.#accepts = new Set(accepts);
 
     // TFunc validations
-    this.#tfunc = this.#utils.validateTFunc(this.#states, this.#paths, tfunc, this.#alphabet);
+    this.#tfunc = this.#utils.validateTFunc(this.#states, paths, tfunc, this.#alphabet);
     this.#seal();
     // An NFA compiles after super returns, once its own getType is the one the lookup should see.
     if (this.getType() === "DFA") compile(this);
@@ -61,13 +62,6 @@ export class DFA implements FSA {
     for (const transition of this.#tfunc) Object.freeze(transition);
     Object.freeze(this.#alphabet.sigma);
     Object.freeze(this.#alphabet);
-    keepOwned(this, {
-      states: this.#states,
-      alphabet: this.#alphabet,
-      transitions: this.#tfunc,
-      start: this.#start,
-      accepts: this.#accepts,
-    });
   }
 
   /*
