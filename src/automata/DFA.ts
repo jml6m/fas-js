@@ -5,6 +5,7 @@ import { checkStateDuplicates, isSubsetOf } from "../globals/globals";
 import type { FSA } from "../interfaces/FSA";
 import { DFAUtils } from "../utils/DFAUtils";
 import { toDot } from "../utils/Digraph";
+import { compile } from "../utils/TransitionLookup";
 
 export class DFA implements FSA {
   // Primary FSA attributes
@@ -51,6 +52,8 @@ export class DFA implements FSA {
     // TFunc validations
     this.#tfunc = this.#utils.validateTFunc(this.#states, paths, tfunc, this.#alphabet);
     this.#seal();
+    // A subclass finishes its alphabet and transitions before super, so this sees the finished machine.
+    compile(this);
   }
 
   // The parts a caller can reach are frozen. Assigning to one cannot change the machine.
