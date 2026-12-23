@@ -183,7 +183,7 @@ simulateFSA("011", nfa, false, true); // returnEndState enabled, returns ["q3", 
 stepOnceFSA("1", "q1", nfa); // returns ["q1", "q2", "q3"]
 stepOnceFSA("0", ["q1","q2","q3"], nfa); // returns ["q1", "q3"]
 
-// Step through an input string w on DFA
+// Step through an input string on a DFA
 let inputState = start;
 for (const symbol of "01101") {
     inputState = stepOnceFSA(symbol, inputState, dfa);
@@ -194,22 +194,7 @@ if(accepts.indexOf(inputState) !== -1)
 else
     console.log("Rejected!");
 
-// Step through an input string on an NFA. It starts in the ε-closure of its start state.
-// simulateFSA does this itself. By hand, the first step takes the empty string.
-let active = stepOnceFSA("", start, nfa);
-for (const symbol of "011") {
-    active = stepOnceFSA(symbol, active, nfa);
-}
-// The input is accepted if any active state is an accept state.
-if(active.some(state => accepts2.indexOf(state) !== -1))
-    console.log("Accepted!");
-else
-    console.log("Rejected!");
-```
-
-Symbols such as `up` and `down` are array elements.
-
-```javascript
+// Alphabet can contain multi-character symbols
 const directions = createFSA(["q1", "q2"], ["down", "up"], [
     { from: "q1", to: "q1", input: "down" },
     { from: "q1", to: "q2", input: "up" },
