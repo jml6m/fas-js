@@ -28,6 +28,16 @@ export const FSAUtils = (() => {
     else throw new Error(ErrorCode.INVALID_TRANSITION_OBJECT);
   }
 
+  // The transition walk is not the order the states were declared. Callers see that order.
+  function declaredOrder(nfa: InstanceType<typeof NFA>, states: Iterable<State>): State[] {
+    const active = new Set(states);
+    const ordered: State[] = [];
+    for (const state of nfa.getStates()) {
+      if (active.has(state)) ordered.push(state);
+    }
+    return ordered;
+  }
+
   function receiveInputNFA(nfa: InstanceType<typeof NFA>, input: string, state: State[]): Set<State> {
     let path: Transition[] = [];
     if (!nfa.getAlphabet().sigma.includes(input)) throw new Error(ErrorCode.INVALID_INPUT_CHAR);
@@ -36,7 +46,7 @@ export const FSAUtils = (() => {
     state = populateEpsilons(nfa.getTFunc(), state);
 
     // For ε input, return states already determined
-    if (input === EMPTY_SYMBOL) return new Set<State>(state);
+    if (input === EMPTY_SYMBOL) return new Set(declaredOrder(nfa, state));
 
     // Looking at all origin states, based on input char, determine set of destination states
     for (const _s of state) {
@@ -50,9 +60,7 @@ export const FSAUtils = (() => {
     const resultArr: State[] = path.map((_t) => _t.dest);
 
     // Empty transitions on result set
-    const retSet = new Set<State>(populateEpsilons(nfa.getTFunc(), resultArr));
-
-    return retSet;
+    return new Set(declaredOrder(nfa, populateEpsilons(nfa.getTFunc(), resultArr)));
   }
 
   function populateEpsilons(_tfunc: Set<Transition>, state: State[]): State[] {
