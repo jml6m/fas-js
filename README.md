@@ -80,7 +80,7 @@ const states = ["q1", "q2"];
 const states2 = ["q1", "q2", "q3", "q4"];
 ```
 
-<b>Σ</b> cannot be empty, and can be passed in as one string (each character will be interpreted as a separate symbol) or a string array. Cannot contain duplicate symbols. For NFAs, you do not need to specify the empty string, it is implicitly added.
+<b>Σ</b> cannot be empty, and can be passed in as one string or a string array. Cannot contain duplicate symbols. For NFAs, you do not need to specify the empty string, it is implicitly added.
 
 ```javascript
 const alphabet = "01"; // ["0", "1"]
@@ -157,12 +157,12 @@ When `returnEndState` is set, a DFA returns the state it ended in. An NFA that a
 
 <span style="font-size:18px"><a name="stepOnceFSA" href="#stepOnceFSA">#</a> <b>stepOnceFSA</b>(w: string, qin: string | string[], fsa: FSA, logging: boolean = false) [<>](https://github.com/jml6m/fas-js/blob/HEAD/src/engine/Simulators.ts "Source")</span>
 
-Returns the destination state(s), based on input symbol `w` and input state `qin`, as defined by δ of `fsa`. `w` must match a symbol from the alphabet defined in `fsa` (can also be the empty string). `qin` must be a state in Q. Use this function if you'd like to iterate through an input string step-by-step.
+Returns the destination state(s), based on input symbol `w` and input state `qin`, as defined by δ of `fsa`. `w` must match a symbol from the alphabet defined in `fsa`. On an NFA, `w` can also be the empty string, which returns the ε-closure of `qin`. `qin` must be a state in Q. Use this function if you'd like to iterate through an input string step-by-step.
 
 <sub>Note: In both functions above, a third `logging` parameter is available (defaults to false) which will print useful messages to the console as the simulator processes the input string. This can be used for debugging purposes or server-side logs. It is recommended to leave it defaulted to false for browser applications.
 
 ### Examples
-Both simulators require an FSA object created with createFSA(). Here we will use the FSAs created in [Functions](#Functions) above.
+Both simulators require an FSA object created with createFSA(). Here we will use the FSAs created in [Functions](#functions) above.
 
 ```javascript
 // DFA Simulations
@@ -193,12 +193,23 @@ if(accepts.indexOf(inputState) !== -1)
     console.log("Accepted!");
 else
     console.log("Rejected!");
+
+// Step through an input string on an NFA. It starts in the ε-closure of its start state.
+// simulateFSA does this itself. By hand, the first step takes the empty string.
+let active = stepOnceFSA("", start, nfa);
+for (const symbol of "011") {
+    active = stepOnceFSA(symbol, active, nfa);
+}
+// The input is accepted if any active state is an accept state.
+if(active.some(state => accepts2.indexOf(state) !== -1))
+    console.log("Accepted!");
+else
+    console.log("Rejected!");
 ```
 
-Some additional edge cases are demonstrated below.
+Symbols such as `up` and `down` are array elements.
 
 ```javascript
-// Alphabet contains multi-character symbols
 const directions = createFSA(["q1", "q2"], ["down", "up"], [
     { from: "q1", to: "q1", input: "down" },
     { from: "q1", to: "q2", input: "up" },
