@@ -34,3 +34,16 @@ npm run docs:lint   # markdownlint, if you touched Markdown
   part of the issue. The issue must be open.
 - One PR can handle multiple issues
 - Don't bump the version in `package.json`. That happens in the release.
+
+## Protected files
+
+The files listed in [`.github/PROTECTED_FILES.json`](.github/PROTECTED_FILES.json) are locked on
+the default branch. Change one only when the issue you are working on calls for it, and say so in
+the PR description: the maintainer decides whether to accept it when the release is merged.
+`LICENSE` is on the list and is never expected to change. The process is under "Locked files" in
+[AGENTS.md](AGENTS.md).
+
+## Where the rules live
+
+[AGENTS.md](AGENTS.md) has the build commands, the architecture and the locked-files rule.
+Security reports go through [SECURITY.md](SECURITY.md).
