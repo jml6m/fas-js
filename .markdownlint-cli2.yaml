@@ -1,6 +1,8 @@
 # markdownlint-cli2 config. See https://github.com/DavidAnson/markdownlint-cli2 for schema.
 
 config:
+  # The diagram caption is an h6 under the page title.
+  MD001: false
   MD013: false
   MD022: false
   MD024:

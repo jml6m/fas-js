@@ -24,7 +24,7 @@ flowchart LR
     r2 -- b --> r1
 ```
 
-Visualization of an FSA
+###### Visualization of an FSA
 
 ## Installation
 
@@ -70,7 +70,7 @@ A **Deterministic Finite Automaton (DFA)** has exactly one transition for each s
 ## Creation
 This library offers one method for creating an FSA. The parameters correspond to the definition above:
 
-### createFSA(*Q*: string[], *Σ*: string | string[], *δ*: Object[], *q0*: string, *F*: string[]): FSA [<>](https://github.com/jml6m/fas-js/blob/HEAD/src/utils/FSAUtils.ts "Source")
+**createFSA**(*Q*: string[], *Σ*: string | string[], *δ*: Object[], *q0*: string, *F*: string[]): FSA [<>](https://github.com/jml6m/fas-js/blob/HEAD/src/utils/FSAUtils.ts "Source")
 
 ### Inputs
 
@@ -138,8 +138,7 @@ const dfa = createFSA(states, alphabet, dfa_tfunc, start, accepts);
 const nfa = createFSA(states2, alphabet, nfa_tfunc, start, accepts2);
 ```
 
-### FSA
-
+**FSA**\
 `createFSA()` returns an object with custom type. This object has no public properties, but does include helper methods available to the user.
 
 **getType**(): string - returns either `"DFA"` or `"NFA"`.
@@ -151,13 +150,13 @@ Helper methods to inspect the components of the FSA are also available: `getStat
 ## Simulation
 There are two simulation options available.
 
-### simulateFSA(*w*: string | string[], *fsa*: FSA, *logging*: boolean = false, *returnEndState*: boolean = false) [<>](https://github.com/jml6m/fas-js/blob/HEAD/src/engine/Simulators.ts "Source")
+**simulateFSA**(*w*: string | string[], *fsa*: FSA, *logging*: boolean = false, *returnEndState*: boolean = false) [<>](https://github.com/jml6m/fas-js/blob/HEAD/src/engine/Simulators.ts "Source")
 
 Runs the entire input `w` through the `fsa`. `w` must only contain symbols from the alphabet defined in `fsa`. By default, the function returns a boolean signifying whether `w` was accepted by the `fsa`. If `returnEndState` is set to true, the function will instead return the final state (string) or the final array of states (string[]), depending on whether `fsa` is a DFA or NFA.
 
 When `returnEndState` is set, a DFA returns the state it ended in. An NFA that accepts `w` returns only the accept states it ended in; an NFA that rejects `w` returns every state it ended in, which may be an empty array. To get every active state at any point, step through the input with `stepOnceFSA`.
 
-### stepOnceFSA(w: string, qin: string | string[], fsa: FSA, logging: boolean = false) [<>](https://github.com/jml6m/fas-js/blob/HEAD/src/engine/Simulators.ts "Source")
+**stepOnceFSA**(w: string, qin: string | string[], fsa: FSA, logging: boolean = false) [<>](https://github.com/jml6m/fas-js/blob/HEAD/src/engine/Simulators.ts "Source")
 
 Returns the destination state(s), based on input symbol `w` and input state `qin`, as defined by δ of `fsa`. `w` must match a symbol from the alphabet defined in `fsa`. On an NFA, `w` can also be the empty string, which returns the ε-closure of `qin`. `qin` must be a state in Q. Use this function if you'd like to iterate through an input string step-by-step.
 
