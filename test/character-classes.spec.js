@@ -1,7 +1,7 @@
 /**
  * Each character class as one string and as one array element.
- * A string is split into code points. One array element is one symbol.
- * stepOnceFSA takes one string and does not split it.
+ * A string is split into code points. One array element is one symbol, in an alphabet and in a
+ * word. stepOnceFSA takes one string and does not split it.
  */
 import { assert, expect } from "chai";
 
@@ -38,6 +38,7 @@ describe("a character class in both containers", function () {
         for (const fsa of [onString(symbol), onElement(symbol)]) {
           assert.deepEqual(fsa.getAlphabet().sigma, [symbol]);
           assert.isTrue(simulateFSA(symbol, fsa));
+          assert.isTrue(simulateFSA([symbol], fsa));
           assert.equal(stepOnceFSA(symbol, "q", fsa), "q");
         }
       });
@@ -50,10 +51,13 @@ describe("a character class in both containers", function () {
         const asString = onString(symbol);
         assert.deepEqual(asString.getAlphabet().sigma, [...symbol]);
         assert.isTrue(simulateFSA(symbol, asString));
+        assert.isTrue(simulateFSA([...symbol], asString));
+        expect(() => simulateFSA([symbol], asString)).to.throw("E-009");
         expect(() => stepOnceFSA(symbol, "q", asString)).to.throw("E-009");
 
         const asElement = onElement(symbol);
         assert.deepEqual(asElement.getAlphabet().sigma, [symbol]);
+        assert.isTrue(simulateFSA([symbol], asElement));
         assert.equal(stepOnceFSA(symbol, "q", asElement), "q");
         expect(() => simulateFSA(symbol, asElement)).to.throw("E-009");
       });
@@ -94,6 +98,7 @@ describe("a character class in both containers", function () {
     it("is one symbol as an array element", function () {
       const fsa = onElement(FAMILY);
       assert.deepEqual(fsa.getAlphabet().sigma, [FAMILY]);
+      assert.isTrue(simulateFSA([FAMILY], fsa));
       assert.equal(stepOnceFSA(FAMILY, "q", fsa), "q");
       expect(() => simulateFSA(FAMILY, fsa)).to.throw("E-009");
     });
@@ -109,6 +114,7 @@ describe("a character class in both containers", function () {
         ["q"]
       );
       assert.isTrue(simulateFSA(FAMILY, fsa));
+      expect(() => simulateFSA([FAMILY], fsa)).to.throw("E-009");
       expect(() => stepOnceFSA(FAMILY, "q", fsa)).to.throw("E-009");
     });
   });

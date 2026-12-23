@@ -215,12 +215,13 @@ if(accepts.indexOf(inputState) !== -1)
 else
     console.log("Rejected!");
 
-// An NFA starts in the ε-closure of its start state. simulateFSA does this
-// itself. The first hand step takes the empty symbol, then each code point.
+// Step through an input string on NFA. It starts in the ε-closure of its start state:
+// simulateFSA does this itself, and by hand the first step takes the empty string.
 let active = stepOnceFSA("", start, nfa);
 for (const symbol of "011") {
     active = stepOnceFSA(symbol, active, nfa);
 }
+// The input is accepted if any active state is an accept state
 if(active.some(state => accepts2.indexOf(state) !== -1))
     console.log("Accepted!");
 else

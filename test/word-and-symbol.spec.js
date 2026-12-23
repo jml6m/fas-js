@@ -205,7 +205,9 @@ describe("the empty word", function () {
   it("is accepted as a string and as an array when the ε-closure holds an accept state", function () {
     for (const w of ["", []]) {
       assert.isTrue(simulateFSA(w, accepting("start", "end")));
+      assert.sameMembers(endState(w, accepting("start", "end")), ["end"]);
       assert.isFalse(simulateFSA(w, accepting("end", "start")));
+      assert.sameMembers(endState(w, accepting("end", "start")), ["start"]);
     }
   });
 });
