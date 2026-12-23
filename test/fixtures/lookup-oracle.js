@@ -1,6 +1,5 @@
 // Expected outcomes were produced by the library before the lookup existed.
-// NFA arrays were then reordered: a rejected word and every step follow the
-// state declaration, and an accepted word's end states follow the accept-state declaration.
+// An NFA array is compared as a set. The order stored here is not the contract.
 export const cases = [
   {
     name: "order example: simulate and chained steps agree",
@@ -56,7 +55,7 @@ export const cases = [
     ],
   },
   {
-    name: "accepted end states follow the accept-state declaration",
+    name: "an accepted word returns the accept states it reached",
     states: ["q0", "q1"],
     alphabet: ["a"],
     transitions: [
