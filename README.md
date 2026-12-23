@@ -130,21 +130,20 @@ const accepts = ["q1"]; // Start state can also be an accept state
 const accepts2 = ["q3", "q4"];
 ```
 
-### Functions
+`createFSA()` returns a custom object. This object has no public properties, but does include helper methods available to the user.
 
 ```javascript
 const dfa = createFSA(states, alphabet, dfa_tfunc, start, accepts);
 const nfa = createFSA(states2, alphabet, nfa_tfunc, start, accepts2);
 ```
 
-**FSA**
-`createFSA()` returns an object with custom type. This object has no public properties, but does include helper methods available to the user.
+### Functions
 
 **getType**(): string - returns either `DFA` or `NFA`.
 
 **generateDigraph**(): string - returns digraph according to [DOT](https://www.graphviz.org/doc/info/lang.html) language to be used for visualization.
 
-Helper methods to inspect the components of the FSA are also available: `getStates`, `getAlphabet`, `getTFunc`, `getStartState`, `getAcceptStates`.
+Helper methods to fetch the components of the FSA are also available: `getStates`, `getAlphabet`, `getTFunc`, `getStartState`, `getAcceptStates`.
 
 ## Simulation
 There are two simulation options available:
