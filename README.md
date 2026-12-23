@@ -24,7 +24,7 @@ flowchart LR
     r2 -- b --> r1
 ```
 
-<h6>Visualization of an FSA</h6>
+*Visualization of an FSA*
 
 ## Installation
 
@@ -70,24 +70,27 @@ A **Deterministic Finite Automaton (DFA)** has exactly one transition for each s
 ## Creation
 This library offers one method for creating an FSA. The parameters correspond to the definition above:
 
-<span style="font-size:20px"><a name="createFSA" href="#createFSA">#</a> <b>createFSA</b>(<i>Q</i>: string[], <i>Σ</i>: string | string[], <i>δ</i>: Object[], <i>q0</i>: string, <i>F</i>: string[]): FSA [<>](https://github.com/jml6m/fas-js/blob/HEAD/src/utils/FSAUtils.ts "Source")</span>
+### createFSA
+
+**createFSA**(*Q*: string[], *Σ*: string | string[], *δ*: Object[], *q0*: string, *F*: string[]): FSA [Source](https://github.com/jml6m/fas-js/blob/HEAD/src/utils/FSAUtils.ts)
 
 ### Inputs
-<b>Q</b> cannot be empty, and each state name must be unique.
+
+**Q** cannot be empty, and each state name must be unique.
 
 ```javascript
 const states = ["q1", "q2"];
 const states2 = ["q1", "q2", "q3", "q4"];
 ```
 
-<b>Σ</b> cannot be empty, and can be passed in as one string or a string array. Cannot contain duplicate symbols. For NFAs, you do not need to specify the empty string, it is implicitly added.
+**Σ** cannot be empty, and can be passed in as one string or a string array. Cannot contain duplicate symbols. For NFAs, you do not need to specify the empty string, it is implicitly added.
 
 ```javascript
 const alphabet = "01"; // ["0", "1"]
 const alph_array = ["0", "1", "up", "down", "*"];
 ```
 
-<b>δ</b> is an array of objects that define the transitions between states. This object differs for DFAs and NFAs, and createFSA() will determine which to create based on the structure of this input.
+**δ** is an array of objects that define the transitions between states. This object differs for DFAs and NFAs, and createFSA() will determine which to create based on the structure of this input.
 
 * For DFA: `{from: "origin_state", to: "dest_state", input: "symbol"}`
 * For NFA: `{from: "origin_state", to: "dest_state1,dest_state2,...", input: "symbol"}`
@@ -115,13 +118,13 @@ const nfa_tfunc = [
 ];
 ```
 
-<b>q0</b> is the start state of the FSA. The first symbol of the input string is processed on this state. It must be a member of Q.
+**q0** is the start state of the FSA. The first symbol of the input string is processed on this state. It must be a member of Q.
 
 ```javascript
 const start = "q1";
 ```
 
-<b>F</b> is the set of accept states, which determine whether a given input string is "accepted" by the FSA or "rejected". This determination is made after the last symbol of the input has been read. If any of the final states are in the accepting set, that string is accepted.
+**F** is the set of accept states, which determine whether a given input string is "accepted" by the FSA or "rejected". This determination is made after the last symbol of the input has been read. If any of the final states are in the accepting set, that string is accepted.
 
 The set of accept states must be a subset of Q - it can also be an empty set (an FSA that always rejects). For simulation purposes, F is passed in as a string array that cannot contain duplicate states.
 
@@ -137,29 +140,34 @@ const dfa = createFSA(states, alphabet, dfa_tfunc, start, accepts);
 const nfa = createFSA(states2, alphabet, nfa_tfunc, start, accepts2);
 ```
 
-<span style="font-size:24px"><a name="FSA" href="#FSA">#</a> <b>FSA</b></span><br />
+### FSA
+
 `createFSA()` returns an object with custom type. This object has no public properties, but does include helper methods available to the user.
 
-<span style="font-size:18px"><b>getType</b>(): string</span> - returns either `"DFA"` or `"NFA"`.
+**getType**(): string - returns either `"DFA"` or `"NFA"`.
 
-<span style="font-size:18px"><b>generateDigraph</b>(): string</span> - returns digraph according to [DOT](https://www.graphviz.org/doc/info/lang.html) language to be used for visualization.
+**generateDigraph**(): string - returns digraph according to [DOT](https://www.graphviz.org/doc/info/lang.html) language to be used for visualization.
 
 Helper methods to inspect the components of the FSA are also available: `getStates`, `getAlphabet`, `getTFunc`, `getStartState`, `getAcceptStates`.
 
 ## Simulation
-There are two simulation options available:<br />
+There are two simulation options available.
 
-<span style="font-size:18px"><a name="simulateFSA" href="#simulateFSA">#</a> <b>simulateFSA</b>(<i>w</i>: string | string[], <i>fsa</i>: FSA, <i>logging</i>: boolean = false, <i>returnEndState</i>: boolean = false) [<>](https://github.com/jml6m/fas-js/blob/HEAD/src/engine/Simulators.ts "Source")</span>
+### simulateFSA
+
+**simulateFSA**(*w*: string | string[], *fsa*: FSA, *logging*: boolean = false, *returnEndState*: boolean = false) [Source](https://github.com/jml6m/fas-js/blob/HEAD/src/engine/Simulators.ts)
 
 Runs the entire input `w` through the `fsa`. `w` must only contain symbols from the alphabet defined in `fsa`. By default, the function returns a boolean signifying whether `w` was accepted by the `fsa`. If `returnEndState` is set to true, the function will instead return the final state (string) or the final array of states (string[]), depending on whether `fsa` is a DFA or NFA.
 
 When `returnEndState` is set, a DFA returns the state it ended in. An NFA that accepts `w` returns only the accept states it ended in; an NFA that rejects `w` returns every state it ended in, which may be an empty array. To get every active state at any point, step through the input with `stepOnceFSA`.
 
-<span style="font-size:18px"><a name="stepOnceFSA" href="#stepOnceFSA">#</a> <b>stepOnceFSA</b>(w: string, qin: string | string[], fsa: FSA, logging: boolean = false) [<>](https://github.com/jml6m/fas-js/blob/HEAD/src/engine/Simulators.ts "Source")</span>
+### stepOnceFSA
+
+**stepOnceFSA**(*w*: string, *qin*: string | string[], *fsa*: FSA, *logging*: boolean = false) [Source](https://github.com/jml6m/fas-js/blob/HEAD/src/engine/Simulators.ts)
 
 Returns the destination state(s), based on input symbol `w` and input state `qin`, as defined by δ of `fsa`. `w` must match a symbol from the alphabet defined in `fsa`. On an NFA, `w` can also be the empty string, which returns the ε-closure of `qin`. `qin` must be a state in Q. Use this function if you'd like to iterate through an input string step-by-step.
 
-<sub>Note: In both functions above, a third `logging` parameter is available (defaults to false) which will print useful messages to the console as the simulator processes the input string. This can be used for debugging purposes or server-side logs. It is recommended to leave it defaulted to false for browser applications.
+Note: In both functions above, a third `logging` parameter is available (defaults to false) which will print useful messages to the console as the simulator processes the input string. This can be used for debugging purposes or server-side logs. It is recommended to leave it defaulted to false for browser applications.
 
 ### Examples
 Both simulators require an FSA object created with createFSA(). Here we will use the FSAs created in [Functions](#functions) above.
