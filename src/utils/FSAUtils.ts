@@ -5,7 +5,7 @@ import { DESTINATION_SEPARATOR, EMPTY_SYMBOL } from "../constants/symbols";
 import { getOrDefault, instanceOf, toArray } from "../globals/globals";
 import type { FSA } from "../interfaces/FSA";
 import type { TransitionInput } from "./DFAUtils";
-import { NFAUtils } from "./NFAUtils";
+import { dfaDestination, nfaDestinations } from "./TransitionLookup";
 import { requireString } from "./requireString";
 
 /*
@@ -17,46 +17,11 @@ export const FSAUtils = (() => {
    * Private methods
    */
   function receiveInputDFA(dfa: InstanceType<typeof DFA>, input: string, state: State): State {
-    if (!dfa.getAlphabet().sigma.includes(input)) throw new Error(ErrorCode.INVALID_INPUT_CHAR);
-    if (!dfa.getStates().has(state)) throw new Error(ErrorCode.INPUT_STATE_NOT_FOUND);
-
-    const path = Array.from(dfa.getTFunc()).find((obj) => {
-      return obj.origin === state && obj.input === input;
-    });
-
-    if (path) return path.dest;
-    else throw new Error(ErrorCode.INVALID_TRANSITION_OBJECT);
+    return dfaDestination(dfa, state, input);
   }
 
   function receiveInputNFA(nfa: InstanceType<typeof NFA>, input: string, state: State[]): Set<State> {
-    let path: Transition[] = [];
-    if (!nfa.getAlphabet().sigma.includes(input)) throw new Error(ErrorCode.INVALID_INPUT_CHAR);
-
-    // Empty transitions
-    state = populateEpsilons(nfa.getTFunc(), state);
-
-    // For ε input, return states already determined
-    if (input === EMPTY_SYMBOL) return new Set<State>(state);
-
-    // Looking at all origin states, based on input char, determine set of destination states
-    for (const _s of state) {
-      const _addToPath: Transition[] = Array.from(nfa.getTFunc()).filter((obj) => {
-        return obj.origin === _s && obj.input === input;
-      });
-
-      path = path.concat(_addToPath);
-    }
-
-    const resultArr: State[] = path.map((_t) => _t.dest);
-
-    // Empty transitions on result set
-    const retSet = new Set<State>(populateEpsilons(nfa.getTFunc(), resultArr));
-
-    return retSet;
-  }
-
-  function populateEpsilons(_tfunc: Set<Transition>, state: State[]): State[] {
-    return NFAUtils.populateEpsilons(_tfunc, state);
+    return nfaDestinations(nfa, state, input);
   }
 
   class FSAUtils {
