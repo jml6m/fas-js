@@ -30,7 +30,7 @@ flowchart LR
 
 Install the package as a runtime dependency.
 
-```
+```bash
 npm install fas-js
 ```
 
@@ -53,6 +53,7 @@ HTML import:
 ```
 
 ## Background
+
 A finite automaton is a formally defined state machine, a concept that can then be expanded on to build more complex and powerful computational machines. I highly recommend the book "Introduction to the Theory of Computation" by Michael Sipser if you want to learn more about FSAs and related concepts.
 
 A **Finite State Automaton (FSA)** is defined as a 5-tuple (Q, Σ, δ, q0, F) where:
@@ -68,11 +69,13 @@ An FSA can be conceptualized as a [Directed Graph](https://en.wikipedia.org/wiki
 A **Deterministic Finite Automaton (DFA)** has exactly one transition for each symbol on every state. A **Nondeterministic Finite Automaton (NFA)** may have any number of transitions (including no transition) for an input symbol on any given state. NFAs may also include an ε-transition, a transition that occurs without consuming an input symbol. By definition, all DFAs are also NFAs. It also follows that all NFAs can be represented as a DFA.
 
 ## Creation
+
 This library offers one method for creating an FSA. The parameters correspond to the definition above:
 
 **createFSA**(Q: string[], Σ: string | string[], δ: Object[], q0: string, F: string[]): FSA [<>](https://github.com/jml6m/fas-js/blob/HEAD/src/utils/FSAUtils.ts "Source")
 
 ### Inputs
+
 **Q** cannot be empty, and each state name must be unique.
 
 ```javascript
@@ -146,6 +149,7 @@ const nfa = createFSA(states2, alphabet, nfa_tfunc, start, accepts2);
 Helper methods to fetch the components of the FSA are also available: `getStates`, `getAlphabet`, `getTFunc`, `getStartState`, `getAcceptStates`.
 
 ## Simulation
+
 There are two simulation options available:
 
 **simulateFSA**(w: string | string[], fsa: FSA, logging: boolean = false, returnEndState: boolean = false) [<>](https://github.com/jml6m/fas-js/blob/HEAD/src/engine/Simulators.ts "Source")
@@ -161,6 +165,7 @@ Returns the destination state(s), based on input symbol `w` and input state `qin
 <sub>Note: In both functions above, a third `logging` parameter is available (defaults to false) which will print useful messages to the console as the simulator processes the input string. This can be used for debugging purposes or server-side logs. It is recommended to leave it defaulted to false for browser applications.</sub>
 
 ### Examples
+
 Both simulators require an FSA object created with createFSA(). Here we will use the FSAs created in [Functions](#functions) above.
 
 ```javascript
@@ -217,4 +222,5 @@ The [online demo](https://jml6m.github.io/fas-js-apps/demo/) runs the latest fas
 See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
+
 This library is distributed under the GPL 3.0 license found in the [LICENSE](LICENSE) file.
