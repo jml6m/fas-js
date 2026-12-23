@@ -1,10 +1,10 @@
-import type { FSA } from "../interfaces/FSA";
-import { State } from "../components/State";
 import { DFA, NFA } from "../automata";
-import { FSAUtils } from "../utils";
+import { State } from "../components/State";
 import { instanceOf, toSymbols } from "../globals/globals";
-import { resolveState, resolveStates } from "../utils/TransitionLookup";
+import type { FSA } from "../interfaces/FSA";
+import { FSAUtils } from "../utils";
 import { requireString } from "../utils/requireString";
+import { resolveState, resolveStates } from "../utils/TransitionLookup";
 import { simulateDFA } from "./DFASimulators";
 import { simulateNFA } from "./NFASimulators";
 
@@ -18,12 +18,7 @@ function requireAutomaton(fsa: unknown): InstanceType<typeof DFA> {
  * `DFASimulators.ts` / `NFASimulators.ts` (locked). This file is an open dispatch
  * index for `simulateFSA` / `stepOnceFSA` — new automaton kinds wire in here.
  */
-export function simulateFSA(
-  w: string | string[],
-  fsa: FSA,
-  logging = false,
-  returnEndState = false
-): boolean | string | string[] {
+export function simulateFSA(w: string | string[], fsa: FSA, logging = false, returnEndState = false): boolean | string | string[] {
   const machine = requireAutomaton(fsa);
   if (typeof w !== "string" && !Array.isArray(w)) {
     if (logging) console.error("Input w was invalid type: %O", w);
@@ -42,12 +37,7 @@ export function simulateFSA(
   }
 }
 
-export function stepOnceFSA(
-  w: string,
-  qin: string | string[],
-  fsa: FSA,
-  logging = false
-): string | string[] {
+export function stepOnceFSA(w: string, qin: string | string[], fsa: FSA, logging = false): string | string[] {
   if (typeof w !== "string") {
     if (logging) console.error("Input w was invalid type: %O", w);
     throw new TypeError(String(w));

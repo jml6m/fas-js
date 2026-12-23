@@ -9,7 +9,7 @@ import { createFSA, simulateFSA, stepOnceFSA } from "../src/modules";
 
 const E009 = "E-009";
 
-const transitions = rows => rows.map(([from, input, to]) => ({ from, input, to }));
+const transitions = (rows) => rows.map(([from, input, to]) => ({ from, input, to }));
 
 // The symbols are single code points.
 const LETTERS = createFSA(
@@ -91,7 +91,7 @@ const NFA = createFSA(
 );
 
 const endState = (w, fsa) => simulateFSA(w, fsa, false, true);
-const show = w => (typeof w === "string" ? `"${w}"` : `[${w.map(symbol => JSON.stringify(symbol)).join(", ")}]`);
+const show = (w) => (typeof w === "string" ? `"${w}"` : `[${w.map((symbol) => JSON.stringify(symbol)).join(", ")}]`);
 
 describe("a string", function () {
   // [w, alphabet, machine, the state simulateFSA ends in, the state stepOnceFSA returns]

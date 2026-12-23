@@ -34,13 +34,7 @@ describe("API contract: simulateFSA", function () {
   });
 
   it("accepts empty string when start is accept state", function () {
-    const selfLoop = createFSA(
-      ["q1"],
-      "0",
-      [{ from: "q1", to: "q1", input: "0" }],
-      "q1",
-      ["q1"]
-    );
+    const selfLoop = createFSA(["q1"], "0", [{ from: "q1", to: "q1", input: "0" }], "q1", ["q1"]);
     assert.isTrue(simulateFSA("", selfLoop));
   });
 });

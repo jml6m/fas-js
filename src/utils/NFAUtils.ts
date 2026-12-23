@@ -1,7 +1,7 @@
-import { DFAUtils } from "./DFAUtils";
-import type { State, Transition, Alphabet } from "../components";
+import type { Alphabet, State, Transition } from "../components";
 import { ErrorCode } from "../constants/errors";
 import { EMPTY_SYMBOL } from "../constants/symbols";
+import { DFAUtils } from "./DFAUtils";
 
 export class NFAUtils extends DFAUtils {
   // NFA inheritly allows for ε (empty string) transition if specified
@@ -10,12 +10,7 @@ export class NFAUtils extends DFAUtils {
   }
 
   // Validate tfunc according to NFA rules
-  static validateTFunc(
-    _states: Set<State>,
-    _paths: Map<State, Set<string>>,
-    _tfunc: Set<Transition>,
-    _alph: Alphabet
-  ): Set<Transition> {
+  static validateTFunc(_states: Set<State>, _paths: Map<State, Set<string>>, _tfunc: Set<Transition>, _alph: Alphabet): Set<Transition> {
     const newTFunc = new Set<Transition>(); // Will contain only necessary transitions
     const symbols = new Set<string>();
     for (const symbol of _alph.sigma) symbols.add(symbol);

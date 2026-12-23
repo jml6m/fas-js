@@ -11,41 +11,27 @@
  */
 import { execSync } from "node:child_process";
 import { rmSync } from "node:fs";
-import { resolve, dirname, normalize } from "node:path";
+import { dirname, normalize, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const __dir = dirname(fileURLToPath(import.meta.url));
 const root = resolve(__dir, "..");
 
 // npm always includes these regardless of "files"; accept the common casings.
-const ALLOWED_ROOT_FILES = new Set([
-  "package.json",
-  "README.md",
-  "readme.md",
-  "LICENSE",
-  "license",
-  "LICENSE.md",
-  "license.md",
-]);
+const ALLOWED_ROOT_FILES = new Set(["package.json", "README.md", "readme.md", "LICENSE", "license", "LICENSE.md", "license.md"]);
 
 // The exact set of lib/ artifacts permitted in the tarball. Mirror of the
 // package.json "files" allowlist. No sourcemaps, no extra bundles, no .gitkeep.
-const EXPECTED_LIB_FILES = new Set([
-  "lib/index.js",
-  "lib/index.cjs",
-  "lib/index.d.ts",
-  "lib/index.d.cts",
-  "lib/bundle.js",
-]);
+const EXPECTED_LIB_FILES = new Set(["lib/index.js", "lib/index.cjs", "lib/index.d.ts", "lib/index.d.cts", "lib/bundle.js"]);
 
 const FORBIDDEN_PREFIXES = ["package/src/", "package/test/"];
 
 export function parseTarballNameFromPackOutput(output) {
   const lines = String(output)
     .split(/\r?\n/)
-    .map(line => line.trim())
+    .map((line) => line.trim())
     .filter(Boolean);
-  const tarballLine = lines.findLast(line => line.endsWith(".tgz"));
+  const tarballLine = lines.findLast((line) => line.endsWith(".tgz"));
   if (!tarballLine) {
     throw new Error(`npm pack did not report tarball name: ${output}`);
   }
@@ -54,13 +40,12 @@ export function parseTarballNameFromPackOutput(output) {
   return tarballLine.replace(/^.*[\\/]/, "");
 }
 
-export function validatePackEntries(entries, {
-  expectedLibFiles = EXPECTED_LIB_FILES,
-  allowedRootFiles = ALLOWED_ROOT_FILES,
-  forbiddenPrefixes = FORBIDDEN_PREFIXES,
-} = {}) {
+export function validatePackEntries(
+  entries,
+  { expectedLibFiles = EXPECTED_LIB_FILES, allowedRootFiles = ALLOWED_ROOT_FILES, forbiddenPrefixes = FORBIDDEN_PREFIXES } = {}
+) {
   for (const forbidden of forbiddenPrefixes) {
-    if (entries.some(entry => entry.startsWith(forbidden))) {
+    if (entries.some((entry) => entry.startsWith(forbidden))) {
       throw new Error(`npm pack tarball must not include ${forbidden}`);
     }
   }
@@ -90,7 +75,7 @@ export function validatePackEntries(entries, {
     throw new Error(`forbidden path in npm pack tarball: ${entry}`);
   }
 
-  const missing = [...expectedLibFiles].filter(f => !libFiles.has(f));
+  const missing = [...expectedLibFiles].filter((f) => !libFiles.has(f));
   if (missing.length > 0) {
     throw new Error(`npm pack tarball missing required lib files: ${missing.join(", ")}`);
   }
@@ -112,15 +97,13 @@ export function runCheck() {
     const listing = execSync(`tar -tzf "${tarballName}"`, { cwd: root, encoding: "utf8" });
     const entries = listing
       .split("\n")
-      .map(line => line.trim())
+      .map((line) => line.trim())
       .filter(Boolean)
-      .filter(entry => !entry.endsWith("/")); // drop directory entries
+      .filter((entry) => !entry.endsWith("/")); // drop directory entries
 
     validatePackEntries(entries);
 
-    console.log(
-      `[check-npm-pack] OK — ${entries.length} paths, lib/ matches the locked manifest exactly`
-    );
+    console.log(`[check-npm-pack] OK — ${entries.length} paths, lib/ matches the locked manifest exactly`);
   } finally {
     if (tarball) {
       rmSync(tarball, { force: true });
@@ -128,9 +111,6 @@ export function runCheck() {
   }
 }
 
-if (
-  process.argv[1] &&
-  normalize(resolve(process.argv[1])) === normalize(fileURLToPath(import.meta.url))
-) {
+if (process.argv[1] && normalize(resolve(process.argv[1])) === normalize(fileURLToPath(import.meta.url))) {
   runCheck();
 }

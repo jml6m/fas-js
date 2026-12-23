@@ -38,9 +38,7 @@ export function guardStem(filename) {
  * lack a matching test/<stem>.spec.js. Pure — no filesystem access.
  */
 export function findUntestedGuards(scriptFiles, testFiles) {
-  const specs = new Set(
-    testFiles.filter(f => f.endsWith(SPEC_SUFFIX)).map(f => f.slice(0, -SPEC_SUFFIX.length))
-  );
+  const specs = new Set(testFiles.filter((f) => f.endsWith(SPEC_SUFFIX)).map((f) => f.slice(0, -SPEC_SUFFIX.length)));
   const missing = [];
   for (const file of scriptFiles) {
     const stem = guardStem(file);
@@ -54,16 +52,16 @@ export function runCheck({
   scriptsDir = resolve(root, "scripts"),
   testDir = resolve(root, "test"),
   readDir = readdirSync,
-  log = msg => console.log(msg),
-  error = msg => console.error(msg),
-  exit = code => process.exit(code),
+  log = (msg) => console.log(msg),
+  error = (msg) => console.error(msg),
+  exit = (code) => process.exit(code),
 } = {}) {
   const scriptFiles = readDir(scriptsDir);
   const testFiles = readDir(testDir);
   const missing = findUntestedGuards(scriptFiles, testFiles);
 
   if (missing.length === 0) {
-    const guardCount = scriptFiles.filter(f => guardStem(f) !== null).length;
+    const guardCount = scriptFiles.filter((f) => guardStem(f) !== null).length;
     log(`[check-guard-tests] OK — all ${guardCount} guard scripts have a matching spec`);
     exit(0);
     return;

@@ -2,11 +2,11 @@
  * generateDigraph(): exact DOT text for machines with unusual names and symbols. Each text is
  * also read back through Graphviz and compared with the machine it was generated from.
  */
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
-import { dirname, join } from "node:path";
-import { assert } from "chai";
 import { Graphviz } from "@hpcc-js/wasm-graphviz";
+import { assert } from "chai";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 import { createFSA } from "../src/modules";
 import { digraphCases } from "./helpers/digraphCases.js";
@@ -22,7 +22,7 @@ function reachablePart([, , transitions, start, accepts]) {
   const edges = transitions.flatMap((t) => (isNfa ? t.to.split(",") : [t.to]).map((to) => ({ from: t.from, to, input: t.input })));
 
   const reached = new Set([start]);
-  for (let grew = true; grew; ) {
+  for (let grew = true; grew;) {
     grew = false;
     for (const edge of edges) {
       if (reached.has(edge.from) && !reached.has(edge.to)) {

@@ -44,15 +44,27 @@ const REPORTED = [
     rules: [BOUNDARY_TYPES],
   },
   // Array types
-  { name: "Array<T> for a simple element type", code: "export function first(list: Array<string>): string | undefined {\n  return list[0];\n}\n", rules: [ARRAY_TYPE] },
+  {
+    name: "Array<T> for a simple element type",
+    code: "export function first(list: Array<string>): string | undefined {\n  return list[0];\n}\n",
+    rules: [ARRAY_TYPE],
+  },
   {
     name: "T[] for an element type that is not simple",
     code: "export function first(list: (string | number)[]): string | number | undefined {\n  return list[0];\n}\n",
     rules: [ARRAY_TYPE],
   },
   // The rule sets that read the types
-  { name: "an assertion to the type the value already has", code: "export function same(s: string): string {\n  return s as string;\n}\n", rules: [UNNECESSARY_ASSERTION] },
-  { name: "indexOf compared with -1", code: "export function has(list: string[], item: string): boolean {\n  return list.indexOf(item) !== -1;\n}\n", rules: [INCLUDES] },
+  {
+    name: "an assertion to the type the value already has",
+    code: "export function same(s: string): string {\n  return s as string;\n}\n",
+    rules: [UNNECESSARY_ASSERTION],
+  },
+  {
+    name: "indexOf compared with -1",
+    code: "export function has(list: string[], item: string): boolean {\n  return list.indexOf(item) !== -1;\n}\n",
+    rules: [INCLUDES],
+  },
   {
     name: "a choice that ?? writes shorter",
     code: "export function orElse(value: string | undefined, other: string): string {\n  return value == null ? other : value;\n}\n",

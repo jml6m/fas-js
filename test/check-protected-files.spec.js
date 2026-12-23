@@ -2,15 +2,9 @@
  * Unit tests for scripts/check-protected-files.mjs.
  * Some tests invoke real git commands; the check logic is otherwise exercised via injected functions.
  */
-import { execFileSync } from "node:child_process";
 import { assert } from "chai";
-import {
-  globToRegExp,
-  findViolations,
-  loadPatterns,
-  resolveBaseSha,
-  runCheck,
-} from "../scripts/check-protected-files.mjs";
+import { execFileSync } from "node:child_process";
+import { findViolations, globToRegExp, loadPatterns, resolveBaseSha, runCheck } from "../scripts/check-protected-files.mjs";
 
 const FAKE_SHA = "a".repeat(40);
 
@@ -54,41 +48,24 @@ describe("globToRegExp", function () {
 // --- findViolations ---------------------------------------------------------
 
 describe("findViolations", function () {
-  const patterns = [
-    globToRegExp("package.json"),
-    globToRegExp("test/helpers/**"),
-    globToRegExp("src/modules.ts"),
-  ];
+  const patterns = [globToRegExp("package.json"), globToRegExp("test/helpers/**"), globToRegExp("src/modules.ts")];
 
   it("returns an empty array when no changed file matches", function () {
     assert.deepEqual(findViolations(["src/other.ts", "README.md"], patterns), []);
   });
 
   it("returns only the matching files", function () {
-    const violations = findViolations(
-      ["src/modules.ts", "src/other.ts", "README.md"],
-      patterns
-    );
+    const violations = findViolations(["src/modules.ts", "src/other.ts", "README.md"], patterns);
     assert.deepEqual(violations, ["src/modules.ts"]);
   });
 
   it("returns multiple violations sorted", function () {
-    const violations = findViolations(
-      ["src/modules.ts", "package.json", "test/helpers/foo.js"],
-      patterns
-    );
-    assert.deepEqual(violations, [
-      "package.json",
-      "src/modules.ts",
-      "test/helpers/foo.js",
-    ]);
+    const violations = findViolations(["src/modules.ts", "package.json", "test/helpers/foo.js"], patterns);
+    assert.deepEqual(violations, ["package.json", "src/modules.ts", "test/helpers/foo.js"]);
   });
 
   it("deduplicates repeated file paths", function () {
-    const violations = findViolations(
-      ["package.json", "package.json", "package.json"],
-      patterns
-    );
+    const violations = findViolations(["package.json", "package.json", "package.json"], patterns);
     assert.deepEqual(violations, ["package.json"]);
   });
 
@@ -168,10 +145,18 @@ describe("runCheck", function () {
     return {
       log: (msg) => logs.push(msg),
       error: (msg) => errors.push(msg),
-      exit: (code) => { exitCode = code; },
-      get logs() { return logs; },
-      get errors() { return errors; },
-      get exitCode() { return exitCode; },
+      exit: (code) => {
+        exitCode = code;
+      },
+      get logs() {
+        return logs;
+      },
+      get errors() {
+        return errors;
+      },
+      get exitCode() {
+        return exitCode;
+      },
     };
   }
 
@@ -181,7 +166,10 @@ describe("runCheck", function () {
     let receivedSha;
     runCheck({
       resolveBaseShaFn: () => sha,
-      loadPatternsFn: (s) => { receivedSha = s; return []; },
+      loadPatternsFn: (s) => {
+        receivedSha = s;
+        return [];
+      },
       getChangedFilesFn: () => [],
       findViolationsFn: () => [],
       log: cap.log,

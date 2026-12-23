@@ -1,5 +1,5 @@
-import type { FSA } from "../interfaces/FSA";
 import { DESTINATION_SEPARATOR, EMPTY_SYMBOL } from "../constants/symbols";
+import type { FSA } from "../interfaces/FSA";
 import type { TransitionInput } from "../utils/DFAUtils";
 
 export interface FSADefinition {
@@ -13,7 +13,7 @@ export interface FSADefinition {
 export function languageAlphabetSymbols(fsa: FSA): string[] {
   return fsa
     .getAlphabet()
-    .sigma.filter(symbol => symbol !== EMPTY_SYMBOL)
+    .sigma.filter((symbol) => symbol !== EMPTY_SYMBOL)
     .sort();
 }
 
@@ -23,9 +23,9 @@ export function mergeAlphabets(a: string[], b: string[]): string[] {
 }
 
 export function exportFSADefinition(fsa: FSA): FSADefinition {
-  const states = [...fsa.getStates()].map(state => state.name).sort();
+  const states = [...fsa.getStates()].map((state) => state.name).sort();
   const alphabet = languageAlphabetSymbols(fsa);
-  const accepts = [...fsa.getAcceptStates()].map(state => state.name).sort();
+  const accepts = [...fsa.getAcceptStates()].map((state) => state.name).sort();
   const start = fsa.getStartState().name;
 
   // Destinations by origin state, then by input symbol
@@ -68,11 +68,11 @@ export function cloneDefinitionWithPrefix(definition: FSADefinition, prefix: str
     alphabet: [...definition.alphabet],
     start: mapName(definition.start),
     accepts: definition.accepts.map(mapName),
-    transitions: definition.transitions.map(transition => ({
+    transitions: definition.transitions.map((transition) => ({
       from: mapName(transition.from),
       to: transition.to
         .split(DESTINATION_SEPARATOR)
-        .map(part => mapName(part.trim()))
+        .map((part) => mapName(part.trim()))
         .join(DESTINATION_SEPARATOR),
       input: transition.input,
     })),
@@ -82,11 +82,5 @@ export function cloneDefinitionWithPrefix(definition: FSADefinition, prefix: str
 import { createFSA } from "../utils/FSAUtils";
 
 export function buildFromDefinition(definition: FSADefinition): FSA {
-  return createFSA(
-    definition.states,
-    definition.alphabet,
-    definition.transitions,
-    definition.start,
-    definition.accepts
-  );
+  return createFSA(definition.states, definition.alphabet, definition.transitions, definition.start, definition.accepts);
 }

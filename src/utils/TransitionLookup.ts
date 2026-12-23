@@ -1,8 +1,7 @@
 import type { State, Transition } from "../components";
-import type { FSA } from "../interfaces/FSA";
 import { ErrorCode } from "../constants/errors";
 import { EMPTY_SYMBOL } from "../constants/symbols";
-import { ownAlphabet, ownStates, ownTransitions } from "../automata/owned";
+import type { FSA } from "../interfaces/FSA";
 
 // Member list plus a position array. Membership is constant time and clear is logical.
 interface SparseSet {
@@ -91,7 +90,7 @@ function build(machine: FSA, nfa: boolean): IntegerLookup {
   const states: State[] = [];
   const idOf = new Map<State, number>();
   const byName = new Map<string, State[]>();
-  for (const state of ownStates(machine)) {
+  for (const state of machine.getStates()) {
     idOf.set(state, states.length);
     states.push(state);
     const named = byName.get(state.name);
@@ -100,7 +99,7 @@ function build(machine: FSA, nfa: boolean): IntegerLookup {
   }
 
   const symbols = new Map<string, number>();
-  for (const symbol of ownAlphabet(machine).sigma) {
+  for (const symbol of machine.getAlphabet().sigma) {
     if (!symbols.has(symbol)) symbols.set(symbol, symbols.size);
   }
 
@@ -110,7 +109,7 @@ function build(machine: FSA, nfa: boolean): IntegerLookup {
   // A DFA step reads next. The group tables and the two scratch sets are for an NFA.
   const tables = nfa ? nfaTables(machine, idOf, symbols, count) : emptyNfaTables();
   if (!nfa) {
-    for (const transition of ownTransitions(machine)) addDfaEdge(idOf, symbols, next, symbolCount, transition);
+    for (const transition of machine.getTFunc()) addDfaEdge(idOf, symbols, next, symbolCount, transition);
   }
   const scratch = nfa ? count : 0;
   return {
@@ -126,10 +125,7 @@ function build(machine: FSA, nfa: boolean): IntegerLookup {
   };
 }
 
-function emptyNfaTables(): Pick<
-  IntegerLookup,
-  "groupStart" | "groupSymbol" | "edgeStart" | "destinations" | "epsStart" | "epsDest"
-> {
+function emptyNfaTables(): Pick<IntegerLookup, "groupStart" | "groupSymbol" | "edgeStart" | "destinations" | "epsStart" | "epsDest"> {
   return {
     groupStart: new Uint32Array(0),
     groupSymbol: new Uint32Array(0),
@@ -152,18 +148,12 @@ function nfaTables(
     buckets.push([]);
     epsilon.push([]);
   }
-  for (const transition of ownTransitions(machine)) addNfaEdge(idOf, symbols, buckets, epsilon, transition);
+  for (const transition of machine.getTFunc()) addNfaEdge(idOf, symbols, buckets, epsilon, transition);
   for (const row of buckets) row.sort((left, right) => left.symbol - right.symbol);
   return pack(count, buckets, epsilon);
 }
 
-function addDfaEdge(
-  idOf: ReadonlyMap<State, number>,
-  symbols: ReadonlyMap<string, number>,
-  next: Uint32Array,
-  symbolCount: number,
-  transition: Transition
-): void {
+function addDfaEdge(idOf: ReadonlyMap<State, number>, symbols: ReadonlyMap<string, number>, next: Uint32Array, symbolCount: number, transition: Transition): void {
   const origin = idOf.get(transition.origin);
   const dest = idOf.get(transition.dest);
   const symbol = symbols.get(transition.input);
@@ -173,13 +163,7 @@ function addDfaEdge(
   next[index] = dest + 1;
 }
 
-function addNfaEdge(
-  idOf: ReadonlyMap<State, number>,
-  symbols: ReadonlyMap<string, number>,
-  buckets: Bucket[][],
-  epsilon: number[][],
-  transition: Transition
-): void {
+function addNfaEdge(idOf: ReadonlyMap<State, number>, symbols: ReadonlyMap<string, number>, buckets: Bucket[][], epsilon: number[][], transition: Transition): void {
   const origin = idOf.get(transition.origin);
   const dest = idOf.get(transition.dest);
   if (origin === undefined || dest === undefined) return;
@@ -200,10 +184,11 @@ function addNfaEdge(
   bucket.dests.push(dest);
 }
 
-function pack(count: number, buckets: readonly Bucket[][], epsilon: readonly number[][]): Pick<
-  IntegerLookup,
-  "groupStart" | "groupSymbol" | "edgeStart" | "destinations" | "epsStart" | "epsDest"
-> {
+function pack(
+  count: number,
+  buckets: readonly Bucket[][],
+  epsilon: readonly number[][]
+): Pick<IntegerLookup, "groupStart" | "groupSymbol" | "edgeStart" | "destinations" | "epsStart" | "epsDest"> {
   let groupCount = 0;
   let edgeCount = 0;
   let epsCount = 0;

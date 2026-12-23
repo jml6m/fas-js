@@ -3,8 +3,8 @@
  * Verifies exact generateDigraph() bytes for a high state-count machine.
  */
 import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { createFSA } from "../src/modules";
 
 import { assert } from "chai";
@@ -41,7 +41,7 @@ describe("CLI digraph golden output", function () {
     assert.equal(dot, expected);
     assert.isAbove(dot.length, 2000);
     assert.include(dot, "q16 [shape = doublecircle]");
-    assert.include(dot, "q31 -> q0 [ label = \"0\" ]");
+    assert.include(dot, 'q31 -> q0 [ label = "0" ]');
   });
 
   it("merges duplicate edge labels in DOT for multi-input transitions", function () {

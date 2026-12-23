@@ -77,7 +77,11 @@ describe("transition lookup", function () {
     const nfa = createFSA(
       ["q0", "q1"],
       ["a"],
-      [{ from: "q0", to: "q1", input: "a" }, { from: "q1", to: "q0", input: "a" }, { from: "q0", to: "q0", input: "" }],
+      [
+        { from: "q0", to: "q1", input: "a" },
+        { from: "q1", to: "q0", input: "a" },
+        { from: "q0", to: "q0", input: "" },
+      ],
       "q0",
       ["q1"]
     );
@@ -93,17 +97,12 @@ describe("transition lookup", function () {
     const q2 = new State("q2");
     const outsider = new State("out");
     const alphabet = new Alphabet(["a"]);
-    const edges = new Set([
-      new Transition(q0, q1, "a"),
-      new Transition(q0, q2, "a"),
-      new Transition(outsider, q1, "a"),
-      new Transition(q0, q1, "b")
-    ]);
+    const edges = new Set([new Transition(q0, q1, "a"), new Transition(q0, q2, "a"), new Transition(outsider, q1, "a"), new Transition(q0, q1, "b")]);
     const dfa = {
       getType: () => "DFA",
       getStates: () => new Set([q0, q1, q2]),
       getAlphabet: () => alphabet,
-      getTFunc: () => edges
+      getTFunc: () => edges,
     };
     assert.strictEqual(dfaDestination(dfa, q0, "a"), q1);
     edges.clear();
@@ -114,26 +113,30 @@ describe("transition lookup", function () {
 
     const dupA = new State("dup");
     const dupB = new State("dup");
-    const nfaEdges = new Set([
-      new Transition(q0, q1, "a"),
-      new Transition(outsider, q0, "a"),
-      new Transition(q0, q1, "z"),
-      new Transition(q0, dupA, "")
-    ]);
+    const nfaEdges = new Set([new Transition(q0, q1, "a"), new Transition(outsider, q0, "a"), new Transition(q0, q1, "z"), new Transition(q0, dupA, "")]);
     const nfa = {
       getType: () => "NFA",
       getStates: () => new Set([q0, dupA, dupB, q1]),
       getAlphabet: () => new Alphabet(["a", ""]),
-      getTFunc: () => nfaEdges
+      getTFunc: () => nfaEdges,
     };
-    assert.deepEqual(move(nfa, [q0], "a").map(state => state.name), ["q1"]);
-    assert.deepEqual(move(nfa, [q0], "").map(state => state), [dupA]);
+    assert.deepEqual(
+      move(nfa, [q0], "a").map((state) => state.name),
+      ["q1"]
+    );
+    assert.deepEqual(
+      move(nfa, [q0], "").map((state) => state),
+      [dupA]
+    );
     expect(() => move(nfa, [q0], "z")).to.throw(ErrorCode.INVALID_INPUT_CHAR);
     assert.strictEqual(resolveState(nfa, "dup"), dupB);
     expect(() => resolveStates(nfa, ["dup"])).to.throw(ErrorCode.INVALID_STATE_NAME);
     nfaEdges.clear();
     nfaEdges.add(new Transition(q0, q0, "a"));
-    assert.deepEqual(move(nfa, [q0], "a").map(state => state), [q0]);
+    assert.deepEqual(
+      move(nfa, [q0], "a").map((state) => state),
+      [q0]
+    );
   });
 
   it("exposes closure and one move for subset construction", function () {
@@ -149,10 +152,19 @@ describe("transition lookup", function () {
       ["q2"]
     );
     const start = nfa.getStartState();
-    assert.deepEqual(epsilonClosure(nfa, [start]).map(state => state.name), ["q0", "q1", "q2"]);
-    const q1 = [...nfa.getStates()].find(state => state.name === "q1");
-    assert.deepEqual(move(nfa, [q1], "").map(state => state.name), ["q2"]);
-    assert.deepEqual(move(nfa, [start], "a").map(state => state.name), []);
+    assert.deepEqual(
+      epsilonClosure(nfa, [start]).map((state) => state.name),
+      ["q0", "q1", "q2"]
+    );
+    const q1 = [...nfa.getStates()].find((state) => state.name === "q1");
+    assert.deepEqual(
+      move(nfa, [q1], "").map((state) => state.name),
+      ["q2"]
+    );
+    assert.deepEqual(
+      move(nfa, [start], "a").map((state) => state.name),
+      []
+    );
   });
 
   it("creates and runs a 1,024-state NFA in seconds, not minutes", function () {

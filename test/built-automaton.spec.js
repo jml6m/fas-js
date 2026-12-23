@@ -1,6 +1,6 @@
-import { createFSA, simulateFSA, stepOnceFSA } from "../src/modules";
 import { NFA } from "../src/automata";
 import { Alphabet, NFATransition, State } from "../src/components";
+import { createFSA, simulateFSA, stepOnceFSA } from "../src/modules";
 
 import { assert, expect } from "chai";
 
@@ -32,7 +32,7 @@ function epsilonToAccept() {
 }
 
 function names(machine) {
-  return [...machine.getStates()].map(state => state.name);
+  return [...machine.getStates()].map((state) => state.name);
 }
 
 describe("a built automaton", function () {
@@ -51,7 +51,7 @@ describe("a built automaton", function () {
         assert.deepEqual(stepOnceFSA("0", machine.getStartState().name, machine), step);
         assert.deepEqual(names(machine), build === endsInOne ? ["a", "b"] : ["s", "acc"]);
         assert.deepEqual(
-          [...machine.getAcceptStates()].map(state => state.name),
+          [...machine.getAcceptStates()].map((state) => state.name),
           build === endsInOne ? ["b"] : ["acc"]
         );
         assert.isAbove(machine.getTFunc().size, 0);
@@ -125,7 +125,10 @@ describe("a built automaton", function () {
     assert.deepEqual(names(machine), ["a", "b"]);
     assert.deepEqual(machine.getAlphabet().sigma, ["0"]);
     assert.strictEqual(machine.getTFunc().size, 2);
-    assert.deepEqual([...machine.getAcceptStates()].map(state => state.name), ["b"]);
+    assert.deepEqual(
+      [...machine.getAcceptStates()].map((state) => state.name),
+      ["b"]
+    );
   });
 
   it("leaves the alphabet passed to an NFA constructor without ε", function () {

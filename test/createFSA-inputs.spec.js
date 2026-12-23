@@ -4,8 +4,8 @@
  */
 import { assert } from "chai";
 
-import { createFSA, simulateFSA } from "../src/modules";
 import { ErrorCode } from "../src/constants/errors";
+import { createFSA, simulateFSA } from "../src/modules";
 
 // Names every JavaScript object already has a member for
 const OBJECT_MEMBER_NAMES = ["constructor", "toString", "valueOf", "hasOwnProperty", "__proto__"];
@@ -70,21 +70,21 @@ describe("createFSA inputs", function () {
 
     for (const name of OBJECT_MEMBER_NAMES) {
       it(`are rejected for "${name}"`, function () {
-        assert.throws(
-          () => createFSA(["q"], [name, name], [{ from: "q", to: "q", input: name }], "q", []),
-          ErrorCode.DUPLICATE_ALPHABET_VALS
-        );
-        assert.throws(
-          () => createFSA(["q"], ["a", name, "b", name], [{ from: "q", to: "q", input: "a" }], "q", []),
-          ErrorCode.DUPLICATE_ALPHABET_VALS
-        );
+        assert.throws(() => createFSA(["q"], [name, name], [{ from: "q", to: "q", input: name }], "q", []), ErrorCode.DUPLICATE_ALPHABET_VALS);
+        assert.throws(() => createFSA(["q"], ["a", name, "b", name], [{ from: "q", to: "q", input: "a" }], "q", []), ErrorCode.DUPLICATE_ALPHABET_VALS);
       });
 
       it(`"${name}" is accepted once, as a symbol and as a state name`, function () {
-        const dfa = createFSA([name, "other"], [name], [
-          { from: name, to: "other", input: name },
-          { from: "other", to: name, input: name },
-        ], name, ["other"]);
+        const dfa = createFSA(
+          [name, "other"],
+          [name],
+          [
+            { from: name, to: "other", input: name },
+            { from: "other", to: name, input: name },
+          ],
+          name,
+          ["other"]
+        );
 
         assert.deepEqual(dfa.getAlphabet().sigma, [name]);
         assert.isTrue(simulateFSA([name], dfa));

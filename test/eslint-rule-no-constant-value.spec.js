@@ -6,7 +6,7 @@ import tseslint from "typescript-eslint";
 
 import rule from "../eslint-rules/no-constant-value.js";
 
-const options = [{ values: { "": "EMPTY", ",": "SEPARATOR or LABEL_SEPARATOR, whichever this is", qi: "MARKER", "a\"b\\c": "QUOTED", ε: "EPSILON" } }];
+const options = [{ values: { "": "EMPTY", ",": "SEPARATOR or LABEL_SEPARATOR, whichever this is", qi: "MARKER", 'a"b\\c': "QUOTED", ε: "EPSILON" } }];
 const named = (text, constant) => ({ messageId: "named", data: { text: JSON.stringify(text), constant } });
 
 const COMMA = named(",", "SEPARATOR or LABEL_SEPARATOR, whichever this is");

@@ -1,19 +1,19 @@
-import { State, Alphabet, NFATransition, Transition } from "../src/components";
 import { NFA } from "../src/automata";
+import { Alphabet, NFATransition, State, Transition } from "../src/components";
 import { ErrorCode } from "../src/constants/errors";
 import { compare, instanceOf } from "../src/globals/globals";
 import { createFSA } from "../src/utils";
 
 import { assert, expect } from "chai";
 
-describe("NFA Creation", function() {
-  describe("NFA#constructor()", function() {
+describe("NFA Creation", function () {
+  describe("NFA#constructor()", function () {
     let q1, q2, q3, q4;
     let t1, t2, t3, t4, t5, t6, t7;
     let c1, c2, c3, c4, c5, c6, c7, c8; // TFunc acceptance
     let states, alphabet, accepts, transitions, checkTfunc;
 
-    before(function() {
+    before(function () {
       q1 = new State("q1");
       q2 = new State("q2");
       q3 = new State("q3");
@@ -43,7 +43,7 @@ describe("NFA Creation", function() {
       checkTfunc = new Set([c1, c2, c3, c4, c5, c6, c7, c8]);
     });
 
-    it("Should return valid class attributes", function() {
+    it("Should return valid class attributes", function () {
       const nfa = new NFA(states, alphabet, transitions, q1, accepts);
 
       assert(nfa.getStates() !== states);
@@ -60,41 +60,41 @@ describe("NFA Creation", function() {
       for (const t in nfa.getTFunc()) assert(checkTfunc.has(t));
     });
 
-    it("Should have no public attributes", function() {
+    it("Should have no public attributes", function () {
       const nfa = new NFA(states, alphabet, transitions, q1, accepts);
       assert(Object.getOwnPropertyNames(nfa).length === 0);
     });
 
-    it("Should allow accepts to be empty set", function() {
+    it("Should allow accepts to be empty set", function () {
       const emptySet = new Set([]);
       const nfa = new NFA(states, alphabet, transitions, q1, emptySet);
       assert(nfa.getAcceptStates() !== emptySet);
       assert(nfa.getAcceptStates().size === 0);
     });
 
-    it("Should automatically add empty string to alphabet", function() {
+    it("Should automatically add empty string to alphabet", function () {
       const alph2 = new Alphabet("01");
       const nfa = new NFA(states, alph2, transitions, q1, accepts);
       assert(compare(nfa.getAlphabet().sigma, alphabet.sigma));
       assert.deepEqual(alph2.sigma, ["0", "1"]);
     });
 
-    it("Should fail because tfunc contains invalid origin state", function() {
+    it("Should fail because tfunc contains invalid origin state", function () {
       const ftfunc = new Set([t1, new NFATransition(new State("q99"), [q4], "1")]);
       expect(() => new NFA(states, alphabet, ftfunc, q1, accepts)).to.throw(ErrorCode.ORIGIN_STATE_NOT_FOUND);
     });
 
-    it("Should fail because tfunc contains invalid dest state", function() {
+    it("Should fail because tfunc contains invalid dest state", function () {
       const ftfunc = new Set([t1, new NFATransition(q4, [new State("q99")], "1")]);
       expect(() => new NFA(states, alphabet, ftfunc, q1, accepts)).to.throw(ErrorCode.DEST_STATE_NOT_FOUND);
     });
 
-    it("Should fail because tfunc contains invalid input char", function() {
+    it("Should fail because tfunc contains invalid input char", function () {
       const ftfunc = new Set([t1, new NFATransition(q4, [q4], "9")]);
       expect(() => new NFA(states, alphabet, ftfunc, q1, accepts)).to.throw(ErrorCode.INVALID_INPUT_CHAR);
     });
 
-    it("Should reduce tfunc if additional transitions found or invalid transition", function() {
+    it("Should reduce tfunc if additional transitions found or invalid transition", function () {
       const tt2 = new NFATransition(q1, [q2], "1");
       const tt3 = new NFATransition(q2, [q2], "0");
       const tt4 = new NFATransition(q2, [q1], "1");
@@ -107,12 +107,12 @@ describe("NFA Creation", function() {
     });
   });
 
-  describe("NFA#generateDigraph()", function() {
+  describe("NFA#generateDigraph()", function () {
     let q1, q2, q3, q4;
     let t1, t2, t3, t4, t5, t6, t7, t8;
     let states, alphabet, accepts, transitions, nfa;
 
-    before(function() {
+    before(function () {
       q1 = new State("q1");
       q2 = new State("q2");
       q3 = new State("q3");
@@ -134,7 +134,7 @@ describe("NFA Creation", function() {
       nfa = new NFA(states, alphabet, transitions, q1, accepts);
     });
 
-    it("Should generate correct digraph", function() {
+    it("Should generate correct digraph", function () {
       const digraph = nfa.generateDigraph();
       assert(digraph.includes("digraph fsa"));
       assert(digraph.includes("q4 [shape = doublecircle];"));
@@ -148,10 +148,10 @@ describe("NFA Creation", function() {
     });
   });
 
-  describe("NFA#createFSA()", function() {
+  describe("NFA#createFSA()", function () {
     let states, aph, tr, tr2, tr3, tr_fail;
 
-    before(function() {
+    before(function () {
       states = ["q1", "q2", "q3", "q4"];
       aph = "01";
       tr = [
@@ -161,14 +161,14 @@ describe("NFA Creation", function() {
         { from: "q2", to: "q3", input: "" },
         { from: "q3", to: "q4", input: "1" },
         { from: "q4", to: "q4", input: "0" },
-        { from: "q4", to: "q4", input: "1" }
+        { from: "q4", to: "q4", input: "1" },
       ];
       tr2 = { from: "q1", to: "q1", input: "" };
       tr3 = { from: "q1", to: "q1,q2", input: "0" };
       tr_fail = { from: null, to: "q1,q2", input: "0" };
     });
 
-    it("Should not accept invalid input types", function() {
+    it("Should not accept invalid input types", function () {
       // Invalid states type
       expect(() => createFSA(null, aph, tr, "q1", states)).to.throw(TypeError);
       expect(() => createFSA(undefined, aph, tr, "q1", states)).to.throw(TypeError);
@@ -197,7 +197,7 @@ describe("NFA Creation", function() {
       expect(() => createFSA(states, aph, tr_fail, "q1", states)).to.throw(TypeError);
     });
 
-    it("Should successfully create the NFA", function() {
+    it("Should successfully create the NFA", function () {
       assert(instanceOf(NFA, createFSA(states, aph, tr, "q1", states)));
       assert(instanceOf(NFA, createFSA(states, aph, tr, "q1", "q1")));
       assert(instanceOf(NFA, createFSA(states, aph, tr3, "q1", "q1")));

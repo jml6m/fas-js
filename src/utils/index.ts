@@ -1,3 +1,3 @@
 export * from "./DFAUtils";
-export * from "./NFAUtils";
 export * from "./FSAUtils";
+export * from "./NFAUtils";

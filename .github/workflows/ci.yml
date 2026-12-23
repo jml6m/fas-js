@@ -31,6 +31,7 @@ jobs:
       - run: node scripts/check-package-scripts.mjs
       - run: npm run typecheck
       - run: npm run lint
+      - run: npm run format:check
       - run: npm audit --audit-level=high
       - run: npm run build
       - run: node scripts/check-guard-tests.mjs

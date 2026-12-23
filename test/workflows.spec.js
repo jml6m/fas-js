@@ -62,7 +62,7 @@ function referenceSimulateDfa(fsa, w) {
 }
 
 function epsilonClosure(nfa, stateNames) {
-  let states = stateNames.map(name => {
+  let states = stateNames.map((name) => {
     for (const s of nfa.getStates()) {
       if (s.name === name) return s;
     }
@@ -98,7 +98,7 @@ function referenceSimulateNfa(nfa, w) {
     }
     states = epsilonClosure(
       nfa,
-      next.map(s => s.name)
+      next.map((s) => s.name)
     );
     if (!states.length) {
       return false;
@@ -146,11 +146,7 @@ describe("Generated FSA workflows", function () {
 
       for (let j = 0; j < 12; j++) {
         const w = randomString(rng, alphabet, 6);
-        assert.equal(
-          simulateFSA(w, fsa),
-          referenceSimulateDfa(fsa, w),
-          `DFA ${i} input "${w}"`
-        );
+        assert.equal(simulateFSA(w, fsa), referenceSimulateDfa(fsa, w), `DFA ${i} input "${w}"`);
       }
     }
   });
@@ -164,11 +160,7 @@ describe("Generated FSA workflows", function () {
 
       for (let j = 0; j < 10; j++) {
         const w = randomString(rng, ["0", "1"], 5);
-        assert.equal(
-          simulateFSA(w, nfa),
-          referenceSimulateNfa(nfa, w),
-          `NFA ${i} input "${w}"`
-        );
+        assert.equal(simulateFSA(w, nfa), referenceSimulateNfa(nfa, w), `NFA ${i} input "${w}"`);
       }
     }
   });
@@ -198,9 +190,7 @@ describe("Step vs simulate equivalence", function () {
         state = stepOnceFSA(sym, state, endsInOne);
       }
 
-      const steppedAccepted = endsInOne.getAcceptStates().has(
-        [...endsInOne.getStates()].find(s => s.name === state)
-      );
+      const steppedAccepted = endsInOne.getAcceptStates().has([...endsInOne.getStates()].find((s) => s.name === state));
       const simulatedAccepted = simulateFSA(w, endsInOne);
       const simulatedEnd = simulateFSA(w, endsInOne, false, true);
 
@@ -257,9 +247,7 @@ describe("NFA step-through workflows (#demo)", function () {
         state = stepOnceFSA(symbol, state, nfaOneNearEnd);
       }
 
-      const steppedAccepted =
-        Array.isArray(state) &&
-        state.some(name => name === "q4");
+      const steppedAccepted = Array.isArray(state) && state.some((name) => name === "q4");
       const simulatedAccepted = simulateFSA(word, nfaOneNearEnd);
 
       assert.equal(simulatedAccepted, steppedAccepted, `acceptance for "${word}"`);

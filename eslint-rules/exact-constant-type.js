@@ -32,8 +32,7 @@ const withoutSatisfies = (node) => {
   return inner;
 };
 
-const members = (collection) =>
-  collection.type === AST_NODE_TYPES.ArrayExpression ? collection.elements : collection.properties.map((property) => property.value);
+const members = (collection) => (collection.type === AST_NODE_TYPES.ArrayExpression ? collection.elements : collection.properties.map((property) => property.value));
 const holdsCollection = (collection) => members(collection).some((member) => Boolean(member) && isCollection(withoutSatisfies(member)));
 
 // What is wrong with the value of a constant, as a message id, or null
