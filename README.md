@@ -70,10 +70,9 @@ A **Deterministic Finite Automaton (DFA)** has exactly one transition for each s
 ## Creation
 This library offers one method for creating an FSA. The parameters correspond to the definition above:
 
-**createFSA**(*Q*: string[], *Σ*: string | string[], *δ*: Object[], *q0*: string, *F*: string[]): FSA [<>](https://github.com/jml6m/fas-js/blob/HEAD/src/utils/FSAUtils.ts "Source")
+**createFSA**(Q: string[], Σ: string | string[], δ: Object[], q0: string, F: string[]): FSA [<>](https://github.com/jml6m/fas-js/blob/HEAD/src/utils/FSAUtils.ts "Source")
 
 ### Inputs
-
 **Q** cannot be empty, and each state name must be unique.
 
 ```javascript
@@ -138,10 +137,10 @@ const dfa = createFSA(states, alphabet, dfa_tfunc, start, accepts);
 const nfa = createFSA(states2, alphabet, nfa_tfunc, start, accepts2);
 ```
 
-**FSA**\
+**FSA**
 `createFSA()` returns an object with custom type. This object has no public properties, but does include helper methods available to the user.
 
-**getType**(): string - returns either `"DFA"` or `"NFA"`.
+**getType**(): string - returns either `DFA` or `NFA`.
 
 **generateDigraph**(): string - returns digraph according to [DOT](https://www.graphviz.org/doc/info/lang.html) language to be used for visualization.
 
@@ -150,7 +149,7 @@ Helper methods to inspect the components of the FSA are also available: `getStat
 ## Simulation
 There are two simulation options available:
 
-**simulateFSA**(*w*: string | string[], *fsa*: FSA, *logging*: boolean = false, *returnEndState*: boolean = false) [<>](https://github.com/jml6m/fas-js/blob/HEAD/src/engine/Simulators.ts "Source")
+**simulateFSA**(w: string | string[], fsa: FSA, logging: boolean = false, returnEndState: boolean = false) [<>](https://github.com/jml6m/fas-js/blob/HEAD/src/engine/Simulators.ts "Source")
 
 Runs the entire input `w` through the `fsa`. `w` must only contain symbols from the alphabet defined in `fsa`. By default, the function returns a boolean signifying whether `w` was accepted by the `fsa`. If `returnEndState` is set to true, the function will instead return the final state (string) or the final array of states (string[]), depending on whether `fsa` is a DFA or NFA.
 
