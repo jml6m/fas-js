@@ -28,7 +28,8 @@ export function validatePackageJson(pkg) {
     {
       field: "scripts.test",
       actual: pkg?.scripts?.test,
-      expected: 'npm run typecheck && npm run lint && npm run build && npm run check:security && cross-env NODE_OPTIONS=--import=tsx c8 mocha "test/**/*.spec.js"',
+      expected:
+        'npm run typecheck && npm run lint && npm run build && npm run check:security && cross-env NODE_OPTIONS=--import=tsx c8 mocha "test/**/*.spec.js" && node scripts/check-src-lines.mjs',
     },
     {
       field: "scripts.build",

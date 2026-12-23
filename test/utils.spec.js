@@ -148,6 +148,32 @@ describe("FSAUtils test", function () {
       );
       assert(instanceOf(NFA, proxy) === false);
     });
+
+    it("Should return false when the constructor name cannot be read", function () {
+      const Hostile = function Hostile() {};
+      Object.defineProperty(Hostile, "name", {
+        get() {
+          throw new Error("name");
+        },
+      });
+      assert(instanceOf(Hostile, {}) === false);
+    });
+
+    it("Should return false when the name fallback cannot read the prototype", function () {
+      let reads = 0;
+      const proxy = new Proxy(
+        {},
+        {
+          getPrototypeOf() {
+            reads += 1;
+            if (reads > 1) throw new Error("boom");
+            return Object.prototype;
+          },
+        }
+      );
+      assert(instanceOf(NFA, proxy) === false);
+      assert(reads >= 2);
+    });
   });
 
   describe("FSAUtils#receiveInputDFA() edge cases", function () {
