@@ -232,7 +232,10 @@ describe("createFSA() reads its states and transitions through toArray()", funct
 
   it("accepts one state name as a string", function () {
     const fsa = createFSA("a", "0", [transition], "a", ["a"]);
-    assert.deepEqual([...fsa.getStates()].map((state) => state.name), ["a"]);
+    assert.deepEqual(
+      [...fsa.getStates()].map((state) => state.name),
+      ["a"]
+    );
   });
 
   it("accepts one transition as an object", function () {

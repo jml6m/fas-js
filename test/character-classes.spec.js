@@ -21,7 +21,7 @@ function onString(symbol) {
   return createFSA(
     ["q"],
     symbol,
-    points.map(input => ({ from: "q", to: "q", input })),
+    points.map((input) => ({ from: "q", to: "q", input })),
     "q",
     ["q"]
   );
@@ -85,9 +85,7 @@ describe("a character class in both containers", function () {
       const writeError = console.error;
       console.error = () => {};
       try {
-        expect(() => createFSA(["q"], ["a", ""], [{ from: "q", to: "q", input: "a" }], "q", ["q"])).to.throw(
-          "E-008"
-        );
+        expect(() => createFSA(["q"], ["a", ""], [{ from: "q", to: "q", input: "a" }], "q", ["q"])).to.throw("E-008");
       } finally {
         console.error = writeError;
       }
@@ -109,7 +107,7 @@ describe("a character class in both containers", function () {
       const fsa = createFSA(
         ["q"],
         points,
-        points.map(input => ({ from: "q", to: "q", input })),
+        points.map((input) => ({ from: "q", to: "q", input })),
         "q",
         ["q"]
       );

@@ -5,22 +5,13 @@
 import { assert } from "chai";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import {
-  PUBLIC_EXPORTS,
-  DTS_EXPORT_PATTERN,
-  assertKeys,
-  assertTsupEntries,
-  assertDtsExports,
-  runCheck,
-} from "../scripts/check-public-api.mjs";
+import { DTS_EXPORT_PATTERN, PUBLIC_EXPORTS, assertDtsExports, assertKeys, assertTsupEntries, runCheck } from "../scripts/check-public-api.mjs";
 
 const __dir = dirname(fileURLToPath(import.meta.url));
 const root = resolve(__dir, "..");
 
-const VALID_DTS =
-  "export { type TransitionInput, createFSA, simulateFSA, stepOnceFSA };";
-const VALID_TSUP =
-  'export default defineConfig([\n  { entry: { index: "src/modules.ts" } },\n  { entry: { bundle: "src/modules.ts" } },\n]);';
+const VALID_DTS = "export { type TransitionInput, createFSA, simulateFSA, stepOnceFSA };";
+const VALID_TSUP = 'export default defineConfig([\n  { entry: { index: "src/modules.ts" } },\n  { entry: { bundle: "src/modules.ts" } },\n]);';
 
 describe("check-public-api", function () {
   describe("assertKeys", function () {
@@ -76,10 +67,7 @@ describe("check-public-api", function () {
     });
 
     it("throws when the export line is absent", function () {
-      assert.throws(
-        () => assertDtsExports("export { createFSA };"),
-        /do not match public API contract/
-      );
+      assert.throws(() => assertDtsExports("export { createFSA };"), /do not match public API contract/);
     });
 
     it("throws when an internal symbol is added to the export line", function () {
@@ -90,11 +78,7 @@ describe("check-public-api", function () {
 
   describe("contract constants", function () {
     it("PUBLIC_EXPORTS is exactly the three public functions", function () {
-      assert.deepEqual([...PUBLIC_EXPORTS].sort(), [
-        "createFSA",
-        "simulateFSA",
-        "stepOnceFSA",
-      ]);
+      assert.deepEqual([...PUBLIC_EXPORTS].sort(), ["createFSA", "simulateFSA", "stepOnceFSA"]);
     });
 
     it("DTS_EXPORT_PATTERN is a RegExp", function () {

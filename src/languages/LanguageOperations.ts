@@ -1,7 +1,7 @@
-import type { TransitionInput } from "../utils/DFAUtils";
 import { EMPTY_SYMBOL } from "../constants/symbols";
-import { cloneDefinitionWithPrefix, mergeAlphabets } from "./fsaHelpers";
+import type { TransitionInput } from "../utils/DFAUtils";
 import type { FSADefinition } from "./fsaHelpers";
+import { cloneDefinitionWithPrefix, mergeAlphabets } from "./fsaHelpers";
 
 function unionDefinitions(left: FSADefinition, right: FSADefinition): FSADefinition {
   const leftClone = cloneDefinitionWithPrefix(left, "L1_");
@@ -45,9 +45,7 @@ function concatDefinitions(left: FSADefinition, right: FSADefinition): FSADefini
 function kleeneStarDefinition(source: FSADefinition): FSADefinition {
   const clone = cloneDefinitionWithPrefix(source, "K_");
   const hub = "star_hub";
-  const bridgeTransitions: TransitionInput[] = [
-    { from: hub, to: clone.start, input: EMPTY_SYMBOL },
-  ];
+  const bridgeTransitions: TransitionInput[] = [{ from: hub, to: clone.start, input: EMPTY_SYMBOL }];
 
   for (const accept of clone.accepts) {
     bridgeTransitions.push({ from: accept, to: hub, input: EMPTY_SYMBOL });

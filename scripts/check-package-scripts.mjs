@@ -4,16 +4,16 @@
  * package.json itself is intentionally mutable (version/dependency churn).
  * This script only enforces publish/security-critical fields.
  */
-import { readFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { readFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const __dir = dirname(fileURLToPath(import.meta.url));
-const root = resolve(__dir, '..');
+const root = resolve(__dir, "..");
 const __file = fileURLToPath(import.meta.url);
 
 function toComparableString(value) {
-  return typeof value === 'string' ? value : JSON.stringify(value);
+  return typeof value === "string" ? value : JSON.stringify(value);
 }
 
 export function normalizeStringSet(value) {
@@ -21,85 +21,77 @@ export function normalizeStringSet(value) {
   return [...new Set(value)].sort();
 }
 
-const EXPECTED_FILES = normalizeStringSet([
-  'lib/index.js',
-  'lib/index.cjs',
-  'lib/index.d.ts',
-  'lib/index.d.cts',
-  'lib/bundle.js',
-]);
+const EXPECTED_FILES = normalizeStringSet(["lib/index.js", "lib/index.cjs", "lib/index.d.ts", "lib/index.d.cts", "lib/bundle.js"]);
 
 export function validatePackageJson(pkg) {
   const checks = [
     {
-      field: 'scripts.test',
+      field: "scripts.test",
       actual: pkg?.scripts?.test,
-      expected:
-        'npm run typecheck && npm run lint && npm run build && npm run check:security && cross-env NODE_OPTIONS=--import=tsx c8 mocha "test/**/*.spec.js"',
+      expected: 'npm run typecheck && npm run lint && npm run build && npm run check:security && cross-env NODE_OPTIONS=--import=tsx c8 mocha "test/**/*.spec.js"',
     },
     {
-      field: 'scripts.build',
+      field: "scripts.build",
       actual: pkg?.scripts?.build,
-      expected: 'tsup',
+      expected: "tsup",
     },
     {
       field: 'scripts["check:package-scripts"]',
-      actual: pkg?.scripts?.['check:package-scripts'],
-      expected: 'node scripts/check-package-scripts.mjs',
+      actual: pkg?.scripts?.["check:package-scripts"],
+      expected: "node scripts/check-package-scripts.mjs",
     },
     {
       field: 'scripts["check:guard-tests"]',
-      actual: pkg?.scripts?.['check:guard-tests'],
-      expected: 'node scripts/check-guard-tests.mjs',
+      actual: pkg?.scripts?.["check:guard-tests"],
+      expected: "node scripts/check-guard-tests.mjs",
     },
     {
       field: 'scripts["check:security"]',
-      actual: pkg?.scripts?.['check:security'],
-      expected:
-        'node scripts/check-guard-tests.mjs && node scripts/check-public-api.mjs && node scripts/check-npm-pack.mjs',
+      actual: pkg?.scripts?.["check:security"],
+      expected: "node scripts/check-guard-tests.mjs && node scripts/check-public-api.mjs && node scripts/check-npm-pack.mjs",
     },
     {
-      field: 'scripts.prepublishOnly',
+      field: "scripts.prepublishOnly",
       actual: pkg?.scripts?.prepublishOnly,
-      expected: 'npm run build && npm test',
+      expected: "npm run build && npm test",
     },
     {
       field: 'exports["."].types',
-      actual: pkg?.exports?.['.']?.types,
-      expected: './lib/index.d.ts',
+      actual: pkg?.exports?.["."]?.types,
+      expected: "./lib/index.d.ts",
     },
     {
       field: 'exports["."].import',
-      actual: pkg?.exports?.['.']?.import,
-      expected: './lib/index.js',
+      actual: pkg?.exports?.["."]?.import,
+      expected: "./lib/index.js",
     },
     {
       field: 'exports["."].require',
-      actual: pkg?.exports?.['.']?.require,
-      expected: './lib/index.cjs',
+      actual: pkg?.exports?.["."]?.require,
+      expected: "./lib/index.cjs",
     },
     {
       field: 'exports["./bundle"].default',
-      actual: pkg?.exports?.['./bundle']?.default,
-      expected: './lib/bundle.js',
+      actual: pkg?.exports?.["./bundle"]?.default,
+      expected: "./lib/bundle.js",
     },
     {
-      field: 'main',
+      field: "main",
       actual: pkg?.main,
-      expected: './lib/index.cjs',
+      expected: "./lib/index.cjs",
     },
     {
-      field: 'module',
+      field: "module",
       actual: pkg?.module,
-      expected: './lib/index.js',
+      expected: "./lib/index.js",
     },
     {
-      field: 'types',
+      field: "types",
       actual: pkg?.types,
-      expected: './lib/index.d.ts',
+      expected: "./lib/index.d.ts",
     },
     {
-      field: 'files',
+      field: "files",
       actual: normalizeStringSet(pkg?.files),
       expected: EXPECTED_FILES,
     },
@@ -111,7 +103,7 @@ export function validatePackageJson(pkg) {
 }
 
 export function runCheck({ log = console.log, error = console.error, exit = process.exit } = {}) {
-  const raw = readFileSync(resolve(root, 'package.json'), 'utf8');
+  const raw = readFileSync(resolve(root, "package.json"), "utf8");
   const pkg = JSON.parse(raw);
   const failures = validatePackageJson(pkg);
 
@@ -124,16 +116,16 @@ export function runCheck({ log = console.log, error = console.error, exit = proc
   }
 
   if (failures.length > 0) {
-    error('\n[check-package-scripts] FAIL — update scripts/check-package-scripts.mjs together with package.json');
+    error("\n[check-package-scripts] FAIL — update scripts/check-package-scripts.mjs together with package.json");
     exit(1);
     return;
   }
 
-  log('[check-package-scripts] OK — critical package.json fields match expected values');
+  log("[check-package-scripts] OK — critical package.json fields match expected values");
   exit(0);
 }
 
-const invokedAsScript = typeof process.argv[1] === 'string' && resolve(process.argv[1]) === __file;
+const invokedAsScript = typeof process.argv[1] === "string" && resolve(process.argv[1]) === __file;
 if (invokedAsScript) {
   runCheck();
 }

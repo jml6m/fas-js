@@ -1,8 +1,8 @@
 /**
  * CI gate: npm entry is src/modules.ts only; built lib exports match contract.
  */
-import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -17,8 +17,7 @@ export const PUBLIC_EXPORTS = ["createFSA", "simulateFSA", "stepOnceFSA"];
  * Published `.d.ts` contract: three functions + type `TransitionInput` (intentional —
  * consumers type `createFSA` transition arrays). Do not drop the type without a major.
  */
-export const DTS_EXPORT_PATTERN =
-  /export\s*\{\s*type\s+TransitionInput\s*,\s*createFSA\s*,\s*simulateFSA\s*,\s*stepOnceFSA\s*\}\s*;/;
+export const DTS_EXPORT_PATTERN = /export\s*\{\s*type\s+TransitionInput\s*,\s*createFSA\s*,\s*simulateFSA\s*,\s*stepOnceFSA\s*\}\s*;/;
 
 /**
  * Throws unless `mod`'s own enumerable keys are exactly PUBLIC_EXPORTS.
@@ -36,10 +35,10 @@ export function assertKeys(mod, label) {
  */
 export function assertTsupEntries(tsupSource) {
   if (!tsupSource.includes('entry: { index: "src/modules.ts" }')) {
-    throw new Error('tsup index entry must be src/modules.ts');
+    throw new Error("tsup index entry must be src/modules.ts");
   }
   if (!tsupSource.includes('entry: { bundle: "src/modules.ts" }')) {
-    throw new Error('tsup bundle entry must be src/modules.ts');
+    throw new Error("tsup bundle entry must be src/modules.ts");
   }
 }
 

@@ -3,11 +3,7 @@ import { assert } from "chai";
 
 export function assertSameMembership(left, right, words) {
   for (const word of words) {
-    assert.equal(
-      left.contains(word),
-      right.contains(word),
-      `membership for "${word}"`
-    );
+    assert.equal(left.contains(word), right.contains(word), `membership for "${word}"`);
   }
 }
 

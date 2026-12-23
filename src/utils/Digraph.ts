@@ -104,9 +104,9 @@ export function toDot(states: Set<State>, tfunc: Set<Transition>, start: State, 
   const order = reachableStates(tfunc, start);
   const marker = startMarker(states);
 
-  const nodeLines = order.map(state => (accepts.has(state) ? `${id(state.name)} [shape = doublecircle];` : id(state.name)));
+  const nodeLines = order.map((state) => (accepts.has(state) ? `${id(state.name)} [shape = doublecircle];` : id(state.name)));
   const edgeLines = mergeEdges(tfunc, new Set(order)).map(
-    edge => `${id(edge.origin.name)} -> ${id(edge.dest.name)} [ label = ${quote(edge.symbols.sort().join(DOT_LABEL_SEPARATOR))} ];`
+    (edge) => `${id(edge.origin.name)} -> ${id(edge.dest.name)} [ label = ${quote(edge.symbols.sort().join(DOT_LABEL_SEPARATOR))} ];`
   );
 
   return [

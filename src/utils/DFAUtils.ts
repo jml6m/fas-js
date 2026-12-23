@@ -1,6 +1,6 @@
+import type { Alphabet, State, Transition } from "../components";
 import { ErrorCode } from "../constants/errors";
 import { EMPTY_SYMBOL } from "../constants/symbols";
-import type { State, Alphabet, Transition } from "../components";
 import { getOrDefault } from "../globals/globals";
 
 export class DFAUtils {
@@ -8,12 +8,7 @@ export class DFAUtils {
    * Transition function should only contain states in Q, and one transition should exist
    * for each combination of Q x Σ
    */
-  static validateTFunc(
-    _states: Set<State>,
-    _paths: Map<State, Set<string>>,
-    _tfunc: Set<Transition>,
-    _alph: Alphabet
-  ): Set<Transition> {
+  static validateTFunc(_states: Set<State>, _paths: Map<State, Set<string>>, _tfunc: Set<Transition>, _alph: Alphabet): Set<Transition> {
     const newTFunc = new Set<Transition>(); // Will contain only necessary transitions
 
     for (const _t of _tfunc) {

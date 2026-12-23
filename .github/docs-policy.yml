@@ -11,13 +11,13 @@
 # Enforced by: .github/scripts/check-docs-policy.sh
 
 allowed:
-  - README.md                              # Public project overview, usage, install instructions
-  - AGENTS.md                               # Agent operating instructions (source of truth)
-  - CLAUDE.md                                # Thin @AGENTS.md import pointer only
-  - SECURITY.md                               # Vulnerability disclosure policy
-  - CONTRIBUTING.md                           # How to contribute
-  - coverage-policy.md                         # Coverage philosophy/targets
-  - style-guide.md                              # Code style rules and how each is enforced
+  - README.md # Public project overview, usage, install instructions
+  - AGENTS.md # Agent operating instructions (source of truth)
+  - CLAUDE.md # Thin @AGENTS.md import pointer only
+  - SECURITY.md # Vulnerability disclosure policy
+  - CONTRIBUTING.md # How to contribute
+  - coverage-policy.md # Coverage philosophy/targets
+  - style-guide.md # Code style rules and how each is enforced
   - .github/ISSUE_TEMPLATE/bug_report.md
   - .github/ISSUE_TEMPLATE/feature_request.md
   - .github/pull_request_template.md

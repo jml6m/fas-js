@@ -2,12 +2,12 @@
  * The encoding gate is a side-effect CLI (it finds the work tree and exits).
  * These tests run it in a temporary git repository.
  */
+import { assert } from "chai";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { assert } from "chai";
 
 const script = join(dirname(fileURLToPath(import.meta.url)), "..", "scripts", "check-encoding.mjs");
 const dirs = [];
@@ -92,10 +92,7 @@ describe("check-encoding", function () {
 
   it("allows CRLF and a UTF-8 BOM in a .ps1 script", function () {
     const dir = makeRepo({
-      "build.ps1": Buffer.concat([
-        Buffer.from([0xef, 0xbb, 0xbf]),
-        Buffer.from("Write-Host 'ok'\r\n"),
-      ]),
+      "build.ps1": Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), Buffer.from("Write-Host 'ok'\r\n")]),
     });
     const result = run(dir);
     assert.equal(result.status, 0, result.stderr);

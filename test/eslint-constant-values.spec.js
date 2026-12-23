@@ -49,7 +49,16 @@ describe("eslint-rules/ast", function () {
       assert.strictEqual(moduleScopeConst(statements("export const a = 1;")[0]).kind, "const");
     });
 
-    for (const code of ["let a = 1;", "var a = 1;", "export let a = 1;", "function a() {}", "export default 1;", "export { a };", "type A = 1;", 'import a from "a";']) {
+    for (const code of [
+      "let a = 1;",
+      "var a = 1;",
+      "export let a = 1;",
+      "function a() {}",
+      "export default 1;",
+      "export { a };",
+      "type A = 1;",
+      'import a from "a";',
+    ]) {
       it(`gives null for ${code}`, function () {
         assert.isNull(moduleScopeConst(statements(code)[0]));
       });
@@ -91,19 +100,44 @@ describe("eslint-rules/constant-values", function () {
           { name: "CODES", value: "E-002" },
         ],
       ],
-      ["a quoted key as well as its value", 'export const T = { "k": "v" };', [{ name: "T", value: "k" }, { name: "T", value: "v" }]],
+      [
+        "a quoted key as well as its value",
+        'export const T = { "k": "v" };',
+        [
+          { name: "T", value: "k" },
+          { name: "T", value: "v" },
+        ],
+      ],
       ["strings at any depth", 'export const T = { a: [{ b: "deep" }] };', [{ name: "T", value: "deep" }]],
       ["a fallback after a name", 'export const D = other || "b";', [{ name: "D", value: "b" }]],
       ["joined strings as the string they make", 'export const AB = "a" + "b";', [{ name: "AB", value: "ab" }]],
       ["the string a calculation on literals makes", "export const T = `${1 + 1}px`;", [{ name: "T", value: "2px" }]],
       ["an argument, but not the string a method is called on", 'export const P = " ".repeat(10) + helper("y");', [{ name: "P", value: "y" }]],
       ["the string a method call on literals makes, where it can be worked out", 'export const XY = "x".concat("y");', [{ name: "XY", value: "xy" }]],
-      ["two names of one declaration", 'export const A = "a", B = "b";', [{ name: "A", value: "a" }, { name: "B", value: "b" }]],
-      ["a repeated value, once per place", 'export const A = ["x", "x"];', [{ name: "A", value: "x" }, { name: "A", value: "x" }]],
+      [
+        "two names of one declaration",
+        'export const A = "a", B = "b";',
+        [
+          { name: "A", value: "a" },
+          { name: "B", value: "b" },
+        ],
+      ],
+      [
+        "a repeated value, once per place",
+        'export const A = ["x", "x"];',
+        [
+          { name: "A", value: "x" },
+          { name: "A", value: "x" },
+        ],
+      ],
       ["nothing for a number, a pattern or a boolean", "export const N = 10;\nexport const P = /a,b/;\nexport const B = true;", []],
       ["nothing for a template with values", "export const A = `a${b}c`;", []],
       ["nothing for let, a function, a type or an import", 'let a = "a";\nfunction f() { return "f"; }\ntype T = "t";\nimport x from "./x";', []],
-      ["a string inside a function value, under the name of the function", 'export const f = () => { const inner = "in"; return inner; };', [{ name: "f", value: "in" }]],
+      [
+        "a string inside a function value, under the name of the function",
+        'export const f = () => { const inner = "in"; return inner; };',
+        [{ name: "f", value: "in" }],
+      ],
       ["nothing for an empty file", "", []],
     ];
 

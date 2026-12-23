@@ -1,19 +1,19 @@
-import { simulateFSA, stepOnceFSA } from "../src/modules";
 import { DFA, NFA } from "../src/automata";
-import { State, Alphabet, Transition, NFATransition } from "../src/components";
+import { Alphabet, NFATransition, State, Transition } from "../src/components";
 import { ErrorCode } from "../src/constants/errors";
 import { compare } from "../src/globals/globals";
+import { simulateFSA, stepOnceFSA } from "../src/modules";
 
 import { assert, expect } from "chai";
 
-describe("DFA Simulations", function() {
-  describe("Simulators#simulateFSA()", function() {
-    describe("w ends in a 1", function() {
+describe("DFA Simulations", function () {
+  describe("Simulators#simulateFSA()", function () {
+    describe("w ends in a 1", function () {
       let q1, q2;
       let t1, t2, t3, t4;
       let states, alphabet, accepts, acceptsNames, transitions, dfa;
 
-      before(function() {
+      before(function () {
         q1 = new State("q1");
         q2 = new State("q2");
 
@@ -30,7 +30,7 @@ describe("DFA Simulations", function() {
         dfa = new DFA(states, alphabet, transitions, q1, accepts);
       });
 
-      it("Should not accept invalid w type", function() {
+      it("Should not accept invalid w type", function () {
         // Type check clause tested here
         expect(() => simulateFSA(null, dfa)).to.throw(TypeError);
         expect(() => simulateFSA(undefined, dfa)).to.throw(TypeError);
@@ -39,14 +39,14 @@ describe("DFA Simulations", function() {
         expect(() => simulateFSA("xyz", dfa)).to.throw(ErrorCode.INVALID_INPUT_CHAR);
       });
 
-      it("Should accept for 101/1/111/10101", function() {
+      it("Should accept for 101/1/111/10101", function () {
         assert(acceptsNames.indexOf(simulateFSA("101", dfa, false, true)) !== -1);
         assert(acceptsNames.indexOf(simulateFSA("1", dfa, false, true)) !== -1);
         assert(simulateFSA("111", dfa));
         assert(simulateFSA("10101", dfa));
       });
 
-      it("Should reject for empty/0/10/0110/xyz", function() {
+      it("Should reject for empty/0/10/0110/xyz", function () {
         assert(!simulateFSA("", dfa));
         assert(acceptsNames.indexOf(simulateFSA("0", dfa, false, true)) === -1);
         assert(!simulateFSA("0", dfa));
@@ -54,23 +54,23 @@ describe("DFA Simulations", function() {
         assert(!simulateFSA("0110", dfa));
       });
 
-      it("Should only accept DFAs", function() {
+      it("Should only accept DFAs", function () {
         const test_nfa = new NFA(states, new Alphabet("01"), new Set([new NFATransition(q1, [q1], "0")]), q1, accepts);
         expect(() => simulateFSA(null, test_nfa)).to.throw(TypeError);
       });
 
-      it("Should return the same outcome with logging enabled", function() {
+      it("Should return the same outcome with logging enabled", function () {
         assert.equal(simulateFSA("101", dfa), simulateFSA("101", dfa, true));
         assert.equal(simulateFSA("0", dfa), simulateFSA("0", dfa, true));
       });
     });
 
-    describe("w starts and ends with same symbol", function() {
+    describe("w starts and ends with same symbol", function () {
       let s, q1, q2, r1, r2;
       let t1, t2, t3, t4, t5, t6, t7, t8, t9, t10;
       let states, alphabet, accepts, acceptsNames, transitions, dfa;
 
-      before(function() {
+      before(function () {
         s = new State("s");
         q1 = new State("q1");
         q2 = new State("q2");
@@ -96,7 +96,7 @@ describe("DFA Simulations", function() {
         dfa = new DFA(states, alphabet, transitions, s, accepts);
       });
 
-      it("Should accept for a/b/aa/bab/ababba", function() {
+      it("Should accept for a/b/aa/bab/ababba", function () {
         assert(simulateFSA("a", dfa));
         assert(simulateFSA("b", dfa));
         assert(simulateFSA(["a", "a"], dfa));
@@ -104,7 +104,7 @@ describe("DFA Simulations", function() {
         assert(simulateFSA("ababba", dfa));
       });
 
-      it("Should reject for empty/ab/aab/baba/baxb", function() {
+      it("Should reject for empty/ab/aab/baba/baxb", function () {
         assert(!simulateFSA("", dfa));
         assert(!simulateFSA("ab", dfa));
         assert(!simulateFSA("aab", dfa));
@@ -113,14 +113,14 @@ describe("DFA Simulations", function() {
     });
   });
 
-  describe("Simulators#stepOnceFSA()", function() {
-    describe("w ends in a 1", function() {
+  describe("Simulators#stepOnceFSA()", function () {
+    describe("w ends in a 1", function () {
       let q1, q2;
       let t1, t2, t3, t4;
       let ndt1, ndt2, ndt3, ndt4;
       let states, alphabet, accepts, transitions, nfaTFunc, dfa, nfa;
 
-      before(function() {
+      before(function () {
         q1 = new State("q1");
         q2 = new State("q2");
 
@@ -143,7 +143,7 @@ describe("DFA Simulations", function() {
         nfa = new NFA(states, new Alphabet("01"), nfaTFunc, q1, accepts);
       });
 
-      it("Should not accept invalid w type", function() {
+      it("Should not accept invalid w type", function () {
         // Type check clauses tested here
         expect(() => stepOnceFSA(null, q1.name, dfa)).to.throw(TypeError);
         expect(() => stepOnceFSA(undefined, q1.name, dfa)).to.throw(TypeError);
@@ -156,27 +156,27 @@ describe("DFA Simulations", function() {
         expect(() => stepOnceFSA("0", () => {}, dfa)).to.throw(TypeError);
       });
 
-      it("Should return valid states for valid transitions", function() {
+      it("Should return valid states for valid transitions", function () {
         assert(stepOnceFSA("0", q1.name, dfa) === q1.name);
         assert(stepOnceFSA("1", q1.name, dfa) === q2.name);
         assert.equal(stepOnceFSA("1", q1.name, dfa), stepOnceFSA("1", q1.name, dfa, true));
       });
 
-      it("Should throw exception for invalid state", function() {
+      it("Should throw exception for invalid state", function () {
         expect(() => stepOnceFSA("0", "invalid", dfa)).to.throw(ErrorCode.INVALID_STATE_NAME);
       });
     });
   });
 });
 
-describe("NFA Simulations", function() {
-  describe("Simulators#simulateFSA()", function() {
-    describe("w contains 1 in third or second position from the end", function() {
+describe("NFA Simulations", function () {
+  describe("Simulators#simulateFSA()", function () {
+    describe("w contains 1 in third or second position from the end", function () {
       let q1, q2, q3, q4;
       let t1, t2, t3, t4, t5, t6, t7;
       let states, alphabet, accepts, acceptsNames, transitions, nfa;
 
-      before(function() {
+      before(function () {
         q1 = new State("q1");
         q2 = new State("q2");
         q3 = new State("q3");
@@ -222,23 +222,17 @@ describe("NFA Simulations", function() {
       });
 
       it("Should only accept NFAs", () => {
-        const test_dfa = new DFA(
-          new Set([q1]),
-          new Alphabet("01"),
-          new Set([new Transition(q1, q1, "0"), new Transition(q1, q1, "1")]),
-          q1,
-          new Set([q1])
-        );
+        const test_dfa = new DFA(new Set([q1]), new Alphabet("01"), new Set([new Transition(q1, q1, "0"), new Transition(q1, q1, "1")]), q1, new Set([q1]));
         expect(() => simulateFSA(null, test_dfa)).to.throw(TypeError);
       });
     });
 
-    describe("Test NFA with eps transition to accept state", function() {
+    describe("Test NFA with eps transition to accept state", function () {
       let q1, q2, q3, q4, q5;
       let t1, t2, t3, t4, t5, t6, t7, t8, t9;
       let states, alphabet, accepts, acceptsNames, transitions, nfa;
 
-      before(function() {
+      before(function () {
         q1 = new State("q1");
         q2 = new State("q2");
         q3 = new State("q3");
@@ -279,12 +273,12 @@ describe("NFA Simulations", function() {
       });
     });
 
-    describe("Accepts 01 or 1 using NFA with circular ε transition", function() {
+    describe("Accepts 01 or 1 using NFA with circular ε transition", function () {
       let q1, q2, q3, q4;
       let t1, t2, t3, t4, t5;
       let states, alphabet, accepts, acceptsNames, transitions, nfa;
 
-      before(function() {
+      before(function () {
         q1 = new State("q1");
         q2 = new State("q2");
         q3 = new State("q3");
@@ -319,13 +313,13 @@ describe("NFA Simulations", function() {
     });
   });
 
-  describe("Simulators#stepOnceFSA()", function() {
-    describe("w ends in a 1", function() {
+  describe("Simulators#stepOnceFSA()", function () {
+    describe("w ends in a 1", function () {
       let q1, q2, q3, q4;
       let t1, t2, t3, t4, t5, t6;
       let states, alphabet, accepts, acceptsNames, transitions, nfa;
 
-      before(function() {
+      before(function () {
         q1 = new State("q1");
         q2 = new State("q2");
         q3 = new State("q3");
@@ -344,12 +338,12 @@ describe("NFA Simulations", function() {
         nfa = new NFA(states, alphabet, transitions, q2, accepts);
       });
 
-      it("Should return valid states for valid transitions", function() {
+      it("Should return valid states for valid transitions", function () {
         assert(compare(stepOnceFSA("", q2.name, nfa), [q1.name, q2.name, q3.name]));
         assert(compare(stepOnceFSA("0", [q1.name, q3.name], nfa), [q3.name, q4.name]));
       });
 
-      it("Should throw exception for invalid states", function() {
+      it("Should throw exception for invalid states", function () {
         expect(() => stepOnceFSA("0", ["q1", "invalid"], nfa)).to.throw(ErrorCode.INVALID_STATE_NAME);
       });
     });
@@ -367,24 +361,14 @@ describe("Simulators logging + reject end-state paths", function () {
     dfa = new DFA(
       new Set([q1, q2]),
       alphabet,
-      new Set([
-        new Transition(q1, q2, "1"),
-        new Transition(q1, q1, "0"),
-        new Transition(q2, q2, "1"),
-        new Transition(q2, q1, "0"),
-      ]),
+      new Set([new Transition(q1, q2, "1"), new Transition(q1, q1, "0"), new Transition(q2, q2, "1"), new Transition(q2, q1, "0")]),
       q1,
       new Set([q2])
     );
     nfa = new NFA(
       new Set([q1, q2]),
       new Alphabet("01"),
-      new Set([
-        new NFATransition(q1, [q1], "0"),
-        new NFATransition(q1, [q1, q2], "1"),
-        new NFATransition(q2, [q2], "0"),
-        new NFATransition(q2, [q2], "1"),
-      ]),
+      new Set([new NFATransition(q1, [q1], "0"), new NFATransition(q1, [q1, q2], "1"), new NFATransition(q2, [q2], "0"), new NFATransition(q2, [q2], "1")]),
       q1,
       new Set([q2])
     );

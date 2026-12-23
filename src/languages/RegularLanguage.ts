@@ -1,12 +1,12 @@
-import type { FSA } from "../interfaces/FSA";
-import { Language } from "./Language";
-import type { AlphabetSymbol, LanguageClassification, Word } from "./Language";
-import { simulateFSA } from "../engine/Simulators";
-import { ErrorCode } from "../constants/errors";
 import { NFA } from "../automata";
+import { ErrorCode } from "../constants/errors";
+import { simulateFSA } from "../engine/Simulators";
 import { instanceOf } from "../globals/globals";
-import { buildFromDefinition, exportFSADefinition, languageAlphabetSymbols } from "./fsaHelpers";
+import type { FSA } from "../interfaces/FSA";
 import type { FSADefinition } from "./fsaHelpers";
+import { buildFromDefinition, exportFSADefinition, languageAlphabetSymbols } from "./fsaHelpers";
+import type { AlphabetSymbol, LanguageClassification, Word } from "./Language";
+import { Language } from "./Language";
 import { LanguageOperations } from "./LanguageOperations";
 import { subsetConstruction } from "./NFAtoDFA";
 
