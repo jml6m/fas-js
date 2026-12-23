@@ -16,13 +16,14 @@ const AsyncFunction = (async () => {}).constructor;
 const PR_NUMBER = 900;
 const OPEN = { state: "open" };
 
-/** Runs the workflow's script for a pull request with this description. `issues` maps a number to an issue or an error. */
-async function merge(body, issues = {}, failing = {}) {
+/** Runs the workflow's script for a pull request with this description. `issues` maps a number to an issue. `prior` maps a number to comments already on it. */
+async function merge(body, issues = {}, failing = {}, prior = {}) {
   const seen = { closed: [], comments: [], warnings: [] };
   const fail = (status) => Promise.reject(Object.assign(new Error("request failed"), { status }));
   const rest = {
     issues: {
       get: ({ issue_number }) => (issue_number in issues ? Promise.resolve({ data: issues[issue_number] }) : fail(404)),
+      listComments: ({ issue_number }) => (failing.list ? fail(failing.list) : Promise.resolve({ data: prior[issue_number] ?? [] })),
       update: ({ issue_number, state, state_reason }) => {
         if (failing.update) return fail(failing.update);
         seen.closed.push({ issue_number, state, state_reason });
@@ -37,7 +38,11 @@ async function merge(body, issues = {}, failing = {}) {
   };
   const context = { repo: { owner: "o", repo: "r" }, payload: { pull_request: { number: PR_NUMBER, body } } };
   const core = { info: () => {}, warning: (message) => seen.warnings.push(message) };
-  await new AsyncFunction("github", "context", "core", SCRIPT)({ rest }, context, core);
+  const github = {
+    rest,
+    paginate: async (method, args) => (await method(args)).data,
+  };
+  await new AsyncFunction("github", "context", "core", SCRIPT)(github, context, core);
   return { ...seen, numbers: seen.closed.map((c) => c.issue_number) };
 }
 
@@ -95,6 +100,30 @@ describe("close-linked-issues workflow", function () {
   it("copes with a pull request that has no description", async function () {
     const { numbers, warnings } = await merge(null);
     assert.isEmpty([...numbers, ...warnings]);
+  });
+
+  it("leaves a reopened issue open when this pull request already closed it", async function () {
+    const { numbers, comments, warnings } = await merge("Closes #11", allOpen(11), {}, { 11: [{ body: "Closed by #900\n" }] });
+    assert.isEmpty([...numbers, ...comments, ...warnings]);
+  });
+
+  it("closes an issue that an earlier pull request closed and a person reopened", async function () {
+    const { numbers, comments, warnings } = await merge("Closes #11", allOpen(11), {}, { 11: [{ body: "Closed by #12" }] });
+    assert.deepEqual(numbers, [11]);
+    assert.deepEqual(comments, [{ issue_number: 11, text: "Closed by #900" }]);
+    assert.isEmpty(warnings);
+  });
+
+  it("closes an issue whose comments only mention the marker", async function () {
+    const { numbers, comments } = await merge("Closes #11", allOpen(11), {}, { 11: [{ body: "See Closed by #900 for the first try." }] });
+    assert.deepEqual(numbers, [11]);
+    assert.deepEqual(comments, [{ issue_number: 11, text: "Closed by #900" }]);
+  });
+
+  it("warns and does not close when the existing comments cannot be read", async function () {
+    const { numbers, comments, warnings } = await merge("Closes #11", allOpen(11), { list: 403 });
+    assert.isEmpty([...numbers, ...comments]);
+    assert.deepEqual(warnings, ["#11 is not closed (403). Close it by hand."]);
   });
 
   it("leaves a closed issue and a pull request alone, without a comment", async function () {

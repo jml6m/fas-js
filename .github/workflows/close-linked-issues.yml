@@ -3,7 +3,9 @@ name: Close Linked Issues
 # A merged pull request closes the issues it names on a line starting with Closes, Fixes or
 # Resolves #N, whichever branch it merges into. GitHub does this by itself only on the default
 # branch. "Relates to #N" leaves the issue open. A pull request closed without merging closes
-# nothing. Dependabot is skipped: its descriptions quote upstream release notes, where a line like
+# nothing. A re-run leaves an issue open when this pull request already commented
+# "Closed by #<this pull request>". A later pull request that names the issue can close it.
+# Dependabot is skipped: its descriptions quote upstream release notes, where a line like
 # "Fixes #12" refers to another repository's issue.
 on:
   pull_request:
@@ -31,7 +33,9 @@ jobs:
             }
 
             // The merge is done, so a failure here only warns. The usual cause is the read-only
-            // token of a pull request from a fork.
+            // token of a pull request from a fork. The comment is the record that this pull request
+            // already closed the issue: a re-run leaves a reopened issue open.
+            const marker = `Closed by #${pr.number}`;
             for (const number of refs) {
               try {
                 const { data: issue } = await github.rest.issues.get({ ...context.repo, issue_number: number });
@@ -43,6 +47,15 @@ jobs:
                   core.info(`#${number} is already closed.`);
                   continue;
                 }
+                const comments = await github.paginate(github.rest.issues.listComments, {
+                  ...context.repo,
+                  issue_number: number,
+                  per_page: 100,
+                });
+                if (comments.some((comment) => (comment.body ?? '').trim() === marker)) {
+                  core.info(`#${number} was already closed by this pull request; left open.`);
+                  continue;
+                }
                 await github.rest.issues.update({ ...context.repo, issue_number: number, state: 'closed', state_reason: 'completed' });
                 core.info(`Closed #${number}.`);
               } catch (error) {
@@ -50,7 +63,7 @@ jobs:
                 continue;
               }
               try {
-                await github.rest.issues.createComment({ ...context.repo, issue_number: number, body: `Closed by #${pr.number}` });
+                await github.rest.issues.createComment({ ...context.repo, issue_number: number, body: marker });
               } catch (error) {
                 core.warning(`#${number} is closed, but the comment naming #${pr.number} failed (${error.status ?? error.message}).`);
               }
