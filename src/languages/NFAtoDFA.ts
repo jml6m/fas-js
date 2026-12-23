@@ -1,9 +1,10 @@
 import { NFA } from "../automata";
 import type { State } from "../components/State";
-import { EMPTY_SYMBOL, SUBSET_STATE_SEPARATOR } from "../constants/symbols";
+import { SUBSET_STATE_SEPARATOR } from "../constants/symbols";
 import { instanceOf } from "../globals/globals";
 import type { FSA } from "../interfaces/FSA";
 import type { TransitionInput } from "../utils/DFAUtils";
+import { epsilonClosure as closureOf, move as destinationsOf } from "../utils/TransitionLookup";
 import { languageAlphabetSymbols } from "./fsaHelpers";
 
 interface SubsetConstructionDefinition {
@@ -20,44 +21,23 @@ interface SubsetConstructionResult {
   subsetOf: ReadonlyMap<string, readonly string[]>;
 }
 
+// One state per name, in name order. The lookup's array order is not the subset key.
+function canonical(states: readonly State[]): State[] {
+  const unique = new Map<string, State>();
+  for (const state of states) {
+    if (!unique.has(state.name)) unique.set(state.name, state);
+  }
+  return [...unique.values()].sort((left, right) => left.name.localeCompare(right.name));
+}
+
 // ε-closure E(R): states reachable from R via zero or more ε-transitions.
 function epsilonClosure(states: State[], fsa: FSA): State[] {
-  const closure = new Map<string, State>();
-  const stack: State[] = [];
-
-  for (const state of states) {
-    closure.set(state.name, state);
-    stack.push(state);
-  }
-
-  while (stack.length > 0) {
-    const current = stack.pop() as State;
-    for (const transition of fsa.getTFunc()) {
-      if (transition.origin === current && transition.input === EMPTY_SYMBOL) {
-        if (!closure.has(transition.dest.name)) {
-          closure.set(transition.dest.name, transition.dest);
-          stack.push(transition.dest);
-        }
-      }
-    }
-  }
-
-  return [...closure.values()].sort((left, right) => left.name.localeCompare(right.name));
+  return canonical(closureOf(fsa, states));
 }
 
 // ⋃_{r∈R} δ(r, a) before applying E(·).
 function move(states: State[], symbol: string, fsa: FSA): State[] {
-  const moved = new Map<string, State>();
-
-  for (const state of states) {
-    for (const transition of fsa.getTFunc()) {
-      if (transition.origin === state && transition.input === symbol) {
-        moved.set(transition.dest.name, transition.dest);
-      }
-    }
-  }
-
-  return [...moved.values()].sort((left, right) => left.name.localeCompare(right.name));
+  return canonical(destinationsOf(fsa, states, symbol));
 }
 
 function stateSetKey(states: State[]): string {
@@ -76,7 +56,6 @@ export function subsetConstruction(nfa: NFA): SubsetConstructionResult {
 
   const alphabet = languageAlphabetSymbols(nfa);
   const acceptNames = new Set([...nfa.getAcceptStates()].map((state) => state.name));
-  const nfaStateNames = new Set([...nfa.getStates()].map((state) => state.name));
   const startSet = epsilonClosure([nfa.getStartState()], nfa);
 
   const setRegistry = new Map<string, string>();
@@ -132,21 +111,12 @@ export function subsetConstruction(nfa: NFA): SubsetConstructionResult {
   }
 
   const states = [...setMembers.keys()];
-  if (deadAdded && !states.includes(deadName)) {
-    states.push(deadName);
-  }
 
   const accepts = [...setMembers.entries()].filter(([, members]) => members.some((state) => acceptNames.has(state.name))).map(([name]) => name);
 
   const subsetOf = new Map<string, readonly string[]>();
   for (const [name, members] of setMembers) {
-    const witness = subsetWitness(members);
-    for (const stateName of witness) {
-      if (!nfaStateNames.has(stateName)) {
-        throw new Error(`subset witness contains unknown NFA state: ${stateName}`);
-      }
-    }
-    subsetOf.set(name, witness);
+    subsetOf.set(name, subsetWitness(members));
   }
 
   return {
