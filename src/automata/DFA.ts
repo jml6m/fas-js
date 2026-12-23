@@ -62,6 +62,8 @@ export class DFA implements FSA {
     for (const transition of this.#tfunc) Object.freeze(transition);
     Object.freeze(this.#alphabet.sigma);
     Object.freeze(this.#alphabet);
+    // The instance too, so a caller cannot replace a method with an own property.
+    Object.freeze(this);
   }
 
   /*
