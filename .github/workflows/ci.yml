@@ -65,6 +65,8 @@ jobs:
       - run: npm run build
       - name: Run tests with coverage
         run: npx cross-env NODE_OPTIONS=--import=tsx c8 mocha "test/**/*.spec.js"
+      - name: Every executable src line was run or has a reason
+        run: node scripts/check-src-lines.mjs
       - name: Upload coverage to Codecov
         if: matrix.node == 24
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1

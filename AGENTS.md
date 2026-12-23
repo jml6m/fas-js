@@ -13,11 +13,11 @@ npm run lint         # ESLint src/
 npm run docs:lint    # markdownlint
 npm run docs:agent-length  # AGENTS/CLAUDE char cap
 npm run build        # tsup → lib/
-npm test             # typecheck + lint + build + check:security + c8 mocha
+npm test             # typecheck + lint + build + check:security + c8 mocha + src line check
 npm run health:dead  # knip (unused files, exports, and types fatal; dependency warnings stay)
 ```
 
-- Coverage floor: **90%**. Policy in [`coverage-policy.md`](coverage-policy.md).
+- Coverage floor: **90%**. Every executable line of `src/` is run or carries a reason ([`coverage-policy.md`](coverage-policy.md)).
 - Guard scripts under `scripts/check-*.mjs` must have a matching `test/check-*.spec.js`
   (`check:security`).
 - Code style is in [style-guide.md](style-guide.md): a named function is a function declaration,

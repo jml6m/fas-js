@@ -73,7 +73,7 @@
     "lint:fix": "eslint src --fix --max-warnings 0",
     "npm:reinstall": "node scripts/reinstall.js",
     "prepublishOnly": "npm run build && npm test",
-    "test": "npm run typecheck && npm run lint && npm run build && npm run check:security && cross-env NODE_OPTIONS=--import=tsx c8 mocha \"test/**/*.spec.js\"",
+    "test": "npm run typecheck && npm run lint && npm run build && npm run check:security && cross-env NODE_OPTIONS=--import=tsx c8 mocha \"test/**/*.spec.js\" && node scripts/check-src-lines.mjs",
     "test:languages": "cross-env NODE_OPTIONS=--import=tsx mocha \"test/languages.spec.js\"",
     "typecheck": "tsc --noEmit"
   },

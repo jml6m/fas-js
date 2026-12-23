@@ -32,6 +32,14 @@ Guard-test completeness is therefore enforced **structurally**, not by coverage:
 
 Every guard script (`scripts/check-*.mjs`) must ship a matching unit-test spec (`test/check-*.spec.js`). This is enforced fail-closed by [`scripts/check-guard-tests.mjs`](scripts/check-guard-tests.mjs) (run via `check:security` in `npm test` and CI): adding a `check-*.mjs` without its spec fails CI. The gate is itself a `check-*.mjs` and so is subject to its own rule (it ships with [`test/check-guard-tests.spec.js`](test/check-guard-tests.spec.js)). This closes the gap where [`check-public-api.mjs`](scripts/check-public-api.mjs) shipped untested — structural, independent of line coverage.
 
+## Executable lines
+
+The 90% floor stays. Every executable line of `src/` is also run by the tests, or the line above it says why that line cannot be tested. [`scripts/check-src-lines.mjs`](scripts/check-src-lines.mjs) reads `coverage/coverage-final.json` after the suite and fails, naming the file and the line. `npm test` runs the check after c8. The test job runs the same command. The `json` reporter in [`.c8rc.json`](.c8rc.json) writes that report.
+
+A statement the report marks only because of how TypeScript is mapped, and that has no code on it, is outside this rule. A closing brace is the usual case.
+
+The check accepts the exception comment below only when the reason and the issue number are both present. A comment that carries the marker alone does not excuse the line.
+
 ## Exception process
 
 Only for genuinely unreachable defensive code:
