@@ -160,7 +160,7 @@ When `returnEndState` is set, a DFA returns the state it ended in. An NFA that a
 
 Returns the destination state(s), based on input symbol `w` and input state `qin`, as defined by δ of `fsa`. `w` must match a symbol from the alphabet defined in `fsa`. On an NFA, `w` can also be the empty string, which returns the ε-closure of `qin`. `qin` must be a state in Q. Use this function if you'd like to iterate through an input string step-by-step.
 
-Note: In both functions above, a third `logging` parameter is available (defaults to false) which will print useful messages to the console as the simulator processes the input string. This can be used for debugging purposes or server-side logs. It is recommended to leave it defaulted to false for browser applications.
+<sub>Note: In both functions above, a third `logging` parameter is available (defaults to false) which will print useful messages to the console as the simulator processes the input string. This can be used for debugging purposes or server-side logs. It is recommended to leave it defaulted to false for browser applications.</sub>
 
 ### Examples
 Both simulators require an FSA object created with createFSA(). Here we will use the FSAs created in [Functions](#functions) above.
