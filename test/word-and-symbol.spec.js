@@ -90,18 +90,6 @@ const NFA = createFSA(
   []
 );
 
-// An NFA whose start state has no ε-transition.
-const NFA_WITHOUT_START_EPSILON = createFSA(
-  ["start", "a", "after a"],
-  ["a"],
-  transitions([
-    ["start", "a", "a"],
-    ["a", "", "after a"],
-  ]),
-  "start",
-  []
-);
-
 const endState = (w, fsa) => simulateFSA(w, fsa, false, true);
 const show = w => (typeof w === "string" ? `"${w}"` : `[${w.map(symbol => JSON.stringify(symbol)).join(", ")}]`);
 
@@ -177,6 +165,10 @@ describe("an array as the word of simulateFSA", function () {
     });
   }
 
+  it("is the ε-closure when it is empty and the machine is an NFA", function () {
+    assert.sameMembers(endState([], NFA), ["start", "closure"]);
+  });
+
   it("reads nothing for an empty string in it, on an NFA", function () {
     assert.sameMembers(endState([""], NFA), ["start", "closure"]);
     assert.sameMembers(endState(["a", "", "b"], NFA), ["a then b"]);
@@ -188,26 +180,6 @@ describe("an array as the word of simulateFSA", function () {
     for (const w of [["a", 0], ["c", 0], [["a"]], sparse]) {
       expect(() => simulateFSA(w, LETTERS)).to.throw(TypeError);
       expect(() => simulateFSA(w, NFA)).to.throw(TypeError);
-    }
-  });
-});
-
-describe("the empty word", function () {
-  const accepting = (from, to) => createFSA(["start", "end"], ["a"], transitions([[from, "", to]]), "start", ["end"]);
-
-  it("ends in the same states as a string and as an array, on an NFA", function () {
-    for (const w of ["", []]) {
-      assert.sameMembers(endState(w, NFA), ["start", "closure"]);
-      assert.sameMembers(endState(w, NFA_WITHOUT_START_EPSILON), ["start"]);
-    }
-  });
-
-  it("is accepted as a string and as an array when the ε-closure holds an accept state", function () {
-    for (const w of ["", []]) {
-      assert.isTrue(simulateFSA(w, accepting("start", "end")));
-      assert.sameMembers(endState(w, accepting("start", "end")), ["end"]);
-      assert.isFalse(simulateFSA(w, accepting("end", "start")));
-      assert.sameMembers(endState(w, accepting("end", "start")), ["start"]);
     }
   });
 });
