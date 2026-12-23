@@ -9,8 +9,8 @@
     "files": "error",
     "dependencies": "warn",
     "devDependencies": "warn",
-    "exports": "warn",
-    "types": "warn",
+    "exports": "error",
+    "types": "error",
     "enumMembers": "warn",
     "classMembers": "warn",
     "duplicates": "warn"

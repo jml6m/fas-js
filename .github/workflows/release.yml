@@ -155,7 +155,9 @@ jobs:
       - run: npm ci
       - run: node scripts/check-package-scripts.mjs
 
-      # Dead code and unused files must not ship; a warning on PRs, fatal here (#309).
+      # Unused files, exports, and types fail this job. Dependency warnings stay warnings.
+      # health:dead:strict stays, because production mode does not see an unused export in src.
+      - run: npm run health:dead
       - run: npm run health:dead:strict
 
       # The same commands prepublishOnly runs at publish time. Run directly, not through
