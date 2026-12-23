@@ -148,7 +148,7 @@ const nfa = createFSA(states2, alphabet, nfa_tfunc, start, accepts2);
 Helper methods to inspect the components of the FSA are also available: `getStates`, `getAlphabet`, `getTFunc`, `getStartState`, `getAcceptStates`.
 
 ## Simulation
-There are two simulation options available.
+There are two simulation options available:
 
 **simulateFSA**(*w*: string | string[], *fsa*: FSA, *logging*: boolean = false, *returnEndState*: boolean = false) [<>](https://github.com/jml6m/fas-js/blob/HEAD/src/engine/Simulators.ts "Source")
 
