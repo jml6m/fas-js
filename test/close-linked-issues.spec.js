@@ -156,7 +156,10 @@ describe("close-linked-issues workflow", function () {
     assert.include(WORKFLOW, "types: [closed]");
     assert.include(WORKFLOW, "if: github.event.pull_request.merged == true && github.event.pull_request.user.login != 'dependabot[bot]'");
     assert.notMatch(WORKFLOW, /^\s*pull_request_target:/m);
-    assert.deepEqual(WORKFLOW.match(/^\s*[\w-]+: write$/gm).map((l) => l.trim()), ["issues: write"]);
+    assert.deepEqual(
+      WORKFLOW.match(/^\s*[\w-]+: write$/gm).map((l) => l.trim()),
+      ["issues: write"]
+    );
   });
 
   it("finds nothing to close in the unedited pull request template", async function () {
