@@ -3,22 +3,40 @@
 config:
   # The diagram caption is an h6 under the page title.
   MD001: false
+  MD003:
+    style: atx
+  MD007:
+    indent: 2
   MD013: false
-  MD022: false
+  MD022: true
   MD024:
     siblings_only: true
-  MD033: false
-  MD036: false
-  MD040: false
-  MD060: false
-  MD041: true
   MD025: true
+  MD026: true
+  MD029:
+    style: ordered
+  MD033:
+    allowed_elements:
+      - sub
+      - sup
   MD034: true
+  MD035:
+    style: "---"
+  MD036: true
+  MD040: true
+  MD041: true
   MD042: true
+  MD044: false
+  MD046:
+    style: fenced
+  MD048:
+    style: backtick
   MD051: true
   MD053: true
   MD056: true
   MD058: true
+  MD059: false
+  MD060: false
 
 gitignore: true
 
