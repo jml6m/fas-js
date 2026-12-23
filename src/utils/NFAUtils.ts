@@ -1,7 +1,7 @@
-import { DFAUtils } from "./DFAUtils";
-import type { State, Transition, Alphabet } from "../components";
+import type { Alphabet, State, Transition } from "../components";
 import { ErrorCode } from "../constants/errors";
 import { EMPTY_SYMBOL } from "../constants/symbols";
+import { DFAUtils } from "./DFAUtils";
 
 export class NFAUtils extends DFAUtils {
   // NFA inheritly allows for ε (empty string) transition if specified
@@ -16,7 +16,7 @@ export class NFAUtils extends DFAUtils {
       cont = false;
 
       // Find all ε from origin set
-      const epsTransitions: Transition[] = Array.from(_tfunc).filter(obj => {
+      const epsTransitions: Transition[] = Array.from(_tfunc).filter((obj) => {
         return state.includes(obj.origin) && obj.input === EMPTY_SYMBOL;
       });
 
@@ -32,12 +32,7 @@ export class NFAUtils extends DFAUtils {
   }
 
   // Validate tfunc according to NFA rules
-  static validateTFunc(
-    _states: Set<State>,
-    _paths: Map<State, Set<string>>,
-    _tfunc: Set<Transition>,
-    _alph: Alphabet
-  ): Set<Transition> {
+  static validateTFunc(_states: Set<State>, _paths: Map<State, Set<string>>, _tfunc: Set<Transition>, _alph: Alphabet): Set<Transition> {
     const newTFunc = new Set<Transition>(); // Will contain only necessary transitions
 
     for (const _t of _tfunc) {

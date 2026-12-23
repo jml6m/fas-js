@@ -1,10 +1,10 @@
-import type { State } from "../components/State";
-import type { FSA } from "../interfaces/FSA";
 import { NFA } from "../automata";
+import type { State } from "../components/State";
+import { EMPTY_SYMBOL, SUBSET_STATE_SEPARATOR } from "../constants/symbols";
+import { instanceOf } from "../globals/globals";
+import type { FSA } from "../interfaces/FSA";
 import type { TransitionInput } from "../utils/DFAUtils";
 import { languageAlphabetSymbols } from "./fsaHelpers";
-import { instanceOf } from "../globals/globals";
-import { EMPTY_SYMBOL, SUBSET_STATE_SEPARATOR } from "../constants/symbols";
 
 interface SubsetConstructionDefinition {
   states: string[];
@@ -61,11 +61,11 @@ function move(states: State[], symbol: string, fsa: FSA): State[] {
 }
 
 function stateSetKey(states: State[]): string {
-  return states.map(state => state.name).join(SUBSET_STATE_SEPARATOR);
+  return states.map((state) => state.name).join(SUBSET_STATE_SEPARATOR);
 }
 
 function subsetWitness(members: State[]): readonly string[] {
-  return members.map(state => state.name).sort();
+  return members.map((state) => state.name).sort();
 }
 
 /** Powerset (subset) construction with ε-closure. Requires an NFA: a DFA has the same shape, so the class is checked. */
@@ -75,8 +75,8 @@ export function subsetConstruction(nfa: NFA): SubsetConstructionResult {
   }
 
   const alphabet = languageAlphabetSymbols(nfa);
-  const acceptNames = new Set([...nfa.getAcceptStates()].map(state => state.name));
-  const nfaStateNames = new Set([...nfa.getStates()].map(state => state.name));
+  const acceptNames = new Set([...nfa.getAcceptStates()].map((state) => state.name));
+  const nfaStateNames = new Set([...nfa.getStates()].map((state) => state.name));
   const startSet = epsilonClosure([nfa.getStartState()], nfa);
 
   const setRegistry = new Map<string, string>();
@@ -136,9 +136,7 @@ export function subsetConstruction(nfa: NFA): SubsetConstructionResult {
     states.push(deadName);
   }
 
-  const accepts = [...setMembers.entries()]
-    .filter(([, members]) => members.some(state => acceptNames.has(state.name)))
-    .map(([name]) => name);
+  const accepts = [...setMembers.entries()].filter(([, members]) => members.some((state) => acceptNames.has(state.name))).map(([name]) => name);
 
   const subsetOf = new Map<string, readonly string[]>();
   for (const [name, members] of setMembers) {

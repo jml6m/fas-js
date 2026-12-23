@@ -1,5 +1,5 @@
-import type { State } from "../components/State";
 import type { DFA } from "../automata";
+import type { State } from "../components/State";
 import type { FSAUtils } from "../utils";
 
 export function simulateDFA(

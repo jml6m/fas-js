@@ -1,4 +1,4 @@
-import type { State, Alphabet, Transition } from "../components";
+import type { Alphabet, State, Transition } from "../components";
 
 export interface FSA {
   // Getters

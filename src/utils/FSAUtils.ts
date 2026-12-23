@@ -1,9 +1,9 @@
+import { DFA, NFA } from "../automata";
+import { Alphabet, NFATransition, State, Transition } from "../components";
 import { ErrorCode } from "../constants/errors";
 import { DESTINATION_SEPARATOR, EMPTY_SYMBOL } from "../constants/symbols";
-import { instanceOf, getOrDefault, toArray } from "../globals/globals";
+import { getOrDefault, instanceOf, toArray } from "../globals/globals";
 import type { FSA } from "../interfaces/FSA";
-import { State, Transition, Alphabet, NFATransition } from "../components";
-import { DFA, NFA } from "../automata";
 import type { TransitionInput } from "./DFAUtils";
 import { NFAUtils } from "./NFAUtils";
 import { requireString } from "./requireString";
@@ -20,7 +20,7 @@ export const FSAUtils = (() => {
     if (!dfa.getAlphabet().sigma.includes(input)) throw new Error(ErrorCode.INVALID_INPUT_CHAR);
     if (!dfa.getStates().has(state)) throw new Error(ErrorCode.INPUT_STATE_NOT_FOUND);
 
-    const path = Array.from(dfa.getTFunc()).find(obj => {
+    const path = Array.from(dfa.getTFunc()).find((obj) => {
       return obj.origin === state && obj.input === input;
     });
 
@@ -40,14 +40,14 @@ export const FSAUtils = (() => {
 
     // Looking at all origin states, based on input char, determine set of destination states
     for (const _s of state) {
-      const _addToPath: Transition[] = Array.from(nfa.getTFunc()).filter(obj => {
+      const _addToPath: Transition[] = Array.from(nfa.getTFunc()).filter((obj) => {
         return obj.origin === _s && obj.input === input;
       });
 
       path = path.concat(_addToPath);
     }
 
-    const resultArr: State[] = path.map(_t => _t.dest);
+    const resultArr: State[] = path.map((_t) => _t.dest);
 
     // Empty transitions on result set
     const retSet = new Set<State>(populateEpsilons(nfa.getTFunc(), resultArr));
@@ -89,13 +89,7 @@ export const FSAUtils = (() => {
 })();
 
 // Creates a DFA from the inputs createFSA has converted
-function createDFA(
-  states: Map<string, State>,
-  alphabet: Alphabet,
-  transitions: TransitionInput[],
-  start: State,
-  accepts: Set<State>
-): InstanceType<typeof DFA> {
+function createDFA(states: Map<string, State>, alphabet: Alphabet, transitions: TransitionInput[], start: State, accepts: Set<State>): InstanceType<typeof DFA> {
   // Convert transition array to Set<Transition>
   const _tfunc = new Set<Transition>();
   for (const tr of transitions) {
@@ -108,23 +102,16 @@ function createDFA(
 }
 
 // Creates an NFA from the inputs createFSA has converted
-function createNFA(
-  states: Map<string, State>,
-  alphabet: Alphabet,
-  transitions: TransitionInput[],
-  start: State,
-  accepts: Set<State>
-): InstanceType<typeof NFA> {
+function createNFA(states: Map<string, State>, alphabet: Alphabet, transitions: TransitionInput[], start: State, accepts: Set<State>): InstanceType<typeof NFA> {
   // Convert transition array to Set<NFATransition>
   const _tfunc = new Set<NFATransition>();
   for (const tr of transitions) {
-    if (!tr.from || !tr.to || (!tr.input && tr.input !== EMPTY_SYMBOL))
-      throw new Error(ErrorCode.INVALID_TRANSITION_OBJECT);
+    if (!tr.from || !tr.to || (!tr.input && tr.input !== EMPTY_SYMBOL)) throw new Error(ErrorCode.INVALID_TRANSITION_OBJECT);
     const fromVal: State = getOrDefault(states, tr.from, null as unknown as State);
     const toVal: string[] = tr.to.split(DESTINATION_SEPARATOR);
 
     const destStates: State[] = [];
-    toVal.forEach(_dest => {
+    toVal.forEach((_dest) => {
       destStates.push(getOrDefault(states, _dest, null as unknown as State));
     });
 
@@ -193,8 +180,7 @@ export function createFSA(
   else throw new TypeError(String(received));
 
   for (const tr of transitionList) {
-    if (tr.to.includes(DESTINATION_SEPARATOR) || tr.input === EMPTY_SYMBOL)
-      return createNFA(_states, _alphabet, transitionList, _start, _accepts);
+    if (tr.to.includes(DESTINATION_SEPARATOR) || tr.input === EMPTY_SYMBOL) return createNFA(_states, _alphabet, transitionList, _start, _accepts);
   }
   return createDFA(_states, _alphabet, transitionList, _start, _accepts);
 }

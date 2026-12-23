@@ -1,6 +1,6 @@
+import type { NFA } from "../automata";
 import type { State } from "../components/State";
 import { EMPTY_SYMBOL } from "../constants/symbols";
-import type { NFA } from "../automata";
 import type { FSAUtils } from "../utils";
 
 export function simulateNFA(

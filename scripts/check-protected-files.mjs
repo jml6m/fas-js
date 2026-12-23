@@ -26,15 +26,9 @@ export function globToRegExp(pattern) {
 export function loadPatterns(baseSha) {
   let content;
   try {
-    content = execFileSync(
-      "git",
-      ["show", `${baseSha}:.github/PROTECTED_FILES.json`],
-      { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }
-    );
+    content = execFileSync("git", ["show", `${baseSha}:.github/PROTECTED_FILES.json`], { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
   } catch (err) {
-    throw new Error(
-      `[lock-files] failed to read .github/PROTECTED_FILES.json from base SHA "${baseSha}": ${err.message}`
-    );
+    throw new Error(`[lock-files] failed to read .github/PROTECTED_FILES.json from base SHA "${baseSha}": ${err.message}`);
   }
   const config = JSON.parse(content);
   if (!Array.isArray(config.patterns) || config.patterns.length === 0) {
@@ -46,9 +40,7 @@ export function loadPatterns(baseSha) {
 export function resolveBaseSha() {
   const baseSha = process.env.BASE_SHA ?? process.env.PROTECTED_FILES_BASE_SHA;
   if (!baseSha) {
-    throw new Error(
-      "BASE_SHA is required (set automatically in CI; for local runs set PROTECTED_FILES_BASE_SHA to a full commit SHA)"
-    );
+    throw new Error("BASE_SHA is required (set automatically in CI; for local runs set PROTECTED_FILES_BASE_SHA to a full commit SHA)");
   }
   if (!/^[0-9a-f]{40}$/i.test(baseSha)) {
     throw new Error(`Invalid base SHA: ${baseSha}`);
@@ -65,9 +57,7 @@ export function getChangedFiles(baseSha) {
     }).trim();
     return output ? output.split(/\r?\n/).filter(Boolean) : [];
   } catch (err) {
-    throw new Error(
-      `[lock-files] git diff failed for base SHA "${baseSha}": ${err.message}`
-    );
+    throw new Error(`[lock-files] git diff failed for base SHA "${baseSha}": ${err.message}`);
   }
 }
 
@@ -75,7 +65,7 @@ export function findViolations(changedFiles, patterns) {
   const violations = [];
   for (const file of changedFiles) {
     const normalized = file.replace(/\\/g, "/");
-    if (patterns.some(pattern => pattern.test(normalized))) {
+    if (patterns.some((pattern) => pattern.test(normalized))) {
       violations.push(normalized);
     }
   }
@@ -108,7 +98,7 @@ export function runCheck({
   for (const file of violations) {
     error(`  - ${file}`);
   }
-  error("See AGENTS.md \"Protected Files\" for the override process.");
+  error('See AGENTS.md "Protected Files" for the override process.');
   exit(1);
 }
 
