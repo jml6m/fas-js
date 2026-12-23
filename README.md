@@ -131,7 +131,7 @@ const accepts = ["q1"]; // Start state can also be an accept state
 const accepts2 = ["q3", "q4"];
 ```
 
-### Examples
+### Creation examples
 
 ```javascript
 const dfa = createFSA(states, alphabet, dfa_tfunc, start, accepts);
@@ -152,17 +152,17 @@ There are two simulation options available:<br />
 
 <span style="font-size:18px"><a name="simulateFSA" href="#simulateFSA">#</a> <b>simulateFSA</b>(<i>w</i>: string | string[], <i>fsa</i>: FSA, <i>logging</i>: boolean = false, <i>returnEndState</i>: boolean = false) [<>](https://github.com/jml6m/fas-js/blob/HEAD/src/engine/Simulators.ts "Source")</span>
 
-Runs the entire input `w` through the `fsa`. `w` must only contain symbols from the alphabet defined in `fsa`. A string is split into code points the same way as the alphabet. By default, the function returns a boolean signifying whether `w` was accepted by the `fsa`. If `returnEndState` is set to true, the function will instead return the final state (string) or the final array of states (string[]), depending on whether `fsa` is a DFA or NFA.
+Runs the entire input `w`, a **word**, through the `fsa`. `w` must only contain symbols from the alphabet defined in `fsa`. An array is one symbol per element. A string is one symbol per code point: it is always split, even when the whole string is a symbol of the alphabet. Use an array for a word with a symbol of more than one code point. The empty word is `""` or `[]`. By default, the function returns a boolean signifying whether `w` was accepted by the `fsa`. If `returnEndState` is set to true, the function will instead return the final state (string) or the final array of states (string[]), depending on whether `fsa` is a DFA or NFA.
 
 When `returnEndState` is set, a DFA returns the state it ended in. An NFA that accepts `w` returns only the accept states it ended in; an NFA that rejects `w` returns every state it ended in, which may be an empty array. To get every active state at any point, step through the input with `stepOnceFSA`.
 
 <span style="font-size:18px"><a name="stepOnceFSA" href="#stepOnceFSA">#</a> <b>stepOnceFSA</b>(w: string, qin: string | string[], fsa: FSA, logging: boolean = false) [<>](https://github.com/jml6m/fas-js/blob/HEAD/src/engine/Simulators.ts "Source")</span>
 
-Returns the destination state(s), based on input symbol `w` and input state `qin`, as defined by δ of `fsa`. `w` must match a symbol from the alphabet defined in `fsa` (can also be the empty string). `qin` must be a state in Q. Use this function if you'd like to iterate through an input string step-by-step.
+Returns the destination state(s), based on **one** input symbol `w` and input state `qin`, as defined by δ of `fsa`. `w` is a string that must match a symbol from the alphabet defined in `fsa`. It is never split, and an array throws a `TypeError`. On an NFA, `w` can also be the empty string, which returns the ε-closure of `qin`. `qin` must be a state in Q. Use this function if you'd like to iterate through an input string step-by-step.
 
 <sub>Note: In both functions above, a third `logging` parameter is available (defaults to false) which will print useful messages to the console as the simulator processes the input string. This can be used for debugging purposes or server-side logs. It is recommended to leave it defaulted to false for browser applications.
 
-### Examples
+### Simulation examples
 Both simulators require an FSA object created with createFSA(). Here we will use the FSAs created in the section above.
 
 ```javascript
@@ -182,7 +182,10 @@ const directions = createFSA(["q1", "q2"], ["down", "up"], [
     { from: "q2", to: "q1", input: "down" },
     { from: "q2", to: "q2", input: "up" }
 ], "q1", ["q2"]);
-simulateFSA(["down", "up"], directions); // returns true
+simulateFSA(["down", "up"], directions); // a word of two symbols, returns true
+stepOnceFSA("up", "q1", directions); // one symbol, returns "q2"
+// simulateFSA("up", directions) throws E-009: a string is split, so it reads "u"
+// stepOnceFSA(["up"], "q1", directions) throws a TypeError: an array is a word, not a symbol
 
 // One code point is one alphabet symbol, in a string or in an array
 const face = createFSA(["q"], emojiAlphabet, [
