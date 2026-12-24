@@ -13,7 +13,7 @@ const root = resolve(__dir, "..");
 
 // Read the actual package.json for use in tests
 const REAL_PKG = JSON.parse(readFileSync(resolve(root, "package.json"), "utf8"));
-const isPackageJsonValid = pkg => validatePackageJson(pkg).length === 0;
+const isPackageJsonValid = (pkg) => validatePackageJson(pkg).length === 0;
 
 describe("check-package-scripts", function () {
   it("passes with the real package.json", function () {

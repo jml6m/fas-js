@@ -1,6 +1,6 @@
-import { createFSA, simulateFSA, stepOnceFSA } from "../src/modules";
 import { NFA } from "../src/automata";
 import { Alphabet, NFATransition, State } from "../src/components";
+import { createFSA, simulateFSA, stepOnceFSA } from "../src/modules";
 
 import { assert, expect } from "chai";
 
@@ -32,7 +32,7 @@ function epsilonToAccept() {
 }
 
 function names(machine) {
-  return [...machine.getStates()].map(state => state.name);
+  return [...machine.getStates()].map((state) => state.name);
 }
 
 describe("a built automaton", function () {
@@ -51,7 +51,7 @@ describe("a built automaton", function () {
         assert.deepEqual(stepOnceFSA("0", machine.getStartState().name, machine), step);
         assert.deepEqual(names(machine), build === endsInOne ? ["a", "b"] : ["s", "acc"]);
         assert.deepEqual(
-          [...machine.getAcceptStates()].map(state => state.name),
+          [...machine.getAcceptStates()].map((state) => state.name),
           build === endsInOne ? ["b"] : ["acc"]
         );
         assert.isAbove(machine.getTFunc().size, 0);
@@ -109,6 +109,26 @@ describe("a built automaton", function () {
     assert.strictEqual(simulateFSA("0", machine), true);
   });
 
+  it("throws when a caller replaces a method", function () {
+    for (const build of [endsInOne, epsilonToAccept]) {
+      const machine = build();
+      const before = simulateFSA("0", machine);
+      const step = stepOnceFSA("0", machine.getStartState().name, machine);
+      // Strict code throws. A sloppy caller would ignore the assignment, and the method would stay.
+      function replace(name) {
+        "use strict";
+        machine[name] = function () {
+          return new Set();
+        };
+      }
+      for (const name of ["getStates", "getAlphabet", "getTFunc", "getStartState", "getAcceptStates", "generateDigraph", "getType"]) {
+        expect(() => replace(name)).to.throw(TypeError);
+      }
+      assert.strictEqual(simulateFSA("0", machine), before);
+      assert.deepEqual(stepOnceFSA("0", machine.getStartState().name, machine), step);
+    }
+  });
+
   it("ignores changes to the arrays passed to createFSA", function () {
     const states = ["a", "b"];
     const alphabet = ["0"];
@@ -125,7 +145,10 @@ describe("a built automaton", function () {
     assert.deepEqual(names(machine), ["a", "b"]);
     assert.deepEqual(machine.getAlphabet().sigma, ["0"]);
     assert.strictEqual(machine.getTFunc().size, 2);
-    assert.deepEqual([...machine.getAcceptStates()].map(state => state.name), ["b"]);
+    assert.deepEqual(
+      [...machine.getAcceptStates()].map((state) => state.name),
+      ["b"]
+    );
   });
 
   it("leaves the alphabet passed to an NFA constructor without ε", function () {

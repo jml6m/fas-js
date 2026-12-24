@@ -1,6 +1,6 @@
+import { assert, expect } from "chai";
 import { ErrorCode } from "../src/constants/errors";
 import { createFSA, simulateFSA, stepOnceFSA } from "../src/modules";
-import { assert, expect } from "chai";
 
 describe("public input types (#543)", function () {
   const transition = { from: "a", to: "a", input: "0" };

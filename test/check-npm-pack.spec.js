@@ -1,8 +1,5 @@
 import { assert } from "chai";
-import {
-  parseTarballNameFromPackOutput,
-  validatePackEntries,
-} from "../scripts/check-npm-pack.mjs";
+import { parseTarballNameFromPackOutput, validatePackEntries } from "../scripts/check-npm-pack.mjs";
 
 describe("check-npm-pack", function () {
   describe("parseTarballNameFromPackOutput", function () {
@@ -21,10 +18,7 @@ describe("check-npm-pack", function () {
     });
 
     it("throws when no tarball filename is present", function () {
-      assert.throws(
-        () => parseTarballNameFromPackOutput("npm notice done\n"),
-        /did not report tarball name/
-      );
+      assert.throws(() => parseTarballNameFromPackOutput("npm notice done\n"), /did not report tarball name/);
     });
   });
 
@@ -45,10 +39,7 @@ describe("check-npm-pack", function () {
     });
 
     it("rejects forbidden lib files", function () {
-      assert.throws(
-        () => validatePackEntries([...validEntries, "package/lib/extra-bundle.js"]),
-        /forbidden lib path/
-      );
+      assert.throws(() => validatePackEntries([...validEntries, "package/lib/extra-bundle.js"]), /forbidden lib path/);
     });
 
     it("rejects missing required lib files", function () {

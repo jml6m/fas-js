@@ -1,10 +1,10 @@
-import type { FSA } from "../interfaces/FSA";
-import { State } from "../components/State";
 import { DFA, NFA } from "../automata";
-import { FSAUtils } from "../utils";
-import { ErrorCode } from "../constants/errors";
+import { State } from "../components/State";
 import { instanceOf, toSymbols } from "../globals/globals";
+import type { FSA } from "../interfaces/FSA";
+import { FSAUtils } from "../utils";
 import { requireString } from "../utils/requireString";
+import { resolveState, resolveStates } from "../utils/TransitionLookup";
 import { simulateDFA } from "./DFASimulators";
 import { simulateNFA } from "./NFASimulators";
 
@@ -18,12 +18,7 @@ function requireAutomaton(fsa: unknown): InstanceType<typeof DFA> {
  * `DFASimulators.ts` / `NFASimulators.ts` (locked). This file is an open dispatch
  * index for `simulateFSA` / `stepOnceFSA` — new automaton kinds wire in here.
  */
-export function simulateFSA(
-  w: string | string[],
-  fsa: FSA,
-  logging = false,
-  returnEndState = false
-): boolean | string | string[] {
+export function simulateFSA(w: string | string[], fsa: FSA, logging = false, returnEndState = false): boolean | string | string[] {
   const machine = requireAutomaton(fsa);
   if (typeof w !== "string" && !Array.isArray(w)) {
     if (logging) console.error("Input w was invalid type: %O", w);
@@ -42,12 +37,7 @@ export function simulateFSA(
   }
 }
 
-export function stepOnceFSA(
-  w: string,
-  qin: string | string[],
-  fsa: FSA,
-  logging = false
-): string | string[] {
+export function stepOnceFSA(w: string, qin: string | string[], fsa: FSA, logging = false): string | string[] {
   if (typeof w !== "string") {
     if (logging) console.error("Input w was invalid type: %O", w);
     throw new TypeError(String(w));
@@ -61,23 +51,7 @@ export function stepOnceFSA(
 
   // Step once
   if (logging) console.log("Input Processing Started");
-  let prevState: State | State[] = [];
-  if (typeof names === "string") {
-    for (const state of machine.getStates().values()) {
-      if (names === state.name) prevState = state;
-    }
-    if (Array.isArray(prevState) && prevState.length === 0)
-      throw new Error(ErrorCode.INVALID_STATE_NAME);
-  } else {
-    prevState = [];
-    const wanted = new Set(names);
-    for (const state of machine.getStates().values()) {
-      if (wanted.has(state.name)) prevState.push(state);
-    }
-    if (prevState.length !== names.length) {
-      throw new Error(ErrorCode.INVALID_STATE_NAME);
-    }
-  }
+  const prevState = typeof names === "string" ? resolveState(machine, names) : resolveStates(machine, names);
 
   let newState: State | State[];
   if (instanceOf(NFA, machine)) newState = [...(new FSAUtils(NFA).receiveInput(machine, w, prevState) as Set<State>)];

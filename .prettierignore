@@ -1,9 +1,13 @@
-# Markdown is owned by markdownlint (see .markdownlint-cli2.yaml), not prettier.
-**/*.md
+# Markdownlint owns Markdown.
+*.md
 
-# Build output / generated
+# Lockfile and build output.
+package-lock.json
 lib/
 dist/
+coverage/
 
-# Lockfile
-package-lock.json
+# Shared copies. Formatting them here would make this repo differ.
+scripts/check-encoding.mjs
+.github/workflows/pr-issue-link.yml
+.github/workflows/close-linked-issues.yml

@@ -19,13 +19,13 @@
  * Counts characters, not bytes.
  */
 
-import { existsSync, readFileSync } from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 
-export const LIMITS = { 'AGENTS.md': 9000, 'CLAUDE.md': 1500 };
-export const FORBIDDEN_FILENAMES = ['.cursorrules', 'GEMINI.md'];
-export const POINTER = '@AGENTS.md';
+export const LIMITS = { "AGENTS.md": 9000, "CLAUDE.md": 1500 };
+export const FORBIDDEN_FILENAMES = [".cursorrules", "GEMINI.md"];
+export const POINTER = "@AGENTS.md";
 export const AGENT_FILENAMES = Object.keys(LIMITS);
 
 /** Pure: true when character count exceeds the cap. */
@@ -35,7 +35,7 @@ export function exceedsCap(content, max) {
 
 /** Pure: CLAUDE.md must lead with the AGENTS.md import. */
 export function hasPointer(content) {
-  const firstLine = content.split('\n').find((l) => l.trim() !== '') ?? '';
+  const firstLine = content.split("\n").find((l) => l.trim() !== "") ?? "";
   return firstLine.trim() === POINTER;
 }
 
@@ -59,19 +59,19 @@ export function findForbiddenFiles(cwd = process.cwd(), deps = {}) {
  */
 export function checkFiles(files, deps = {}) {
   const cwd = deps.cwd ?? process.cwd();
-  const read = deps.readFile ?? ((f) => readFileSync(path.isAbsolute(f) ? f : path.join(cwd, f), 'utf8'));
+  const read = deps.readFile ?? ((f) => readFileSync(path.isAbsolute(f) ? f : path.join(cwd, f), "utf8"));
 
   const results = [];
   let ok = true;
   for (const file of files) {
     const base = path.basename(file);
-    const max = LIMITS[base] ?? LIMITS['AGENTS.md'];
+    const max = LIMITS[base] ?? LIMITS["AGENTS.md"];
     const content = read(file);
     const chars = content.length;
     let reason;
     if (exceedsCap(content, max)) {
-      reason = `${chars.toLocaleString('en-US')} characters, over the ${max.toLocaleString('en-US')}-character cap`;
-    } else if (base === 'CLAUDE.md' && !hasPointer(content)) {
+      reason = `${chars.toLocaleString("en-US")} characters, over the ${max.toLocaleString("en-US")}-character cap`;
+    } else if (base === "CLAUDE.md" && !hasPointer(content)) {
       reason = `must open with \`${POINTER}\` -- AGENTS.md is the single source`;
     }
     if (reason) ok = false;
@@ -85,17 +85,17 @@ export function runCheck({ cwd = process.cwd(), find = findAgentFiles, findForbi
   const { ok, results } = check(find(cwd), { cwd });
 
   const lines = results.map((r) =>
-    r.ok ? `ok    ${r.file}: ${r.chars.toLocaleString('en-US')} / ${r.max.toLocaleString('en-US')} characters` : `FAIL  ${r.file}: ${r.reason}`
+    r.ok ? `ok    ${r.file}: ${r.chars.toLocaleString("en-US")} / ${r.max.toLocaleString("en-US")} characters` : `FAIL  ${r.file}: ${r.reason}`
   );
   for (const f of forbidden) {
     lines.push(`FAIL  ${f}: forbidden -- AGENTS.md is the single agent-instruction source`);
   }
   // One write: a reader that closes the pipe early (`| head`) then cannot cause
   // an EPIPE on a second one.
-  process.stdout.write(`${lines.join('\n')}\n`);
+  process.stdout.write(`${lines.join("\n")}\n`);
 
   if (!ok || forbidden.length > 0) {
-    process.stderr.write('Over the cap: move detail into linked docs or the PR description, and keep these files dense.\n');
+    process.stderr.write("Over the cap: move detail into linked docs or the PR description, and keep these files dense.\n");
     process.exitCode = 1;
   }
 }

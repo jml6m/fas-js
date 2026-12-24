@@ -1,10 +1,11 @@
-import type { FSA } from "../interfaces/FSA";
-import { Alphabet } from "../components";
 import type { State, Transition } from "../components";
+import { Alphabet } from "../components";
 import { ErrorCode } from "../constants/errors";
 import { checkStateDuplicates, isSubsetOf } from "../globals/globals";
+import type { FSA } from "../interfaces/FSA";
 import { DFAUtils } from "../utils/DFAUtils";
 import { toDot } from "../utils/Digraph";
+import { compile } from "../utils/TransitionLookup";
 
 export class DFA implements FSA {
   // Primary FSA attributes
@@ -51,6 +52,8 @@ export class DFA implements FSA {
     // TFunc validations
     this.#tfunc = this.#utils.validateTFunc(this.#states, paths, tfunc, this.#alphabet);
     this.#seal();
+    // A subclass finishes its alphabet and transitions before super, so this sees the finished machine.
+    compile(this);
   }
 
   // The parts a caller can reach are frozen. Assigning to one cannot change the machine.
@@ -59,6 +62,8 @@ export class DFA implements FSA {
     for (const transition of this.#tfunc) Object.freeze(transition);
     Object.freeze(this.#alphabet.sigma);
     Object.freeze(this.#alphabet);
+    // The instance too, so a caller cannot replace a method with an own property.
+    Object.freeze(this);
   }
 
   /*

@@ -20,9 +20,7 @@ export const INTERNAL_EXPORT_DENYLIST = [
 export function assertExactPublicExports(api, label) {
   const keys = Object.keys(api).sort();
   if (JSON.stringify(keys) !== JSON.stringify([...PUBLIC_API_EXPORTS].sort())) {
-    throw new Error(
-      `${label}: expected exports [${PUBLIC_API_EXPORTS.join(", ")}], got [${keys.join(", ")}]`
-    );
+    throw new Error(`${label}: expected exports [${PUBLIC_API_EXPORTS.join(", ")}], got [${keys.join(", ")}]`);
   }
 }
 

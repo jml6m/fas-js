@@ -10,6 +10,7 @@ PR conventions) is in [CONTRIBUTING.md](CONTRIBUTING.md). Keep this file under 9
 npm ci
 npm run typecheck    # tsc --noEmit
 npm run lint         # ESLint src/, then the UTF-8 and LF check (lint:encoding)
+npm run format       # Prettier; format:check is the CI check
 npm run docs:lint    # markdownlint
 npm run docs:agent-length  # AGENTS/CLAUDE char cap
 npm run build        # tsup → lib/
@@ -20,8 +21,8 @@ npm run audit:ci     # known high and critical advisories
 
 - **`npm test` is the library gate.** It runs, in order: `check:package-scripts`, `typecheck`, `lint`,
   `build`, `check:security` (guard-test pairing, public API, npm pack), then Mocha with coverage. CI
-  runs it on every supported Node version, and a release runs it again. The audit, the dead-code
-  check and the docs checks run beside it.
+  runs it on every supported Node version, and a release runs it again. The format check, the
+  audit, the dead-code check and the docs checks run beside it.
 - The Node version for development, CI and releases is set in [`.nvmrc`](.nvmrc) (`nvm use` and
   `fnm use` read it). Workflows read that file and state no version of their own, except the list of
   tested versions in `ci.yml`.

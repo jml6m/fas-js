@@ -41,13 +41,10 @@ export function duplicates(dict: Record<string, number>): string[] {
 }
 
 // Equality function for Arrays containing primitive typed values
-export function compare(
-  a1: Array<string | number | boolean>,
-  a2: Array<string | number | boolean>
-): boolean {
+export function compare(a1: Array<string | number | boolean>, a2: Array<string | number | boolean>): boolean {
   const s1 = new Set(a1);
   const s2 = new Set(a2);
-  return s1.size === s2.size && [...s1].every(v => s2.has(v));
+  return s1.size === s2.size && [...s1].every((v) => s2.has(v));
 }
 
 // Check for duplicate keys in a Set<State> input
@@ -69,18 +66,13 @@ function getConstructorName(obj: object): string | undefined {
   try {
     const prototype = Object.getPrototypeOf(obj) as { constructor?: unknown } | null;
     const ctor = prototype?.constructor;
-    return typeof ctor === "function" && typeof ctor.name === "string" && ctor.name.length > 0
-      ? ctor.name
-      : undefined;
+    return typeof ctor === "function" && typeof ctor.name === "string" && ctor.name.length > 0 ? ctor.name : undefined;
   } catch {
     return undefined;
   }
 }
 
-export function instanceOf<T extends object, A extends unknown[]>(
-  ctor: abstract new (...args: A) => T,
-  obj: unknown
-): obj is T {
+export function instanceOf<T extends object, A extends unknown[]>(ctor: abstract new (...args: A) => T, obj: unknown): obj is T {
   if (obj == null || (typeof obj !== "object" && typeof obj !== "function")) return false;
 
   try {

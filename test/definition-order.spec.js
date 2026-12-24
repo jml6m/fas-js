@@ -44,7 +44,7 @@ describe("toDefinition() on a machine declared out of order", function () {
 
   it("keeps only the ε-transition that was declared", function () {
     assert.deepEqual(
-      definition.transitions.filter(transition => transition.input === ""),
+      definition.transitions.filter((transition) => transition.input === ""),
       [{ from: "q1", to: "q2", input: "" }]
     );
   });
@@ -75,7 +75,7 @@ describe("toDefinition() on a DFA", function () {
       { from: "q1", to: "q0", input: "b" },
     ]);
     assert.deepEqual(
-      definition.transitions.filter(transition => transition.input === ""),
+      definition.transitions.filter((transition) => transition.input === ""),
       []
     );
   });

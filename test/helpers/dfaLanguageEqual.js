@@ -5,21 +5,21 @@
  * Marks state pairs (p, q) distinguishable by some input string. Two DFAs
  * recognize the same language iff their start states are not distinguishable.
  */
-import { stepOnceFSA } from "../../src/modules";
 import { ErrorCode } from "../../src/constants/errors";
+import { stepOnceFSA } from "../../src/modules";
 
 function stateNames(fsa) {
-  return [...fsa.getStates()].map(state => state.name).sort();
+  return [...fsa.getStates()].map((state) => state.name).sort();
 }
 
 function isAccept(fsa, stateName) {
-  return [...fsa.getAcceptStates()].some(state => state.name === stateName);
+  return [...fsa.getAcceptStates()].some((state) => state.name === stateName);
 }
 
 function alphabetSymbols(fsa) {
   return fsa
     .getAlphabet()
-    .sigma.filter(symbol => symbol !== "")
+    .sigma.filter((symbol) => symbol !== "")
     .sort();
 }
 
@@ -75,9 +75,7 @@ export function dfaLanguagesEqual(leftFsa, rightFsa) {
 
   const leftStates = [...stateNames(leftFsa), deadSink(leftFsa)];
   const rightStates = [...stateNames(rightFsa), deadSink(rightFsa)];
-  const alphabet = [
-    ...new Set([...alphabetSymbols(leftFsa), ...alphabetSymbols(rightFsa)]),
-  ].sort();
+  const alphabet = [...new Set([...alphabetSymbols(leftFsa), ...alphabetSymbols(rightFsa)])].sort();
 
   const marked = new Set();
 

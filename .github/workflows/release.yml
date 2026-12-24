@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       dry_run:
-        description: 'Dry run: run every check, write nothing'
+        description: "Dry run: run every check, write nothing"
         type: boolean
         default: true
 

@@ -24,7 +24,8 @@ function stepsWithTheirOwnVersion(text) {
     });
 }
 
-const setupStep = (...lines) => ["    steps:", "      - uses: actions/setup-node@abc # v7", "        with:", ...lines.map((l) => `          ${l}`), "      - run: npm ci", ""].join("\n");
+const setupStep = (...lines) =>
+  ["    steps:", "      - uses: actions/setup-node@abc # v7", "        with:", ...lines.map((l) => `          ${l}`), "      - run: npm ci", ""].join("\n");
 
 describe("the Node version", function () {
   const development = Number(read(".nvmrc"));

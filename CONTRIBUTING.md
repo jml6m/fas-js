@@ -28,6 +28,7 @@ read it.
 ```bash
 npm ci
 npm test            # the full chain: typecheck, lint, build, guard checks, tests with coverage
+npm run format      # Prettier; CI fails on an unformatted file
 npm run docs:lint   # markdownlint, if you touched Markdown
 ```
 

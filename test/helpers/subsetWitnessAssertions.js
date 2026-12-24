@@ -5,11 +5,11 @@
 import { assert } from "chai";
 
 function stateNames(fsa) {
-  return new Set([...fsa.getStates()].map(state => state.name));
+  return new Set([...fsa.getStates()].map((state) => state.name));
 }
 
 function acceptNames(fsa) {
-  return new Set([...fsa.getAcceptStates()].map(state => state.name));
+  return new Set([...fsa.getAcceptStates()].map((state) => state.name));
 }
 
 function resolveState(fsa, name) {
@@ -92,11 +92,7 @@ export function assertSubsetStructuralWitness(nfa, result) {
 
   // L2: start state witness is E({q0})
   const expectedStart = epsilonClosureNames([start], nfa);
-  assert.deepEqual(
-    subsetOf.get(definition.start),
-    expectedStart,
-    "start DFA state must be ε-closure of {q0}"
-  );
+  assert.deepEqual(subsetOf.get(definition.start), expectedStart, "start DFA state must be ε-closure of {q0}");
 
   // L3: each transition follows δ'(R, a) = E(⋃ δ(r, a))
   for (const transition of definition.transitions) {
@@ -104,16 +100,12 @@ export function assertSubsetStructuralWitness(nfa, result) {
     assert.isDefined(fromSubset, `transition from ${transition.from}`);
     const expectedTarget = deltaPrime(fromSubset, transition.input, nfa);
     const actualTarget = subsetOf.get(transition.to);
-    assert.deepEqual(
-      actualTarget,
-      expectedTarget,
-      `δ'(${transition.from}, ${transition.input})`
-    );
+    assert.deepEqual(actualTarget, expectedTarget, `δ'(${transition.from}, ${transition.input})`);
   }
 
   // L4: accept states are exactly subsets intersecting F
   const expectedAccepts = [...subsetOf.entries()]
-    .filter(([, subset]) => subset.some(name => f.has(name)))
+    .filter(([, subset]) => subset.some((name) => f.has(name)))
     .map(([name]) => name)
     .sort();
 
@@ -125,10 +117,6 @@ export function assertAcceptanceSmoke(nfaLang, words) {
   assert.equal(dfaLang.getAutomaton().getType(), "DFA");
 
   for (const word of words) {
-    assert.equal(
-      nfaLang.contains(word),
-      dfaLang.contains(word),
-      `smoke agreement for "${word}"`
-    );
+    assert.equal(nfaLang.contains(word), dfaLang.contains(word), `smoke agreement for "${word}"`);
   }
 }

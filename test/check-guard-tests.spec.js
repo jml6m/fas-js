@@ -2,7 +2,7 @@
  * Unit tests for scripts/check-guard-tests.mjs (the guard-test completeness gate).
  */
 import { assert } from "chai";
-import { guardStem, findUntestedGuards, runCheck } from "../scripts/check-guard-tests.mjs";
+import { findUntestedGuards, guardStem, runCheck } from "../scripts/check-guard-tests.mjs";
 
 describe("check-guard-tests", function () {
   describe("guardStem", function () {
@@ -59,39 +59,45 @@ describe("check-guard-tests", function () {
       const errors = [];
       let exitCode = null;
       return {
-        log: m => logs.push(m),
-        error: m => errors.push(m),
-        exit: c => { exitCode = c; },
-        get logs() { return logs; },
-        get errors() { return errors; },
-        get exitCode() { return exitCode; },
+        log: (m) => logs.push(m),
+        error: (m) => errors.push(m),
+        exit: (c) => {
+          exitCode = c;
+        },
+        get logs() {
+          return logs;
+        },
+        get errors() {
+          return errors;
+        },
+        get exitCode() {
+          return exitCode;
+        },
       };
     }
 
     it("exits 0 when all guards are tested (injected dirs)", function () {
       const cap = makeCapture();
       runCheck({
-        readDir: dir =>
-          dir.endsWith("scripts") ? ["check-a.mjs", "postbuild.mjs"] : ["check-a.spec.js"],
+        readDir: (dir) => (dir.endsWith("scripts") ? ["check-a.mjs", "postbuild.mjs"] : ["check-a.spec.js"]),
         log: cap.log,
         error: cap.error,
         exit: cap.exit,
       });
       assert.equal(cap.exitCode, 0);
-      assert.isTrue(cap.logs.some(l => l.includes("[check-guard-tests] OK")));
+      assert.isTrue(cap.logs.some((l) => l.includes("[check-guard-tests] OK")));
     });
 
     it("exits 1 and names the untested guard", function () {
       const cap = makeCapture();
       runCheck({
-        readDir: dir =>
-          dir.endsWith("scripts") ? ["check-a.mjs", "check-b.mjs"] : ["check-a.spec.js"],
+        readDir: (dir) => (dir.endsWith("scripts") ? ["check-a.mjs", "check-b.mjs"] : ["check-a.spec.js"]),
         log: cap.log,
         error: cap.error,
         exit: cap.exit,
       });
       assert.equal(cap.exitCode, 1);
-      assert.isTrue(cap.errors.some(e => e.includes("check-b")));
+      assert.isTrue(cap.errors.some((e) => e.includes("check-b")));
     });
 
     it("passes against the real scripts/ and test/ directories", function () {

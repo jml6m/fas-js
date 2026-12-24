@@ -1,0 +1,70 @@
+name: Close Linked Issues
+
+# A merged pull request closes the issues it names on a line starting with Closes, Fixes or
+# Resolves #N, whichever branch it merges into. GitHub does this by itself only on the default
+# branch. "Relates to #N" leaves the issue open. A pull request closed without merging closes
+# nothing. A re-run leaves an issue open when this pull request already commented
+# "Closed by #<this pull request>". A later pull request that names the issue can close it.
+# Dependabot is skipped: its descriptions quote upstream release notes, where a line like
+# "Fixes #12" refers to another repository's issue.
+on:
+  pull_request:
+    types: [closed]
+
+permissions:
+  contents: read
+
+jobs:
+  close-linked-issues:
+    if: github.event.pull_request.merged == true && github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            const refRegex = /^\s*(?:close[sd]?|fix(?:es|ed)?|resolve[sd]?)\s+#(\d+)\b/gim;
+            const refs = [...new Set([...(pr.body || '').matchAll(refRegex)].map((m) => Number(m[1])))];
+            if (refs.length === 0) {
+              core.info('This pull request closes no issues.');
+              return;
+            }
+
+            // The merge is done, so a failure here only warns. The usual cause is the read-only
+            // token of a pull request from a fork. The comment is the record that this pull request
+            // already closed the issue: a re-run leaves a reopened issue open.
+            const marker = `Closed by #${pr.number}`;
+            for (const number of refs) {
+              try {
+                const { data: issue } = await github.rest.issues.get({ ...context.repo, issue_number: number });
+                if (issue.pull_request) {
+                  core.info(`#${number} is a pull request; skipped.`);
+                  continue;
+                }
+                if (issue.state === 'closed') {
+                  core.info(`#${number} is already closed.`);
+                  continue;
+                }
+                const comments = await github.paginate(github.rest.issues.listComments, {
+                  ...context.repo,
+                  issue_number: number,
+                  per_page: 100,
+                });
+                if (comments.some((comment) => (comment.body ?? '').trim() === marker)) {
+                  core.info(`#${number} was already closed by this pull request; left open.`);
+                  continue;
+                }
+                await github.rest.issues.update({ ...context.repo, issue_number: number, state: 'closed', state_reason: 'completed' });
+                core.info(`Closed #${number}.`);
+              } catch (error) {
+                core.warning(`#${number} is not closed (${error.status ?? error.message}). Close it by hand.`);
+                continue;
+              }
+              try {
+                await github.rest.issues.createComment({ ...context.repo, issue_number: number, body: marker });
+              } catch (error) {
+                core.warning(`#${number} is closed, but the comment naming #${pr.number} failed (${error.status ?? error.message}).`);
+              }
+            }
