@@ -161,7 +161,7 @@ const CONSTANTS_SAMPLES = [
     rules: [RESTRICTED_SYNTAX],
   },
   { name: "a class", code: "// A thing\nexport class Thing {}\n", rules: [RESTRICTED_SYNTAX] },
-  { name: "an import of a package", code: 'import path from "node:path";\n// Separator\nexport const SEP = path.sep;\n', rules: [RESTRICTED_SYNTAX] },
+  { name: "an import of a package", code: 'import ts from "typescript";\n// Compiler version\nexport const VERSION = ts.version;\n', rules: [RESTRICTED_SYNTAX] },
 ];
 
 describe("ESLint: constant values live in src/constants/", function () {

@@ -17,6 +17,10 @@ which read the types the compiler works out. On top of them:
   (`const isBlank: Check = (text) => ...`).
 - **An exported function or method states its return type**, so that what a module promises does
   not change when its body does.
+- **`src/` uses the globals of the JavaScript language and `console`, no others.** `process`, `Buffer`,
+  `window`, `document`, `setTimeout` and `URL` exist only in some of the environments the library
+  works in, so none of them compiles. The language version is `lib` in `tsconfig.json`, and
+  [`src/environment.d.ts`](src/environment.d.ts) declares the part of `console` that is used.
 - **`===` and `!==`**, except against `null`, where `== null` covers `undefined` as well.
 - **`T[]` for a simple element type** (`string[]`, `State[]`), **`Array<T>` for anything longer**
   (`Array<string | number>`).

@@ -5,11 +5,9 @@
  * one run of the compiler.
  */
 import { assert } from "chai";
-import path from "node:path";
-import ts from "typescript";
 
-const ROOT = path.resolve(import.meta.dirname, "..");
-const SAMPLE_FOLDER = path.join(ROOT, "src", "utils");
+import { compilerOptions, compileSamples } from "./helpers/compileSamples.js";
+
 const IMPORT = 'import { ErrorCode } from "../constants/errors";\n';
 
 // TypeScript's own numbers for the diagnostics expected below
@@ -36,40 +34,12 @@ const SAMPLES = {
   anEnum: ["export enum Level { Low, High }\n", [NOT_ERASABLE]],
 };
 
-const sampleFile = (name) => path.join(SAMPLE_FOLDER, `CatalogSample_${name}.ts`);
-
-function compilerOptions() {
-  const { config } = ts.readConfigFile(path.join(ROOT, "tsconfig.json"), ts.sys.readFile);
-  return ts.parseJsonConfigFileContent(config, ts.sys, ROOT).options;
-}
-
-// One program over every sample; returns name -> diagnostic numbers
-function compileSamples() {
-  const sources = new Map(Object.entries(SAMPLES).map(([name, [code]]) => [sampleFile(name), code]));
-  const options = { ...compilerOptions(), noEmit: true };
-  const host = ts.createCompilerHost(options);
-  const readSource = host.getSourceFile.bind(host);
-  const exists = host.fileExists.bind(host);
-  host.getSourceFile = (fileName, languageVersion, ...rest) => {
-    const code = sources.get(path.resolve(fileName));
-    return code === undefined ? readSource(fileName, languageVersion, ...rest) : ts.createSourceFile(fileName, code, languageVersion, true);
-  };
-  host.fileExists = (fileName) => sources.has(path.resolve(fileName)) || exists(fileName);
-
-  const program = ts.createProgram([...sources.keys()], options, host);
-  const found = {};
-  for (const name of Object.keys(SAMPLES)) {
-    found[name] = ts.getPreEmitDiagnostics(program, program.getSourceFile(sampleFile(name))).map((diagnostic) => diagnostic.code);
-  }
-  return found;
-}
-
 describe("The error catalog's type", function () {
   let found;
 
   before(function () {
     this.timeout(120000);
-    found = compileSamples();
+    found = compileSamples(Object.fromEntries(Object.entries(SAMPLES).map(([name, [code]]) => [name, code])));
   });
 
   const expectSample = (name) => assert.deepEqual(found[name], SAMPLES[name][1]);
