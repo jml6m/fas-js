@@ -52,8 +52,8 @@ jobs:
                 'This PR does not link an issue.',
                 '',
                 'Add a line to the PR description starting with one of:',
-                '  Relates to #123   (default - does not auto-close)',
-                '  Closes #123 / Fixes #123 / Resolves #123',
+                '  Closes #123 / Fixes #123 / Resolves #123   (the issue closes when this merges)',
+                '  Relates to #123   (the issue stays open)',
                 '',
                 'The line must START with the keyword. "part of #123" in prose does not count.',
               ]);
