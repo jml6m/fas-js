@@ -50,6 +50,18 @@ describe("check-package-scripts", function () {
     assert.isFalse(isPackageJsonValid(tampered));
   });
 
+  it("detects a tampered check:published-imports script", function () {
+    const tampered = JSON.parse(JSON.stringify(REAL_PKG));
+    tampered.scripts["check:published-imports"] = "echo ok";
+    assert.isFalse(isPackageJsonValid(tampered));
+  });
+
+  it("detects a tampered health:circular script", function () {
+    const tampered = JSON.parse(JSON.stringify(REAL_PKG));
+    tampered.scripts["health:circular"] = "echo ok";
+    assert.isFalse(isPackageJsonValid(tampered));
+  });
+
   it("detects a tampered check:security script", function () {
     const tampered = JSON.parse(JSON.stringify(REAL_PKG));
     tampered.scripts["check:security"] = "echo ok";
