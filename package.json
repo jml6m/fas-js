@@ -53,7 +53,8 @@
   ],
   "scripts": {
     "audit:ci": "npm audit --audit-level=high",
-    "audit:imports": "node -e \"fs.mkdirSync('reports', { recursive: true })\" && depcruise --config .dependency-cruiser.audit.cjs --output-type err src test scripts eslint-rules eslint.config.js tsup.config.ts && depcruise --config .dependency-cruiser.audit.cjs --output-type err-html --output-to reports/imports.html src test scripts eslint-rules eslint.config.js tsup.config.ts",
+    "audit:imports": "npm run audit:imports:print && node -e \"fs.mkdirSync('reports', { recursive: true })\" && npm run audit:imports:print -- --output-type err-html --output-to reports/imports.html",
+    "audit:imports:print": "depcruise --config .dependency-cruiser.audit.cjs src test scripts eslint-rules eslint.config.js tsup.config.ts",
     "prebuild": "node scripts/prebuild.mjs",
     "build": "tsup",
     "postbuild": "node scripts/postbuild.mjs",

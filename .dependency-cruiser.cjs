@@ -17,7 +17,7 @@ module.exports = {
     },
     {
       name: "src-imports-only-src",
-      comment: "The library has no runtime dependencies and runs in a browser: no package and no Node built-in.",
+      comment: "The library has no runtime dependencies and works in Node.js, browsers and any other JavaScript environment: no package and no Node built-in.",
       severity: "error",
       from: { path: "^src/" },
       to: { pathNot: "^src/" },
