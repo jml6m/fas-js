@@ -11,3 +11,9 @@ Use GitHub's private vulnerability reporting:
 - Affected version (npm version or commit SHA) and install method
 - Steps to reproduce, with a minimal proof of concept if possible
 - Impact and any suggested fix
+
+## Dependency advisories
+
+fas-js has no runtime dependencies. A published advisory that affects only its development tools
+needs no private report. [CONTRIBUTING.md](CONTRIBUTING.md#dependency-advisories) says how those
+are handled.
