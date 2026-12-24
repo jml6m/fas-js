@@ -70,7 +70,7 @@ A **Deterministic Finite Automaton (DFA)** has exactly one transition for each s
 
 ## Creation
 
-This library offers one method for creating an FSA. The parameters correspond to the definition above:
+This library offers one method for creating an FSA. The parameters correspond to the definition above, and an input that breaks one of the rules below throws an error:
 
 **createFSA**(Q: string[], Σ: string | string[], δ: Object[], q0: string, F: string[]): FSA [<>](https://github.com/jml6m/fas-js/blob/HEAD/src/utils/FSAUtils.ts "Source")
 
@@ -160,7 +160,9 @@ When `returnEndState` is set, a DFA returns the state it ended in. An NFA that a
 
 **stepOnceFSA**(w: string, qin: string | string[], fsa: FSA, logging: boolean = false) [<>](https://github.com/jml6m/fas-js/blob/HEAD/src/engine/Simulators.ts "Source")
 
-Returns the destination state(s), based on input symbol `w` and input state `qin`, as defined by δ of `fsa`. `w` must match a symbol from the alphabet defined in `fsa`. On an NFA, `w` can also be the empty string, which returns the ε-closure of `qin`. `qin` must be a state in Q. Use this function if you'd like to iterate through an input string step-by-step.
+Returns the destination state(s), based on input symbol `w` and input state `qin`, as defined by δ of `fsa`. `w` must match a symbol from the alphabet defined in `fsa`. `qin` must be a state in Q, or an array of them on an NFA. Use this function if you'd like to iterate through an input string step-by-step.
+
+On an NFA, `w` can also be the empty string, which returns the ε-closure of `qin`: those states and every state their ε-transitions lead to. An NFA starts in the ε-closure of its start state, so begin with `stepOnceFSA("", start, nfa)`. Without that step, an empty input would be checked against the start state alone. After the last symbol, the input is accepted if any of the returned states is an accept state. A DFA has no ε-transitions, so there the empty string throws an error.
 
 <sub>Note: In both functions above, a third `logging` parameter is available (defaults to false) which will print useful messages to the console as the simulator processes the input string. This can be used for debugging purposes or server-side logs. It is recommended to leave it defaulted to false for browser applications.</sub>
 
@@ -194,6 +196,17 @@ for (const symbol of "01101") {
 }
 // Now, check for acceptance
 if(accepts.indexOf(inputState) !== -1)
+    console.log("Accepted!");
+else
+    console.log("Rejected!");
+
+// Step through an input string on an NFA, beginning with its ε-transitions
+let activeStates = stepOnceFSA("", start, nfa);
+for (const symbol of "011") {
+    activeStates = stepOnceFSA(symbol, activeStates, nfa);
+}
+// Now, check every active state for acceptance
+if(activeStates.some((state) => accepts2.includes(state)))
     console.log("Accepted!");
 else
     console.log("Rejected!");
