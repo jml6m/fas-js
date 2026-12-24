@@ -22,8 +22,7 @@ Use the templates under [`.github/ISSUE_TEMPLATE/`](.github/ISSUE_TEMPLATE/). Ta
 
 ## Local gates
 
-Use the Node version in [`.nvmrc`](.nvmrc), the one CI and releases run on: `nvm use` and `fnm use`
-read it.
+Use the Node version in [`.nvmrc`](.nvmrc)
 
 ```bash
 npm ci
