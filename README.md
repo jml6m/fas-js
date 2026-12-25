@@ -168,62 +168,45 @@ On an NFA, `w` can also be the empty string, which returns the ε-closure of `qi
 
 ### Examples
 
-Both simulators require an FSA object created with createFSA(). Here we will use the FSAs created in [Functions](#functions) above.
+These use the `dfa` and `nfa` created in [Inputs](#inputs).
 
 ```javascript
-// DFA Simulations
-simulateFSA("0", dfa); // returns true
-simulateFSA("01", dfa); // returns false
-simulateFSA("", dfa); // returns true
-simulateFSA("011", dfa, false, true); // returnEndState enabled, returns "q2"
+// DFA
+simulateFSA("", dfa); // true
+simulateFSA("0", dfa); // true
+simulateFSA("01", dfa); // false
+simulateFSA("011", dfa, false, true); // returnEndState: "q2"
+stepOnceFSA("1", "q1", dfa); // "q2"
 
-stepOnceFSA("0", "q1", dfa); // returns "q1"
-stepOnceFSA("1", "q1", dfa); // returns "q2"
+// NFA
+simulateFSA("01", nfa); // true
+simulateFSA("0100", nfa); // false
+simulateFSA("011", nfa, false, true); // returnEndState: ["q3", "q4"]
+stepOnceFSA("1", "q1", nfa); // ["q1", "q2", "q3"]
+stepOnceFSA("0", ["q1", "q2", "q3"], nfa); // ["q1", "q3"]
 
-// NFA Simulations
-simulateFSA("0", nfa); // returns false
-simulateFSA("01", nfa); // returns true
-simulateFSA("0100", nfa); // returns false
-simulateFSA("011", nfa, false, true); // returnEndState enabled, returns ["q3", "q4"]
+// Step a DFA through a string
+const endState = [..."011"].reduce((state, symbol) => stepOnceFSA(symbol, state, dfa), start); // "q2"
+accepts.includes(endState); // false
 
-stepOnceFSA("1", "q1", nfa); // returns ["q1", "q2", "q3"]
-stepOnceFSA("0", ["q1","q2","q3"], nfa); // returns ["q1", "q3"]
+// Step an NFA through a string, beginning with its ε-transitions
+const endStates = [..."011"].reduce(
+    (active, symbol) => stepOnceFSA(symbol, active, nfa),
+    stepOnceFSA("", start, nfa)
+); // ["q1", "q2", "q3", "q4"]
+endStates.some((state) => accepts2.includes(state)); // true
 
-// Step through an input string on a DFA
-let inputState = start;
-for (const symbol of "01101") {
-    inputState = stepOnceFSA(symbol, inputState, dfa);
-}
-// Now, check for acceptance
-if(accepts.indexOf(inputState) !== -1)
-    console.log("Accepted!");
-else
-    console.log("Rejected!");
-
-// Step through an input string on an NFA, beginning with its ε-transitions
-let activeStates = stepOnceFSA("", start, nfa);
-for (const symbol of "011") {
-    activeStates = stepOnceFSA(symbol, activeStates, nfa);
-}
-// Now, check every active state for acceptance
-if(activeStates.some((state) => accepts2.includes(state)))
-    console.log("Accepted!");
-else
-    console.log("Rejected!");
-
-// Alphabet can contain multi-character symbols
+// A symbol longer than one character is an array element
 const directions = createFSA(["q1", "q2"], ["down", "up"], [
     { from: "q1", to: "q1", input: "down" },
     { from: "q1", to: "q2", input: "up" },
     { from: "q2", to: "q1", input: "down" },
     { from: "q2", to: "q2", input: "up" }
 ], "q1", ["q2"]);
-
-simulateFSA(["down", "up"], directions); // returns true
-simulateFSA("up", directions); // throws error: a string is split, so it reads "u"
-
-stepOnceFSA("up", "q1", directions); // returns "q2"
-stepOnceFSA(["up"], "q1", directions); // throws error: an array is not a string
+simulateFSA(["down", "up"], directions); // true
+stepOnceFSA("up", "q1", directions); // "q2"
+simulateFSA("up", directions); // throws: a string is split, so it reads "u"
+stepOnceFSA(["up"], "q1", directions); // throws: it takes one symbol, not an array
 ```
 
 ## Demo
