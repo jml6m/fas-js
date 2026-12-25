@@ -52,8 +52,6 @@ HTML import:
 <script src="https://cdn.jsdelivr.net/npm/fas-js@latest/lib/bundle.js"></script>
 ```
 
-The library is published as ES2022 JavaScript, which current browsers run as it is. To support older browsers, compile it down in your own build.
-
 ## Background
 
 A finite automaton is a formally defined state machine, a concept that can then be expanded on to build more complex and powerful computational machines. I highly recommend the book "Introduction to the Theory of Computation" by Michael Sipser if you want to learn more about FSAs and related concepts.
