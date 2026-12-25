@@ -45,9 +45,7 @@ function reachableStates(tfunc: Set<Transition>, start: State): State[] {
   const order: State[] = [start];
   const seen = new Set<State>(order);
   const pending: Array<Iterator<State>> = [destinations(start)];
-  while (pending.length > 0) {
-    const current = pending[pending.length - 1];
-    if (current === undefined) break;
+  for (let current = pending.at(-1); current !== undefined; current = pending.at(-1)) {
     const next = current.next();
     if (next.done) {
       pending.pop();

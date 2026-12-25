@@ -355,8 +355,7 @@ export function epsilonClosure(machine: FSA, states: readonly State[]): State[] 
 
 export function resolveState(machine: FSA, name: string): State {
   const lookup = lookupFor(machine, machine.getType() === "NFA");
-  const named = lookup.byName.get(name);
-  const found = named?.[named.length - 1];
+  const found = lookup.byName.get(name)?.at(-1);
   if (found === undefined) throw new Error(ErrorCode.INVALID_STATE_NAME);
   return found;
 }
