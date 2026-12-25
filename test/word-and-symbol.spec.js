@@ -96,12 +96,12 @@ const show = (w) => (typeof w === "string" ? `"${w}"` : `[${w.map((symbol) => JS
 describe("a string", function () {
   // [w, alphabet, machine, the state simulateFSA ends in, the state stepOnceFSA returns]
   const CASES = [
-    ["", "single letters", LETTERS, "start", E009],
+    ["", "single letters", LETTERS, "start", "start"],
     ["a", "single letters", LETTERS, "a", "a"],
     ["c", "single letters", LETTERS, E009, E009],
     ["ba", "single letters", LETTERS, "b then a", E009],
     ["ac", "single letters", LETTERS, E009, E009],
-    ["", "long names", NAMES, "start", E009],
+    ["", "long names", NAMES, "start", "start"],
     ["ab", "long names", NAMES, E009, "ab"],
     ["abba", "long names", NAMES, E009, E009],
     ["ab", "a long name and its letters", MIXED, "a then b", "ab"],
@@ -126,6 +126,14 @@ describe("a string", function () {
     assert.sameMembers(stepOnceFSA("", "start", NFA), ["start", "closure"]);
   });
 
+  it("leaves a DFA in the state it is given when it is empty, whichever state that is", function () {
+    for (const state of ["start", "a", "b then a"]) {
+      assert.equal(stepOnceFSA("", state, LETTERS), state);
+      assert.equal(stepOnceFSA("", [state], LETTERS), state);
+    }
+    expect(() => stepOnceFSA("", "nowhere", LETTERS)).to.throw("E-003");
+  });
+
   it("is compared exactly: a composed and a decomposed letter are different symbols", function () {
     const composed = createFSA(["q"], ["\u00e9"], transitions([["q", "\u00e9", "q"]]), "q", []);
     const decomposed = createFSA(["q"], ["e\u0301"], transitions([["q", "e\u0301", "q"]]), "q", []);
@@ -148,8 +156,10 @@ describe("an array as the word of simulateFSA", function () {
     [["b", "a"], "single letters", LETTERS, "b then a"],
     [["ba"], "single letters", LETTERS, E009],
     [["a", "c"], "single letters", LETTERS, E009],
-    [[""], "single letters", LETTERS, E009],
-    [["a", "", "b"], "single letters", LETTERS, E009],
+    [[""], "single letters", LETTERS, "start"],
+    [["b", "", "a"], "single letters", LETTERS, "b then a"],
+    [["", "ab", ""], "long names", NAMES, "ab"],
+    [["", "c"], "single letters", LETTERS, E009],
     [[], "long names", NAMES, "start"],
     [["ab"], "long names", NAMES, "ab"],
     [["ab", "ba"], "long names", NAMES, "ab then ba"],

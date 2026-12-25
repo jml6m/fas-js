@@ -313,9 +313,11 @@ function findGroup(lookup: IntegerLookup, stateId: number, symbolId: number): nu
 
 export function dfaDestination(machine: FSA, state: State, symbol: string): State {
   const lookup = lookupFor(machine, false);
-  if (!lookup.symbols.has(symbol)) throw new Error(ErrorCode.INVALID_INPUT_CHAR);
+  if (symbol !== EMPTY_SYMBOL && !lookup.symbols.has(symbol)) throw new Error(ErrorCode.INVALID_INPUT_CHAR);
   const id = lookup.idOf.get(state);
   if (id === undefined) throw new Error(ErrorCode.INPUT_STATE_NOT_FOUND);
+  // The empty string reads nothing, and a DFA has no ε-transitions to follow
+  if (symbol === EMPTY_SYMBOL) return state;
   const symbolId = lookup.symbols.get(symbol);
   if (symbolId === undefined) throw new Error(ErrorCode.INVALID_INPUT_CHAR);
   const stored = at(lookup.next, id * lookup.symbolCount + symbolId);

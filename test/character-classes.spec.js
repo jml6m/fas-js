@@ -65,16 +65,14 @@ describe("a character class in both containers", function () {
   });
 
   describe("the empty string", function () {
-    it("is no symbols when it is the whole alphabet string", function () {
-      const fsa = createFSA(["q"], "", [], "q", ["q"]);
-      assert.deepEqual(fsa.getAlphabet().sigma, []);
-      assert.isTrue(simulateFSA("", fsa));
-      expect(() => stepOnceFSA("", "q", fsa)).to.throw("E-009");
+    it("is no symbols when it is the whole alphabet, as a string or as the only array element", function () {
+      expect(() => createFSA(["q"], "", [], "q", ["q"])).to.throw("E-014");
+      expect(() => onElement("")).to.throw("E-014");
     });
 
-    it("is the empty symbol on an NFA when it is one array element", function () {
-      const fsa = onElement("");
-      assert.deepEqual(fsa.getAlphabet().sigma, [""]);
+    it("is the empty symbol on an NFA when it is an array element next to a symbol", function () {
+      const fsa = createFSA(["q"], ["a", ""], [{ from: "q", to: "q", input: "" }], "q", ["q"]);
+      assert.deepEqual(fsa.getAlphabet().sigma, ["a", ""]);
       assert.deepEqual(stepOnceFSA("", "q", fsa), ["q"]);
       assert.isTrue(simulateFSA("", fsa));
     });
