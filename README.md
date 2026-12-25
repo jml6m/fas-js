@@ -83,7 +83,7 @@ const states = ["q1", "q2"];
 const states2 = ["q1", "q2", "q3", "q4"];
 ```
 
-**Σ** cannot be empty, and can be passed in as one string or a string array. Cannot contain duplicate symbols. For NFAs, you do not need to specify the empty string, it is implicitly added.
+**Σ** must contain at least one symbol, and can be passed in as one string or a string array. Cannot contain duplicate symbols. The empty string (ε) does not count as a symbol, and you do not need to list it for an NFA to have ε-transitions.
 
 ```javascript
 const alphabet = "01"; // ["0", "1"]
@@ -154,7 +154,7 @@ There are two simulation options available:
 
 **simulateFSA**(w: string | string[], fsa: FSA, logging: boolean = false, returnEndState: boolean = false) [<>](https://github.com/jml6m/fas-js/blob/HEAD/src/engine/Simulators.ts "Source")
 
-Runs the entire input `w` through the `fsa`. `w` must only contain symbols from the alphabet defined in `fsa`. By default, the function returns a boolean signifying whether `w` was accepted by the `fsa`. If `returnEndState` is set to true, the function will instead return the final state (string) or the final array of states (string[]), depending on whether `fsa` is a DFA or NFA.
+Runs the entire input `w` through the `fsa`. `w` must only contain symbols from the alphabet defined in `fsa`. It can be empty (`""` or `[]`), on a DFA and on an NFA. By default, the function returns a boolean signifying whether `w` was accepted by the `fsa`. If `returnEndState` is set to true, the function will instead return the final state (string) or the final array of states (string[]), depending on whether `fsa` is a DFA or NFA.
 
 When `returnEndState` is set, a DFA returns the state it ended in. An NFA that accepts `w` returns only the accept states it ended in; an NFA that rejects `w` returns every state it ended in, which may be an empty array. To get every active state at any point, step through the input with `stepOnceFSA`.
 
@@ -162,7 +162,7 @@ When `returnEndState` is set, a DFA returns the state it ended in. An NFA that a
 
 Returns the destination state(s), based on input symbol `w` and input state `qin`, as defined by δ of `fsa`. `w` must match a symbol from the alphabet defined in `fsa`. `qin` must be a state in Q, or an array of them on an NFA. Use this function if you'd like to iterate through an input string step-by-step.
 
-On an NFA, `w` can also be the empty string, which returns the ε-closure of `qin`: those states and every state their ε-transitions lead to. An NFA starts in the ε-closure of its start state, so begin with `stepOnceFSA("", start, nfa)`. Without that step, an empty input would be checked against the start state alone. After the last symbol, the input is accepted if any of the returned states is an accept state. A DFA has no ε-transitions, so there the empty string throws an error.
+On an NFA, `w` can also be the empty string. No symbol is read: the NFA only follows its ε-transitions, and the function returns `qin` together with every state they lead to. `stepOnceFSA("", start, nfa)` gives the states an NFA is in before it reads its first symbol. A DFA has no ε-transitions, so there the empty string throws an error.
 
 <sub>Note: In both functions above, a third `logging` parameter is available (defaults to false) which will print useful messages to the console as the simulator processes the input string. This can be used for debugging purposes or server-side logs. It is recommended to leave it defaulted to false for browser applications.</sub>
 
