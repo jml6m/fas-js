@@ -34,6 +34,12 @@ which read the types the compiler works out. On top of them:
 - **Types are imported in a statement of their own:** `import type { State } from "./State"`, and
   a module that gives both has two statements, one for its values and one for its types. Never
   `import { type State }`. The same for exports.
+- **A private member is written with `#`** (`#states`), not with the keyword `private`. The keyword is
+  checked by the compiler only: in the published JavaScript the member is an ordinary property that
+  any caller can list, read and change. An automaton is a value, so callers must not reach its
+  state. Some guides advise against `#` because of what it costs when it is compiled to an older
+  version of the language. Here it is not: `target` in [`tsconfig.json`](tsconfig.json) is ES2022,
+  which has it built in.
 - **A private field that is never assigned outside the constructor is `readonly`.** A field whose
   value does not depend on a constructor parameter is initialised where it is declared; one that
   does is declared with its type and assigned in the constructor.

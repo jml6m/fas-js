@@ -102,6 +102,16 @@ const REPORTED = [
     rules: [RESTRICTED_SYNTAX, RESTRICTED_SYNTAX],
   },
   {
+    name: "a field with the private keyword",
+    code: "export class Counter {\n  private readonly start = 1;\n\n  first(): number {\n    return this.start;\n  }\n}\n",
+    rules: [RESTRICTED_SYNTAX],
+  },
+  {
+    name: "a method with the private keyword",
+    code: "export class Counter {\n  first(): number {\n    return this.start();\n  }\n\n  private start(): number {\n    return 1;\n  }\n}\n",
+    rules: [RESTRICTED_SYNTAX],
+  },
+  {
     name: "a private field that only the constructor assigns, not marked readonly",
     code: "export class Counter {\n  #start: number;\n\n  constructor(start: number) {\n    this.#start = start;\n  }\n\n  start(): number {\n    return this.#start;\n  }\n}\n",
     rules: [READONLY],
@@ -179,6 +189,14 @@ const ALLOWED = [
   {
     name: "a private field that a method assigns",
     code: "export class Counter {\n  #count: number;\n\n  constructor(start: number) {\n    this.#count = start;\n  }\n\n  next(): number {\n    this.#count += 1;\n    return this.#count;\n  }\n}\n",
+  },
+  {
+    name: "a private method",
+    code: "export class Counter {\n  first(): number {\n    return this.#start();\n  }\n\n  #start(): number {\n    return 1;\n  }\n}\n",
+  },
+  {
+    name: "a private constructor, which has no # form",
+    code: "export class Registry {\n  readonly names = new Set<string>();\n\n  private constructor() {\n    this.names.clear();\n  }\n\n  static create(): Registry {\n    return new Registry();\n  }\n}\n",
   },
   {
     name: "a type and a value from one module, each in its own statement",
