@@ -2,7 +2,6 @@ lib/*
 !lib/.gitkeep
 node_modules/
 coverage/
-reports/
 # GitHub App private key (.pem) — never commit; provide via the APP_PRIVATE_KEY repo secret
 *.pem
 

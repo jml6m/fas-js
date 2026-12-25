@@ -83,7 +83,7 @@ const states = ["q1", "q2"];
 const states2 = ["q1", "q2", "q3", "q4"];
 ```
 
-**Σ** must contain at least one symbol, and can be passed in as one string or a string array. Cannot contain duplicate symbols. The empty string (ε) is automatically included, but does not count as a symbol.
+**Σ** must contain at least one symbol, and can be passed in as one string or a string array. Cannot contain duplicate symbols. For NFAs, the empty string (ε) is automatically included, but does not count as a symbol.
 
 ```javascript
 const alphabet = "01"; // ["0", "1"]
