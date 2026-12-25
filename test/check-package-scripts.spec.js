@@ -110,6 +110,26 @@ describe("check-package-scripts", function () {
     assert.isFalse(isPackageJsonValid(tampered));
   });
 
+  for (const field of ["dependencies", "peerDependencies", "optionalDependencies"]) {
+    it(`detects ${field}`, function () {
+      const tampered = { ...REAL_PKG, [field]: { chai: "^4.5.0" } };
+      assert.deepEqual(
+        validatePackageJson(tampered).map((failure) => failure.field),
+        [field]
+      );
+    });
+  }
+
+  for (const script of ["preinstall", "install", "postinstall"]) {
+    it(`detects a script that runs on install: ${script}`, function () {
+      const tampered = { ...REAL_PKG, scripts: { ...REAL_PKG.scripts, [script]: "node setup.js" } };
+      assert.deepEqual(
+        validatePackageJson(tampered).map((failure) => failure.field),
+        [`scripts.${script}`]
+      );
+    });
+  }
+
   it("check-package-scripts.mjs itself exits 0 against the real package.json", async function () {
     const { execFileSync } = await import("node:child_process");
     assert.doesNotThrow(() =>

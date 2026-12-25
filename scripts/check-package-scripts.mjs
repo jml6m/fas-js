@@ -21,6 +21,10 @@ export function normalizeStringSet(value) {
   return [...new Set(value)].sort();
 }
 
+// Whoever installs the package gets nothing else with it, and nothing runs on their machine
+const ABSENT_FIELDS = ["dependencies", "peerDependencies", "optionalDependencies"];
+const ABSENT_SCRIPTS = ["preinstall", "install", "postinstall"];
+
 const EXPECTED_FILES = normalizeStringSet(["lib/index.js", "lib/index.cjs", "lib/index.d.ts", "lib/index.d.cts", "lib/bundle.js"]);
 
 export function validatePackageJson(pkg) {
@@ -116,6 +120,8 @@ export function validatePackageJson(pkg) {
       actual: normalizeStringSet(pkg?.files),
       expected: EXPECTED_FILES,
     },
+    ...ABSENT_FIELDS.map((field) => ({ field, actual: pkg?.[field], expected: undefined })),
+    ...ABSENT_SCRIPTS.map((name) => ({ field: `scripts.${name}`, actual: pkg?.scripts?.[name], expected: undefined })),
   ];
 
   return checks.filter(({ actual, expected }) => {

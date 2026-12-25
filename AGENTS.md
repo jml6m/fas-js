@@ -17,8 +17,6 @@ npm run build        # tsup → lib/
 npm test             # the library gate, below
 npm run health:dead  # knip (unused files, exports, and types fatal; dependency warnings stay)
 npm run audit:ci     # known high and critical advisories
-npm run audit:imports  # every import, packages included: console and reports/imports.html; never fails
-                       # also on demand in GitHub Actions: the Import audit workflow
 ```
 
 - **`npm test` is the library gate.** It runs, in order: `check:package-scripts`, `typecheck`, `lint`,

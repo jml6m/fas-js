@@ -1,6 +1,6 @@
 /**
- * The dependency-cruiser configurations, against small projects written here. For the two that run
- * in `npm test`, each forbidden import has to fail and the allowed forms have to pass.
+ * The dependency-cruiser configurations, against small projects written here: each forbidden import
+ * has to fail and the allowed forms have to pass.
  */
 import { assert } from "chai";
 import { spawnSync } from "node:child_process";
@@ -106,21 +106,5 @@ describe("import checks", function () {
         assertFails(check({ [file]: text }), "published-files-import-nothing");
       });
     }
-  });
-
-  describe("the full audit", function () {
-    it("warns about this repository, only informs about packages, and never fails", function () {
-      const { failed, output } = cruise(".dependency-cruiser.audit.cjs", "test", {
-        "test/a.ts": 'import "./b";\nimport "some-package";\n',
-        "test/b.ts": 'import "./a";\n',
-        "node_modules/some-package/package.json": '{ "name": "some-package", "version": "1.0.0", "main": "index.js" }',
-        "node_modules/some-package/index.js": 'require("./other");\n',
-        "node_modules/some-package/other.js": 'require("./index");\n',
-      });
-      assert.isFalse(failed, output);
-      assert.include(output, "warn no-circular: test/");
-      assert.include(output, "info no-circular-in-a-package: node_modules/some-package/");
-      assert.include(output, "(0 errors, 1 warnings)");
-    });
   });
 });
