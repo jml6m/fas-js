@@ -57,6 +57,12 @@ describe("a built automaton", function () {
         assert.isAbove(machine.getTFunc().size, 0);
       });
 
+      it("shows a caller none of its state", function () {
+        const machine = build();
+        assert.deepEqual(Reflect.ownKeys(machine), []);
+        assert.strictEqual(JSON.stringify(machine), "{}");
+      });
+
       it("returns a new set on each call, with the same states", function () {
         const machine = build();
         const first = machine.getStates();
