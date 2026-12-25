@@ -35,6 +35,11 @@ const SOURCE_FORM = [
     selector: ":matches(ImportSpecifier[importKind='type'], ExportSpecifier[exportKind='type'])",
     message: "Types are imported and exported in a statement of their own: `import type { A }`, not `import { type A }`.",
   },
+  {
+    // A constructor has no # form
+    selector: "[accessibility='private']:not([kind='constructor'])",
+    message: "A private member is written with #, not `private`: only the compiler checks `private`, so a JavaScript caller can read and change it.",
+  },
 ];
 
 // Values that mean nothing by themselves. The empty string is not one of them here: it is the ε symbol.
