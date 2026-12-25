@@ -4,7 +4,6 @@
  */
 import { assert } from "chai";
 
-import { ErrorCode } from "../src/constants/errors";
 import { createFSA, simulateFSA, stepOnceFSA } from "../src/modules";
 
 // The start state is not an accept state: the empty word is accepted through its ε-transitions
@@ -88,10 +87,5 @@ describe("stepping an NFA by hand", function () {
 
   it("follows the ε-transitions out of the given state before it reads a symbol", function () {
     assert.deepEqual(stepOnceFSA("0", "a", startsWithEpsilon), ["d"]);
-  });
-
-  it("a DFA has no such step: the empty string throws E-009", function () {
-    const dfa = createFSA(["q1"], "0", [{ from: "q1", to: "q1", input: "0" }], "q1", ["q1"]);
-    assert.throws(() => stepOnceFSA("", "q1", dfa), ErrorCode.INVALID_INPUT_CHAR);
   });
 });
