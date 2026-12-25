@@ -162,7 +162,7 @@ When `returnEndState` is set, a DFA returns the state it ended in. An NFA that a
 
 Returns the destination state(s), based on input symbol `w` and input state `qin`, as defined by δ of `fsa`. `w` must match a symbol from the alphabet defined in `fsa`. `qin` must be a state in Q, or an array of them on an NFA. Use this function if you'd like to iterate through an input string step-by-step.
 
-On an NFA, `w` can also be the empty string. No symbol is read: the NFA only follows its ε-transitions, and the function returns `qin` together with every state they lead to. `stepOnceFSA("", start, nfa)` gives the states an NFA is in before it reads its first symbol. A DFA has no ε-transitions, so there the empty string throws an error.
+On an NFA, `w` can also be the empty string: no symbol is read, and only ε-transitions are followed. You don't need this to run a string, since a step on a symbol follows the ε-transitions before and after it.
 
 <sub>Note: In both functions above, a third `logging` parameter is available (defaults to false) which will print useful messages to the console as the simulator processes the input string. This can be used for debugging purposes or server-side logs. It is recommended to leave it defaulted to false for browser applications.</sub>
 
@@ -192,8 +192,8 @@ for (const symbol of "011") {
 }
 accepts.includes(state); // false, state is "q2"
 
-// Step an NFA through a string, beginning with its ε-transitions
-let active = stepOnceFSA("", start, nfa);
+// Step an NFA through a string
+let active = start;
 for (const symbol of "011") {
     active = stepOnceFSA(symbol, active, nfa);
 }
@@ -223,10 +223,7 @@ The two loops above can also be written as one expression each:
 ```javascript
 const endState = [..."011"].reduce((state, symbol) => stepOnceFSA(symbol, state, dfa), start); // "q2"
 
-const endStates = [..."011"].reduce(
-    (active, symbol) => stepOnceFSA(symbol, active, nfa),
-    stepOnceFSA("", start, nfa)
-); // ["q1", "q2", "q3", "q4"]
+const endStates = [..."011"].reduce((active, symbol) => stepOnceFSA(symbol, active, nfa), start); // ["q1", "q2", "q3", "q4"]
 ```
 
 ## Demo

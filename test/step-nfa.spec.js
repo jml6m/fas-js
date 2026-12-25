@@ -1,6 +1,6 @@
 /**
- * Stepping an NFA by hand, the way the README describes it: the first step reads the empty string,
- * and the word is accepted when any active state after the last symbol is an accept state.
+ * Stepping an NFA by hand. A step on the empty string first shows the states before any symbol is
+ * read. The word is accepted when any active state after the last symbol is an accept state.
  */
 import { assert } from "chai";
 
@@ -77,6 +77,14 @@ describe("stepping an NFA by hand", function () {
       assert.equal(simulateFSA(word, fsa), accepted);
     });
   }
+
+  it("ends in the same states without the step on the empty string, when the word has a symbol", function () {
+    for (const { fsa, start, word, active } of CASES.filter((testCase) => testCase.word !== "")) {
+      let states = start;
+      for (const symbol of word) states = stepOnceFSA(symbol, states, fsa);
+      assert.sameMembers(states, active.at(-1), `"${word}"`);
+    }
+  });
 
   it("follows the ε-transitions out of the given state before it reads a symbol", function () {
     assert.deepEqual(stepOnceFSA("0", "a", startsWithEpsilon), ["d"]);
