@@ -419,7 +419,7 @@ export const cases = [
     ],
     start: "q0",
     accepts: [],
-    calls: [],
+    throws: "E-002",
   },
   {
     name: "missing start state",

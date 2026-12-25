@@ -20,10 +20,10 @@ function expectCode(fn, code) {
 }
 
 describe("Error catalog (#237)", function () {
-  it("defines thirteen stable codes E-001 through E-013", function () {
+  it("defines fourteen stable codes E-001 through E-014", function () {
     const values = Object.values(ErrorCode);
-    assert.lengthOf(values, 13);
-    assert.sameMembers(values, ["E-001", "E-002", "E-003", "E-004", "E-005", "E-006", "E-007", "E-008", "E-009", "E-010", "E-011", "E-012", "E-013"]);
+    assert.lengthOf(values, 14);
+    assert.sameMembers(values, ["E-001", "E-002", "E-003", "E-004", "E-005", "E-006", "E-007", "E-008", "E-009", "E-010", "E-011", "E-012", "E-013", "E-014"]);
   });
 
   describe("E-001 DUPLICATE_ALPHABET_VALS", function () {
@@ -175,6 +175,13 @@ describe("Error catalog (#237)", function () {
       const utils = new FSAUtils(DFA);
 
       expectCode(() => utils.receiveInput(dfa, "a", [q1, q2]), ErrorCode.INVALID_STATE_ARRAY);
+    });
+  });
+
+  describe("E-014 EMPTY_ALPHABET", function () {
+    it("throws the catalog message", function () {
+      expectCode(() => new Alphabet(""), ErrorCode.EMPTY_ALPHABET);
+      expectCode(() => createFSA(["q1"], "", [], "q1", []), ErrorCode.EMPTY_ALPHABET);
     });
   });
 });

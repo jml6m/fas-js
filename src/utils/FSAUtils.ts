@@ -109,7 +109,8 @@ export function createFSA(
   const _states = new Map<string, State>();
   for (const state of toArray(states)) {
     const name = requireString(state);
-    if (!_states.has(name)) _states.set(name, new State(name));
+    if (_states.has(name)) throw new Error(ErrorCode.DUPLICATE_STATE_NAMES);
+    _states.set(name, new State(name));
   }
 
   // The automaton keeps its own copy of an alphabet array: an NFA adds
@@ -121,16 +122,15 @@ export function createFSA(
   if (typeof start !== "string") throw new TypeError(String(start));
   const _start: State = getOrDefault(_states, start, null as unknown as State);
 
+  if (typeof accepts !== "string" && !Array.isArray(accepts)) throw new TypeError(String(accepts));
+  const acceptNames = new Set<string>();
   const _accepts = new Set<State>();
-  if (typeof accepts === "string") {
-    if (_states.has(accepts)) _accepts.add(getOrDefault(_states, accepts, null as unknown as State));
-  } else if (Array.isArray(accepts)) {
-    for (const state of accepts) {
-      const name = requireString(state);
-      _accepts.add(getOrDefault(_states, name, null as unknown as State));
-    }
-  } else {
-    throw new TypeError(String(accepts));
+  for (const state of toArray(accepts)) {
+    const name = requireString(state);
+    if (acceptNames.has(name)) throw new Error(ErrorCode.DUPLICATE_STATE_NAMES);
+    acceptNames.add(name);
+    // A name that is not a state goes in as null, and the constructor rejects it (E-005)
+    _accepts.add(getOrDefault(_states, name, null as unknown as State));
   }
 
   /*

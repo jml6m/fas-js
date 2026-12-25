@@ -83,7 +83,7 @@ const states = ["q1", "q2"];
 const states2 = ["q1", "q2", "q3", "q4"];
 ```
 
-**Σ** cannot be empty, and can be passed in as one string or a string array. Cannot contain duplicate symbols. For NFAs, you do not need to specify the empty string, it is implicitly added.
+**Σ** must contain at least one symbol, and can be passed in as one string or a string array. Cannot contain duplicate symbols. The empty string (ε) is automatically included, but does not count as a symbol.
 
 ```javascript
 const alphabet = "01"; // ["0", "1"]
@@ -160,45 +160,44 @@ When `returnEndState` is set, a DFA returns the state it ended in. An NFA that a
 
 **stepOnceFSA**(w: string, qin: string | string[], fsa: FSA, logging: boolean = false) [<>](https://github.com/jml6m/fas-js/blob/HEAD/src/engine/Simulators.ts "Source")
 
-Returns the destination state(s), based on input symbol `w` and input state `qin`, as defined by δ of `fsa`. `w` must match a symbol from the alphabet defined in `fsa`. On an NFA, `w` can also be the empty string, which returns the ε-closure of `qin`. `qin` must be a state in Q. Use this function if you'd like to iterate through an input string step-by-step.
+Returns the destination state(s), based on input symbol `w` and input state `qin`, as defined by δ of `fsa`. `w` must match a symbol from the alphabet defined in `fsa` (can also be the empty string). `qin` must be a state in Q, or an array of them on an NFA. Use this function if you'd like to iterate through an input string step-by-step.
 
 <sub>Note: In both functions above, a third `logging` parameter is available (defaults to false) which will print useful messages to the console as the simulator processes the input string. This can be used for debugging purposes or server-side logs. It is recommended to leave it defaulted to false for browser applications.</sub>
 
 ### Examples
 
-Both simulators require an FSA object created with createFSA(). Here we will use the FSAs created in [Functions](#functions) above.
+Both simulators require an FSA object created with createFSA(). Here we will use the FSAs created in the [Inputs](#inputs).
 
 ```javascript
-// DFA Simulations
-simulateFSA("0", dfa); // returns true
-simulateFSA("01", dfa); // returns false
-simulateFSA("", dfa); // returns true
-simulateFSA("011", dfa, false, true); // returnEndState enabled, returns "q2"
+// DFA
+simulateFSA("", dfa); // true
+simulateFSA("0", dfa); // true
+simulateFSA("01", dfa); // false
+simulateFSA("011", dfa, false, true); // returnEndState: "q2"
+stepOnceFSA("1", "q1", dfa); // "q2"
 
-stepOnceFSA("0", "q1", dfa); // returns "q1"
-stepOnceFSA("1", "q1", dfa); // returns "q2"
+// NFA
+simulateFSA("01", nfa); // true
+simulateFSA("0100", nfa); // false
+simulateFSA("011", nfa, false, true); // returnEndState: ["q3", "q4"]
+stepOnceFSA("1", "q1", nfa); // ["q1", "q2", "q3"]
+stepOnceFSA("0", ["q1", "q2", "q3"], nfa); // ["q1", "q3"]
 
-// NFA Simulations
-simulateFSA("0", nfa); // returns false
-simulateFSA("01", nfa); // returns true
-simulateFSA("0100", nfa); // returns false
-simulateFSA("011", nfa, false, true); // returnEndState enabled, returns ["q3", "q4"]
-
-stepOnceFSA("1", "q1", nfa); // returns ["q1", "q2", "q3"]
-stepOnceFSA("0", ["q1","q2","q3"], nfa); // returns ["q1", "q3"]
-
-// Step through an input string on a DFA
-let inputState = start;
-for (const symbol of "01101") {
-    inputState = stepOnceFSA(symbol, inputState, dfa);
+// Step a DFA through a string
+let state = start;
+for (const symbol of "011") {
+    state = stepOnceFSA(symbol, state, dfa);
 }
-// Now, check for acceptance
-if(accepts.indexOf(inputState) !== -1)
-    console.log("Accepted!");
-else
-    console.log("Rejected!");
+accepts.includes(state); // false, state is "q2"
 
-// Alphabet can contain multi-character symbols
+// Step an NFA through a string
+let active = start;
+for (const symbol of "011") {
+    active = stepOnceFSA(symbol, active, nfa);
+}
+active.some((name) => accepts2.includes(name)); // true, active is ["q1", "q2", "q3", "q4"]
+
+// A symbol longer than one character
 const directions = createFSA(["q1", "q2"], ["down", "up"], [
     { from: "q1", to: "q1", input: "down" },
     { from: "q1", to: "q2", input: "up" },
@@ -206,11 +205,25 @@ const directions = createFSA(["q1", "q2"], ["down", "up"], [
     { from: "q2", to: "q2", input: "up" }
 ], "q1", ["q2"]);
 
-simulateFSA(["down", "up"], directions); // returns true
-simulateFSA("up", directions); // throws error: a string is split, so it reads "u"
+simulateFSA(["down", "up"], directions); // true
+simulateFSA("up", directions); // throws: a string is split, so it reads "u"
 
-stepOnceFSA("up", "q1", directions); // returns "q2"
-stepOnceFSA(["up"], "q1", directions); // throws error: an array is not a string
+stepOnceFSA("up", "q1", directions); // "q2"
+stepOnceFSA(["up"], "q1", directions); // throws: it takes one symbol, not an array
+```
+
+### Efficient use
+
+* Create an FSA once and reuse it.
+* To run the whole input, use `simulateFSA`. It is faster than stepping through it.
+* Use `stepOnceFSA` when you need the states along the way.
+
+The two loops above can also be written as one expression each:
+
+```javascript
+const endState = [..."011"].reduce((state, symbol) => stepOnceFSA(symbol, state, dfa), start); // "q2"
+
+const endStates = [..."011"].reduce((active, symbol) => stepOnceFSA(symbol, active, nfa), start); // ["q1", "q2", "q3", "q4"]
 ```
 
 ## Demo
