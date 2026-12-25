@@ -70,7 +70,7 @@ A **Deterministic Finite Automaton (DFA)** has exactly one transition for each s
 
 ## Creation
 
-This library offers one method for creating an FSA. The parameters correspond to the definition above, and an input that breaks one of the rules below throws an error:
+This library offers one method for creating an FSA. The parameters correspond to the definition above:
 
 **createFSA**(Q: string[], Σ: string | string[], δ: Object[], q0: string, F: string[]): FSA [<>](https://github.com/jml6m/fas-js/blob/HEAD/src/utils/FSAUtils.ts "Source")
 
@@ -83,7 +83,7 @@ const states = ["q1", "q2"];
 const states2 = ["q1", "q2", "q3", "q4"];
 ```
 
-**Σ** must contain at least one symbol, and can be passed in as one string or a string array. Cannot contain duplicate symbols. The empty string (ε) does not count as a symbol, and you do not need to list it for an NFA to have ε-transitions.
+**Σ** must contain at least one symbol, and can be passed in as one string or a string array. Cannot contain duplicate symbols. The empty string (ε) is automatically included, but does not count as a symbol.
 
 ```javascript
 const alphabet = "01"; // ["0", "1"]
@@ -154,21 +154,19 @@ There are two simulation options available:
 
 **simulateFSA**(w: string | string[], fsa: FSA, logging: boolean = false, returnEndState: boolean = false) [<>](https://github.com/jml6m/fas-js/blob/HEAD/src/engine/Simulators.ts "Source")
 
-Runs the entire input `w` through the `fsa`. `w` must only contain symbols from the alphabet defined in `fsa`. It can be empty (`""` or `[]`), on a DFA and on an NFA. By default, the function returns a boolean signifying whether `w` was accepted by the `fsa`. If `returnEndState` is set to true, the function will instead return the final state (string) or the final array of states (string[]), depending on whether `fsa` is a DFA or NFA.
+Runs the entire input `w` through the `fsa`. `w` must only contain symbols from the alphabet defined in `fsa`. By default, the function returns a boolean signifying whether `w` was accepted by the `fsa`. If `returnEndState` is set to true, the function will instead return the final state (string) or the final array of states (string[]), depending on whether `fsa` is a DFA or NFA.
 
 When `returnEndState` is set, a DFA returns the state it ended in. An NFA that accepts `w` returns only the accept states it ended in; an NFA that rejects `w` returns every state it ended in, which may be an empty array. To get every active state at any point, step through the input with `stepOnceFSA`.
 
 **stepOnceFSA**(w: string, qin: string | string[], fsa: FSA, logging: boolean = false) [<>](https://github.com/jml6m/fas-js/blob/HEAD/src/engine/Simulators.ts "Source")
 
-Returns the destination state(s), based on input symbol `w` and input state `qin`, as defined by δ of `fsa`. `w` must match a symbol from the alphabet defined in `fsa`. `qin` must be a state in Q, or an array of them on an NFA. Use this function if you'd like to iterate through an input string step-by-step.
-
-On an NFA, `w` can also be the empty string: no symbol is read, and only ε-transitions are followed. You don't need this to run a string, since a step on a symbol follows the ε-transitions before and after it.
+Returns the destination state(s), based on input symbol `w` and input state `qin`, as defined by δ of `fsa`. `w` must match a symbol from the alphabet defined in `fsa` (can also be the empty string). `qin` must be a state in Q, or an array of them on an NFA. Use this function if you'd like to iterate through an input string step-by-step.
 
 <sub>Note: In both functions above, a third `logging` parameter is available (defaults to false) which will print useful messages to the console as the simulator processes the input string. This can be used for debugging purposes or server-side logs. It is recommended to leave it defaulted to false for browser applications.</sub>
 
 ### Examples
 
-These use the `dfa` and `nfa` created in [Inputs](#inputs).
+Both simulators require an FSA object created with createFSA(). Here we will use the FSAs created in the [Inputs](#inputs).
 
 ```javascript
 // DFA
@@ -199,24 +197,26 @@ for (const symbol of "011") {
 }
 active.some((name) => accepts2.includes(name)); // true, active is ["q1", "q2", "q3", "q4"]
 
-// A symbol longer than one character is an array element
+// A symbol longer than one character
 const directions = createFSA(["q1", "q2"], ["down", "up"], [
     { from: "q1", to: "q1", input: "down" },
     { from: "q1", to: "q2", input: "up" },
     { from: "q2", to: "q1", input: "down" },
     { from: "q2", to: "q2", input: "up" }
 ], "q1", ["q2"]);
+
 simulateFSA(["down", "up"], directions); // true
-stepOnceFSA("up", "q1", directions); // "q2"
 simulateFSA("up", directions); // throws: a string is split, so it reads "u"
+
+stepOnceFSA("up", "q1", directions); // "q2"
 stepOnceFSA(["up"], "q1", directions); // throws: it takes one symbol, not an array
 ```
 
 ### Efficient use
 
-* Create an FSA once and reuse it. Creating one takes longer than running a short string through it.
-* To run a whole string, use `simulateFSA`. It is faster than stepping through it.
-* Use `stepOnceFSA` when you need the states along the way, or every active state of an NFA at the end.
+* Create an FSA once and reuse it.
+* To run the whole input, use `simulateFSA`. It is faster than stepping through it.
+* Use `stepOnceFSA` when you need the states along the way.
 
 The two loops above can also be written as one expression each:
 
