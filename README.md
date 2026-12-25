@@ -186,15 +186,18 @@ stepOnceFSA("1", "q1", nfa); // ["q1", "q2", "q3"]
 stepOnceFSA("0", ["q1", "q2", "q3"], nfa); // ["q1", "q3"]
 
 // Step a DFA through a string
-const endState = [..."011"].reduce((state, symbol) => stepOnceFSA(symbol, state, dfa), start); // "q2"
-accepts.includes(endState); // false
+let state = start;
+for (const symbol of "011") {
+    state = stepOnceFSA(symbol, state, dfa);
+}
+accepts.includes(state); // false, state is "q2"
 
 // Step an NFA through a string, beginning with its ε-transitions
-const endStates = [..."011"].reduce(
-    (active, symbol) => stepOnceFSA(symbol, active, nfa),
-    stepOnceFSA("", start, nfa)
-); // ["q1", "q2", "q3", "q4"]
-endStates.some((state) => accepts2.includes(state)); // true
+let active = stepOnceFSA("", start, nfa);
+for (const symbol of "011") {
+    active = stepOnceFSA(symbol, active, nfa);
+}
+active.some((name) => accepts2.includes(name)); // true, active is ["q1", "q2", "q3", "q4"]
 
 // A symbol longer than one character is an array element
 const directions = createFSA(["q1", "q2"], ["down", "up"], [
@@ -207,6 +210,23 @@ simulateFSA(["down", "up"], directions); // true
 stepOnceFSA("up", "q1", directions); // "q2"
 simulateFSA("up", directions); // throws: a string is split, so it reads "u"
 stepOnceFSA(["up"], "q1", directions); // throws: it takes one symbol, not an array
+```
+
+### Efficient use
+
+* Create an FSA once and reuse it. Creating one takes longer than running a short string through it.
+* To run a whole string, use `simulateFSA`. It is faster than stepping through it.
+* Use `stepOnceFSA` when you need the states along the way, or every active state of an NFA at the end.
+
+The two loops above can also be written as one expression each:
+
+```javascript
+const endState = [..."011"].reduce((state, symbol) => stepOnceFSA(symbol, state, dfa), start); // "q2"
+
+const endStates = [..."011"].reduce(
+    (active, symbol) => stepOnceFSA(symbol, active, nfa),
+    stepOnceFSA("", start, nfa)
+); // ["q1", "q2", "q3", "q4"]
 ```
 
 ## Demo
