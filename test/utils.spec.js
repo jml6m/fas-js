@@ -2,16 +2,15 @@ import { DFA, NFA } from "../src/automata";
 import { Alphabet, NFATransition, State, Transition } from "../src/components";
 import { ErrorCode } from "../src/constants/errors";
 import { count, duplicates, getOrDefault, instanceOf, isSubsetOf, isSupersetOf } from "../src/globals/globals";
-import { FSAUtils } from "../src/utils/FSAUtils";
+import { dfaDestination, nfaDestinations } from "../src/utils/TransitionLookup";
 
 import { assert, expect } from "chai";
 
-describe("FSAUtils test", function () {
+describe("steps and helpers", function () {
   let q1, q2, q3;
   let t1, t2, t3, t4;
   let nt1, nt2, nt3, nt4;
   let states, alphabet, accepts, transitions, n_transitions, dfa, nfa;
-  let dfa_utils, nfa_utils;
 
   before(function () {
     q1 = new State("q1");
@@ -36,59 +35,47 @@ describe("FSAUtils test", function () {
     n_transitions = new Set([nt1, nt2, nt3, nt4]);
     dfa = new DFA(states, alphabet, transitions, q1, accepts);
     nfa = new NFA(states, new Alphabet("ab"), n_transitions, q1, accepts);
-    dfa_utils = new FSAUtils(DFA);
-    nfa_utils = new FSAUtils(NFA);
   });
 
-  describe("FSAUtils#constructor()", function () {
-    it("Should return valid class attributes", function () {
-      assert(dfa_utils._type === DFA);
-      assert(nfa_utils._type === NFA);
-    });
-  });
-
-  describe("FSAUtils#receiveInputDFA()", function () {
+  describe("dfaDestination", function () {
     it("Should process DFA input", function () {
-      const state = dfa_utils.receiveInput(dfa, "b", q1);
-      const state2 = dfa_utils.receiveInput(dfa, "b", [q1]);
-      assert(state === q2);
-      assert(state2 === q2);
+      assert(dfaDestination(dfa, q1, "b") === q2);
     });
 
     it("Should reject invalid input char", function () {
-      expect(() => dfa_utils.receiveInput(dfa, "x", q1)).to.throw(ErrorCode.INVALID_INPUT_CHAR);
+      expect(() => dfaDestination(dfa, q1, "x")).to.throw(ErrorCode.INVALID_INPUT_CHAR);
     });
 
     it("Should reject invalid state", function () {
-      expect(() => dfa_utils.receiveInput(dfa, "a", q3)).to.throw(ErrorCode.INPUT_STATE_NOT_FOUND);
-      expect(() => dfa_utils.receiveInput(dfa, "a", q3)).to.throw(ErrorCode.INPUT_STATE_NOT_FOUND);
+      expect(() => dfaDestination(dfa, q3, "a")).to.throw(ErrorCode.INPUT_STATE_NOT_FOUND);
     });
 
-    it("Should reject invalid state array", function () {
-      expect(() => dfa_utils.receiveInput(dfa, "a", [q1, q2])).to.throw(ErrorCode.INVALID_STATE_ARRAY);
+    it("Should reject missing transition path", function () {
+      const mockDfa = {
+        getAlphabet: () => alphabet,
+        getStates: () => new Set([q1]),
+        getTFunc: () => new Set(),
+      };
+      expect(() => dfaDestination(mockDfa, q1, "a")).to.throw(ErrorCode.INVALID_TRANSITION_OBJECT);
     });
   });
 
-  describe("FSAUtils#receiveInputNFA()", function () {
+  describe("nfaDestinations", function () {
     it("Should process NFA input", function () {
       const expected = new Set([q1, q2]);
-      const state = nfa_utils.receiveInput(nfa, "b", q1);
-      const state2 = nfa_utils.receiveInput(nfa, "b", [q1, q2]);
-      assert(isSubsetOf(state, expected) && isSupersetOf(state, expected));
-      assert(isSubsetOf(state2, expected) && isSupersetOf(state2, expected));
+      const fromOne = nfaDestinations(nfa, [q1], "b");
+      const fromBoth = nfaDestinations(nfa, [q1, q2], "b");
+      assert(isSubsetOf(fromOne, expected) && isSupersetOf(fromOne, expected));
+      assert(isSubsetOf(fromBoth, expected) && isSupersetOf(fromBoth, expected));
     });
 
     it("Should reject invalid input char", function () {
-      expect(() => nfa_utils.receiveInput(nfa, "x", q1)).to.throw(ErrorCode.INVALID_INPUT_CHAR);
+      expect(() => nfaDestinations(nfa, [q1], "x")).to.throw(ErrorCode.INVALID_INPUT_CHAR);
     });
 
     it("Should return empty set when no transition exists", function () {
-      const nfaStates = new Set([q1]);
-      const nfaAlph = new Alphabet("ab");
-      const nfaTrans = new Set([new NFATransition(q1, [q1], "a")]);
-      const simpleNfa = new NFA(nfaStates, nfaAlph, nfaTrans, q1, new Set());
-      const result = nfa_utils.receiveInput(simpleNfa, "b", [q1]);
-      assert(result.size === 0);
+      const simpleNfa = new NFA(new Set([q1]), new Alphabet("ab"), new Set([new NFATransition(q1, [q1], "a")]), q1, new Set());
+      assert(nfaDestinations(simpleNfa, [q1], "b").size === 0);
     });
   });
 
@@ -147,17 +134,6 @@ describe("FSAUtils test", function () {
         }
       );
       assert(instanceOf(NFA, proxy) === false);
-    });
-  });
-
-  describe("FSAUtils#receiveInputDFA() edge cases", function () {
-    it("Should reject missing transition path", function () {
-      const mockDfa = {
-        getAlphabet: () => alphabet,
-        getStates: () => new Set([q1]),
-        getTFunc: () => new Set(),
-      };
-      expect(() => dfa_utils.receiveInput(mockDfa, "a", q1)).to.throw(ErrorCode.INVALID_TRANSITION_OBJECT);
     });
   });
 });

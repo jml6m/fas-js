@@ -1,15 +1,9 @@
 import type { NFA } from "../automata";
 import type { State } from "../components/State";
 import { EMPTY_SYMBOL } from "../constants/symbols";
-import type { FSAUtils } from "../utils";
+import { nfaDestinations } from "../utils/TransitionLookup";
 
-export function simulateNFA(
-  w: string[],
-  nfa: InstanceType<typeof NFA>,
-  utils: InstanceType<typeof FSAUtils>,
-  logging: boolean,
-  returnEndState: boolean
-): boolean | string[] {
+export function simulateNFA(w: string[], nfa: InstanceType<typeof NFA>, logging: boolean, returnEndState: boolean): boolean | string[] {
   if (logging) console.log("Beginning NFA Simulation");
 
   // On the empty word nothing is read, but the ε-closure of the start state still decides: one ε step computes it
@@ -19,7 +13,7 @@ export function simulateNFA(
   let currentState: State[] = [nfa.getStartState()];
   for (const char of w) {
     const prevState: State[] = currentState;
-    currentState = [...(utils.receiveInput(nfa, char, currentState) as Set<State>)];
+    currentState = [...nfaDestinations(nfa, currentState, char)];
     if (logging) console.log("%o x '%s' -> %o", JSON.stringify(prevState), char, JSON.stringify(currentState));
   }
   if (logging) console.log("Input Processing Ended");

@@ -7,7 +7,7 @@ import type { FSADefinition } from "./fsaHelpers";
 import { buildFromDefinition, exportFSADefinition, languageAlphabetSymbols } from "./fsaHelpers";
 import type { AlphabetSymbol, LanguageClassification, Word } from "./Language";
 import { Language } from "./Language";
-import { LanguageOperations } from "./LanguageOperations";
+import { concatDefinitions, kleeneStarDefinition, unionDefinitions } from "./LanguageOperations";
 import { subsetConstruction } from "./NFAtoDFA";
 
 export class RegularLanguage extends Language {
@@ -51,17 +51,17 @@ export class RegularLanguage extends Language {
   }
 
   union(other: RegularLanguage): RegularLanguage {
-    const definition = LanguageOperations.unionDefinitions(this.toDefinition(), other.toDefinition());
+    const definition = unionDefinitions(this.toDefinition(), other.toDefinition());
     return RegularLanguage.fromAutomaton(buildFromDefinition(definition));
   }
 
   concat(other: RegularLanguage): RegularLanguage {
-    const definition = LanguageOperations.concatDefinitions(this.toDefinition(), other.toDefinition());
+    const definition = concatDefinitions(this.toDefinition(), other.toDefinition());
     return RegularLanguage.fromAutomaton(buildFromDefinition(definition));
   }
 
   kleeneStar(): RegularLanguage {
-    const definition = LanguageOperations.kleeneStarDefinition(this.toDefinition());
+    const definition = kleeneStarDefinition(this.toDefinition());
     return RegularLanguage.fromAutomaton(buildFromDefinition(definition));
   }
 

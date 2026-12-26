@@ -27,6 +27,11 @@ const TYPE_STATED_TWICE = ["Set", "Map"].flatMap((name) => [
 
 // How every file under src/ is written, where no built-in rule reports the other form
 const SOURCE_FORM = [
+  {
+    selector:
+      ":matches(Program, Program > ExportNamedDeclaration) > VariableDeclaration > VariableDeclarator > CallExpression.init[callee.type=/^(Arrow)?FunctionExpression$/]",
+    message: "A module already has its own scope: declare what this function returns at the top level, without the function around it.",
+  },
   ...TYPE_STATED_TWICE.map((selector) => ({
     selector,
     message: "The type is written twice. Leave the annotation out: the constructor already states it.",
@@ -74,6 +79,7 @@ export default defineConfig(
       "@typescript-eslint/array-type": ["error", { default: "array-simple" }],
       "@typescript-eslint/no-unnecessary-condition": "error",
       "@typescript-eslint/prefer-readonly": "error",
+      "@typescript-eslint/no-extraneous-class": "error",
       // It would turn `x as T` into `x!`, which is an assertion all the same
       "@typescript-eslint/non-nullable-type-assertion-style": "off",
     },

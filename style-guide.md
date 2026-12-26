@@ -15,6 +15,14 @@ which read the types the compiler works out. On top of them:
   `export function toSymbols(w: string): string[] { ... }`, not `export const toSymbols = (...) =>`.
   An arrow function is for a callback, or where the name needs a type annotation
   (`const isBlank: Check = (text) => ...`).
+- **Code is a class with its own state, or a function.** A class holds fields, and its methods use
+  them or are its public interface (reviewed, not linted). Everything else is a function
+  declaration, exported only when another module calls it.
+- **No class with only static methods**, and no function at module scope that runs at once to return
+  a class. A static method that creates an instance is fine (`RegularLanguage.fromAutomaton`).
+- **No exported object that only collects a file's functions**, such as
+  `export const Circle = { area, volume }`: if `volume` is never used, nothing reports it. Write
+  `export function area` and `export function volume` instead. Reviewed, not linted.
 - **An exported function or method states its return type**, so that what a module promises does
   not change when its body does.
 - **`src/` uses the globals of the JavaScript language and `console`, no others.** `process`, `Buffer`,

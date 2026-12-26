@@ -9,7 +9,9 @@ export const PUBLIC_API_EXPORTS = PUBLIC_EXPORTS;
 export const INTERNAL_EXPORT_DENYLIST = [
   "RegularLanguage",
   "subsetConstruction",
-  "LanguageOperations",
+  "unionDefinitions",
+  "concatDefinitions",
+  "kleeneStarDefinition",
   "Language",
   "buildFromDefinition",
   "exportFSADefinition",
