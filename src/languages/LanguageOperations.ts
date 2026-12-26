@@ -3,7 +3,7 @@ import type { TransitionInput } from "../utils/DFAUtils";
 import type { FSADefinition } from "./fsaHelpers";
 import { cloneDefinitionWithPrefix, mergeAlphabets } from "./fsaHelpers";
 
-function unionDefinitions(left: FSADefinition, right: FSADefinition): FSADefinition {
+export function unionDefinitions(left: FSADefinition, right: FSADefinition): FSADefinition {
   const leftClone = cloneDefinitionWithPrefix(left, "L1_");
   const rightClone = cloneDefinitionWithPrefix(right, "L2_");
   const start = "union_start";
@@ -24,7 +24,7 @@ function unionDefinitions(left: FSADefinition, right: FSADefinition): FSADefinit
   };
 }
 
-function concatDefinitions(left: FSADefinition, right: FSADefinition): FSADefinition {
+export function concatDefinitions(left: FSADefinition, right: FSADefinition): FSADefinition {
   const leftClone = cloneDefinitionWithPrefix(left, "C1_");
   const rightClone = cloneDefinitionWithPrefix(right, "C2_");
   const bridgeTransitions: TransitionInput[] = [];
@@ -42,7 +42,7 @@ function concatDefinitions(left: FSADefinition, right: FSADefinition): FSADefini
   };
 }
 
-function kleeneStarDefinition(source: FSADefinition): FSADefinition {
+export function kleeneStarDefinition(source: FSADefinition): FSADefinition {
   const clone = cloneDefinitionWithPrefix(source, "K_");
   const hub = "star_hub";
   const bridgeTransitions: TransitionInput[] = [{ from: hub, to: clone.start, input: EMPTY_SYMBOL }];
@@ -60,9 +60,3 @@ function kleeneStarDefinition(source: FSADefinition): FSADefinition {
     accepts: [hub, ...clone.accepts],
   };
 }
-
-export const LanguageOperations = {
-  unionDefinitions,
-  concatDefinitions,
-  kleeneStarDefinition,
-};

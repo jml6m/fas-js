@@ -1,7 +1,7 @@
 import type { NFATransition, State } from "../components";
 import { Alphabet, Transition } from "../components";
 import { EMPTY_SYMBOL } from "../constants/symbols";
-import { NFAUtils } from "../utils/NFAUtils";
+import { validateNFATransitions } from "../utils/NFAUtils";
 import { DFA } from "./DFA";
 
 export class NFA extends DFA {
@@ -19,7 +19,7 @@ export class NFA extends DFA {
       });
     }
 
-    super(states, ownAlphabet, expandedTfunc, start, accepts, NFAUtils);
+    super(states, ownAlphabet, expandedTfunc, start, accepts, validateNFATransitions);
   }
 
   getType(): string {

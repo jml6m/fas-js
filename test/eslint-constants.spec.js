@@ -160,7 +160,7 @@ const CONSTANTS_SAMPLES = [
     code: "// Operations\nexport const Operation = Object.freeze({ DOUBLE(n: number) { return n + n; } });\n",
     rules: [RESTRICTED_SYNTAX],
   },
-  { name: "a class", code: "// A thing\nexport class Thing {}\n", rules: [RESTRICTED_SYNTAX] },
+  { name: "a class", code: "// A thing\nexport class Thing {\n  size?: number;\n}\n", rules: [RESTRICTED_SYNTAX] },
   { name: "an import of a package", code: 'import ts from "typescript";\n// Compiler version\nexport const VERSION = ts.version;\n', rules: [RESTRICTED_SYNTAX] },
 ];
 

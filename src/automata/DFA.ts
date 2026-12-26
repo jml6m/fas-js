@@ -3,7 +3,7 @@ import { Alphabet } from "../components";
 import { ErrorCode } from "../constants/errors";
 import { checkStateDuplicates, isSubsetOf } from "../globals/globals";
 import type { FSA } from "../interfaces/FSA";
-import { DFAUtils } from "../utils/DFAUtils";
+import { validateDFATransitions } from "../utils/DFAUtils";
 import { toDot } from "../utils/Digraph";
 import { compile } from "../utils/TransitionLookup";
 
@@ -15,29 +15,20 @@ export class DFA implements FSA {
   readonly #start: State;
   readonly #accepts: Set<State>;
 
-  // Intermediary attributes used in constructor
-  readonly #utils: typeof DFAUtils;
-
   constructor(
     states: Set<State>,
     alphabet: Alphabet,
     tfunc: Set<Transition>,
     start: State,
     accepts: Set<State>,
-    utils: typeof DFAUtils = DFAUtils // a subclass passes its own
+    validateTransitions: typeof validateDFATransitions = validateDFATransitions // a subclass passes its own
   ) {
-    // initialize utils
-    this.#utils = utils;
-
     // The automaton keeps its own collections. The caller's sets and alphabet stay as they were.
     const ownStateSet = new Set(states);
     if (checkStateDuplicates(ownStateSet)) throw new Error(ErrorCode.DUPLICATE_STATE_NAMES);
     this.#states = ownStateSet;
 
     this.#alphabet = new Alphabet([...alphabet.sigma]);
-
-    // Every state and symbol, for the check below. An NFA does not thin it out, so it stays local.
-    const paths = this.#utils.createPaths(this.#states, this.#alphabet);
 
     // Start/Accept validations
     if (!this.#states.has(start)) throw new Error(ErrorCode.START_STATE_NOT_FOUND);
@@ -50,7 +41,7 @@ export class DFA implements FSA {
     this.#accepts = new Set(accepts);
 
     // TFunc validations
-    this.#tfunc = this.#utils.validateTFunc(this.#states, paths, tfunc, this.#alphabet);
+    this.#tfunc = validateTransitions(this.#states, tfunc, this.#alphabet);
     this.#seal();
     // A subclass finishes its alphabet and transitions before super, so this sees the finished machine.
     compile(this);

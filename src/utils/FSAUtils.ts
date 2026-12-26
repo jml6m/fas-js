@@ -2,56 +2,10 @@ import { DFA, NFA } from "../automata";
 import { Alphabet, NFATransition, State, Transition } from "../components";
 import { ErrorCode } from "../constants/errors";
 import { DESTINATION_SEPARATOR, EMPTY_SYMBOL } from "../constants/symbols";
-import { getOrDefault, instanceOf, toArray } from "../globals/globals";
+import { getOrDefault, toArray } from "../globals/globals";
 import type { FSA } from "../interfaces/FSA";
 import type { TransitionInput } from "./DFAUtils";
-import { dfaDestination, nfaDestinations } from "./TransitionLookup";
 import { requireString } from "./requireString";
-
-/*
- * Steps an FSA on one input symbol. It is constructed with the FSA's constructor
- * function, and receiveInput picks the DFA or NFA rules from the FSA it is given.
- */
-export const FSAUtils = (() => {
-  /*
-   * Private methods
-   */
-  function receiveInputDFA(dfa: InstanceType<typeof DFA>, input: string, state: State): State {
-    return dfaDestination(dfa, state, input);
-  }
-
-  function receiveInputNFA(nfa: InstanceType<typeof NFA>, input: string, state: State[]): Set<State> {
-    return nfaDestinations(nfa, state, input);
-  }
-
-  class FSAUtils {
-    _type: typeof DFA | typeof NFA;
-
-    constructor(v: typeof DFA | typeof NFA) {
-      this._type = v;
-    }
-
-    receiveInput(fsa: FSA, input: string, state: State | State[]): State | Set<State> {
-      if (instanceOf(NFA, fsa)) {
-        if (instanceOf(State, state)) return receiveInputNFA(fsa, input, [state]);
-        else return receiveInputNFA(fsa, input, state);
-      } else {
-        if (Array.isArray(state)) {
-          if (state.length > 1) {
-            console.error("State array can only contain one state for DFAs");
-            throw new Error(ErrorCode.INVALID_STATE_ARRAY);
-          }
-          const [only] = state;
-          if (only === undefined) throw new Error(ErrorCode.INPUT_STATE_NOT_FOUND);
-          return receiveInputDFA(fsa as InstanceType<typeof DFA>, input, only);
-        }
-        return receiveInputDFA(fsa as InstanceType<typeof DFA>, input, state);
-      }
-    }
-  }
-
-  return FSAUtils;
-})();
 
 // Creates a DFA from the inputs createFSA has converted
 function createDFA(states: Map<string, State>, alphabet: Alphabet, transitions: TransitionInput[], start: State, accepts: Set<State>): InstanceType<typeof DFA> {

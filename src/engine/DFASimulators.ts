@@ -1,14 +1,8 @@
 import type { DFA } from "../automata";
 import type { State } from "../components/State";
-import type { FSAUtils } from "../utils";
+import { dfaDestination } from "../utils/TransitionLookup";
 
-export function simulateDFA(
-  w: string[],
-  dfa: InstanceType<typeof DFA>,
-  utils: InstanceType<typeof FSAUtils>,
-  logging: boolean,
-  returnEndState: boolean
-): boolean | string {
+export function simulateDFA(w: string[], dfa: InstanceType<typeof DFA>, logging: boolean, returnEndState: boolean): boolean | string {
   if (logging) console.log("Beginning DFA Simulation");
 
   // Step through the DFA. On the empty word the loop does not run, so the start state decides.
@@ -16,7 +10,7 @@ export function simulateDFA(
   let currentState: State = dfa.getStartState();
   for (const char of w) {
     const prevState: State = currentState;
-    currentState = utils.receiveInput(dfa, char, prevState) as State;
+    currentState = dfaDestination(dfa, prevState, char);
     if (logging) console.log("%o x '%s' -> %o", JSON.stringify(prevState), char, JSON.stringify(currentState));
   }
   if (logging) console.log("Input Processing Ended");

@@ -6,7 +6,7 @@ import { DFA } from "../src/automata";
 import { Alphabet, State, Transition } from "../src/components";
 import { ErrorCode } from "../src/constants/errors";
 import { createFSA, simulateFSA, stepOnceFSA } from "../src/modules";
-import { FSAUtils } from "../src/utils";
+import { dfaDestination } from "../src/utils/TransitionLookup";
 
 import { assert, expect } from "chai";
 
@@ -137,9 +137,8 @@ describe("Error catalog (#237)", function () {
       const alphabet = new Alphabet("a");
       const transitions = new Set([new Transition(q1, q2, "a"), new Transition(q2, q2, "a")]);
       const dfa = new DFA(new Set([q1, q2]), alphabet, transitions, q1, new Set([q2]));
-      const utils = new FSAUtils(DFA);
 
-      expectCode(() => utils.receiveInput(dfa, "a", q3), ErrorCode.INPUT_STATE_NOT_FOUND);
+      expectCode(() => dfaDestination(dfa, q3, "a"), ErrorCode.INPUT_STATE_NOT_FOUND);
     });
   });
 
@@ -172,9 +171,8 @@ describe("Error catalog (#237)", function () {
       const alphabet = new Alphabet("a");
       const transitions = new Set([new Transition(q1, q2, "a"), new Transition(q2, q2, "a")]);
       const dfa = new DFA(new Set([q1, q2]), alphabet, transitions, q1, new Set([q2]));
-      const utils = new FSAUtils(DFA);
 
-      expectCode(() => utils.receiveInput(dfa, "a", [q1, q2]), ErrorCode.INVALID_STATE_ARRAY);
+      expectCode(() => stepOnceFSA("a", ["q1", "q2"], dfa), ErrorCode.INVALID_STATE_ARRAY);
     });
   });
 

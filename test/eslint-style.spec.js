@@ -22,6 +22,7 @@ const UNNECESSARY_CONDITION = "@typescript-eslint/no-unnecessary-condition";
 const RESTRICTED_SYNTAX = "no-restricted-syntax";
 const READONLY = "@typescript-eslint/prefer-readonly";
 const TYPE_IMPORT = "@typescript-eslint/consistent-type-imports";
+const EXTRANEOUS_CLASS = "@typescript-eslint/no-extraneous-class";
 
 const REPORTED = [
   // The form of a named function
@@ -31,6 +32,22 @@ const REPORTED = [
     name: "a named arrow function inside a function",
     code: "export function quadruple(n: number): number {\n  const double = (m: number): number => m + m;\n  return double(double(n));\n}\n",
     rules: [FUNCTION_FORM],
+  },
+  // A class with its own state, or a function
+  {
+    name: "a class with only static methods",
+    code: "export class Circle {\n  static area(r: number): number {\n    return r * r;\n  }\n}\n",
+    rules: [EXTRANEOUS_CLASS],
+  },
+  {
+    name: "a function that runs at once to return a class",
+    code: "export const Circle = (() => {\n  class Circle {\n    r = 1;\n  }\n  return Circle;\n})();\n",
+    rules: [RESTRICTED_SYNTAX],
+  },
+  {
+    name: "a function that runs at once, exported in a statement of its own",
+    code: "const area = (function () {\n  return Math.abs;\n})();\n\nexport { area };\n",
+    rules: [RESTRICTED_SYNTAX],
   },
   // Equality
   { name: "== between two values", code: "export function same(a: string, b: string): boolean {\n  return a == b;\n}\n", rules: [EQUALITY] },
@@ -150,6 +167,12 @@ const REPORTED = [
 ];
 
 const ALLOWED = [
+  { name: "a class with only fields", code: "export class Point {\n  x: number;\n\n  constructor(x: number) {\n    this.x = x;\n  }\n}\n" },
+  { name: "an abstract class", code: "export abstract class Shape {\n  abstract area(): number;\n}\n" },
+  {
+    name: "a static method that creates an instance",
+    code: "export class Point {\n  x: number;\n\n  constructor(x: number) {\n    this.x = x;\n  }\n\n  static at(x: number): Point {\n    return new Point(x);\n  }\n}\n",
+  },
   { name: "a function declaration", code: "export function double(n: number): number {\n  return n + n;\n}\n" },
   { name: "an arrow function as a callback", code: "export function trimmed(list: string[]): string[] {\n  return list.map((item) => item.trim());\n}\n" },
   {
