@@ -5,6 +5,7 @@
     "types": [],
     "module": "ESNext",
     "moduleResolution": "bundler",
+    "moduleDetection": "force",
     "strict": true,
     "erasableSyntaxOnly": true,
     "noPropertyAccessFromIndexSignature": true,

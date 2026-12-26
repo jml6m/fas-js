@@ -3,7 +3,8 @@
 Rules for the code in `src/` that go beyond formatting. Unless a section says otherwise, each one
 is enforced by ESLint ([`eslint.config.js`](eslint.config.js), with the project's own rules in
 [`eslint-rules/`](eslint-rules/index.js)) or by the compiler ([`tsconfig.json`](tsconfig.json)).
-Inline `eslint-disable` comments are switched off: when a rule is wrong for a case, the rule is
+No comment switches a check off, in any file: not `eslint-disable`, `@ts-expect-error`,
+`prettier-ignore`, `markdownlint-disable` or `c8 ignore`. When a rule is wrong for a case, the rule is
 changed, in a reviewed change to the configuration.
 
 ## Functions and types
@@ -29,7 +30,8 @@ which read the types the compiler works out. On top of them:
   `window`, `document`, `setTimeout` and `URL` exist only in some of the environments the library
   works in, so none of them compiles. `lib` and `types` in [`tsconfig.json`](tsconfig.json) set
   this, and [`src/environment.d.ts`](src/environment.d.ts) declares the part of `console` that is
-  used.
+  used. Don't write `declare const process` where you need it: that file is the only one that may
+  declare something. `globalThis`, `eval` and `Function` reach past the list, so they are refused.
 - **`===` and `!==`**, except against `null`, where `== null` covers `undefined` as well.
 - **`T[]` for a simple element type** (`string[]`, `State[]`), **`Array<T>` for anything longer**
   (`Array<string | number>`).
@@ -58,9 +60,10 @@ which read the types the compiler works out. On top of them:
   does is declared with its type and assigned in the constructor.
 - **A type is stated once.** `const seen = new Set<string>()`, not
   `const seen: Set<string> = new Set<string>()`.
-- **No type assertion**, neither `value as T` nor `value!`: both tell the compiler something it then
-  no longer checks. Narrow the value instead (`if (state === undefined) throw ...`). `as const` is
-  not an assertion and is fine.
+- **No type assertion**, neither `value as T` nor `value!`, and no `#field!: T`: each tells the
+  compiler something it then no longer checks. Narrow the value instead
+  (`if (state === undefined) throw ...`), and assign the field in the constructor. `as const` is not
+  an assertion and is fine.
 
 The rule sets bring the rest, with automatic fixes for most of it: an object type is an
 `interface`, type arguments go on the constructor (`new Map<string, State>()`), `includes()`

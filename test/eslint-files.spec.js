@@ -1,6 +1,6 @@
 /**
  * Which files `npm run lint` reads, and what holds in every one of them: no unused variable, no
- * unknown name, and no comment that switches a rule off.
+ * unknown name, and no comment that switches a check off.
  */
 import { assert } from "chai";
 import { ESLint } from "eslint";
@@ -8,6 +8,25 @@ import { execFileSync } from "node:child_process";
 
 const UNUSED = "@typescript-eslint/no-unused-vars";
 const UNKNOWN_NAME = "no-undef";
+const OFF_SWITCH = "no-warning-comments";
+
+const trackedFiles = (...patterns) =>
+  execFileSync("git", ["ls-files", ...patterns], { encoding: "utf8" })
+    .trim()
+    .split("\n");
+
+describe("ESLint: the files in src/", function () {
+  this.timeout(30000);
+
+  it("have the same rules, except the constants and the one file that declares what comes from outside", async function () {
+    const eslint = new ESLint();
+    const files = trackedFiles("src/*.ts").filter((file) => !file.startsWith("src/constants/") && file !== "src/environment.d.ts");
+    const rulesOf = async (file) => (await eslint.calculateConfigForFile(file)).rules;
+    const expected = await rulesOf("src/modules.ts");
+    assert.isAbove(files.length, 1);
+    for (const file of files) assert.deepEqual(await rulesOf(file), expected, file);
+  });
+});
 
 describe("ESLint: the files outside src/", function () {
   this.timeout(30000);
@@ -19,7 +38,7 @@ describe("ESLint: the files outside src/", function () {
   };
 
   it("leaves out no JavaScript or TypeScript file of the repository", async function () {
-    const files = execFileSync("git", ["ls-files", "*.js", "*.mjs", "*.cjs", "*.ts"], { encoding: "utf8" }).trim().split("\n");
+    const files = trackedFiles("*.js", "*.mjs", "*.cjs", "*.ts");
     assert.include(files, "eslint.config.js");
     const ignored = [];
     for (const file of files) if (await eslint.isPathIgnored(file)) ignored.push(file);
@@ -28,9 +47,9 @@ describe("ESLint: the files outside src/", function () {
 
   for (const file of ["test/sample.spec.js", "scripts/sample.mjs", "eslint-rules/sample.js", "sample.config.js", "sample.cjs"]) {
     describe(file, function () {
-      it("reports an unused variable, unless its name starts with _", async function () {
+      it("reports an unused variable, whatever its name", async function () {
         assert.deepEqual(await reportedRules("const left = 1;\n", file), [UNUSED]);
-        assert.deepEqual(await reportedRules("const _left = 1;\n", file), []);
+        assert.deepEqual(await reportedRules("const _left = 1;\n", file), [UNUSED]);
       });
 
       it("knows the names Node provides, and reports others", async function () {
@@ -46,11 +65,21 @@ describe("ESLint: the files outside src/", function () {
         );
         assert.isTrue(result.messages.some((message) => message.message.includes("noInlineConfig")));
       });
+
+      it("reports a comment that switches off another tool", async function () {
+        const comments = ["// prettier-ignore", "/* c8 ignore next */", "/* v8 ignore start */", "/* node:coverage disable */", "/**\n * Text.\n * @public\n */"];
+        for (const comment of comments) {
+          assert.deepEqual(await reportedRules(`${comment}\nconsole.log(1);\n`, file), [OFF_SWITCH], comment);
+        }
+      });
     });
   }
 
-  it("knows mocha's names in the tests only", async function () {
-    assert.deepEqual(await reportedRules('describe("a", () => it("b", () => {}));\n', "test/sample.spec.js"), []);
-    assert.deepEqual(await reportedRules('it("b", () => {});\n', "scripts/sample.mjs"), [UNKNOWN_NAME]);
+  it("knows Mocha's names only in the files that npm test runs", async function () {
+    const code = 'it("b", () => {});\n';
+    assert.deepEqual(await reportedRules(code, "test/sample.spec.js"), []);
+    for (const file of ["test/sample.test.js", "test/sample.spec.mjs", "test/helpers/sample.js", "scripts/sample.mjs"]) {
+      assert.deepEqual(await reportedRules(code, file), [UNKNOWN_NAME], file);
+    }
   });
 });

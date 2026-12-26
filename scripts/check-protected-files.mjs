@@ -48,10 +48,11 @@ export function resolveBaseSha() {
   return baseSha;
 }
 
-export function getChangedFiles(baseSha) {
+export function getChangedFiles(baseSha, cwd = root) {
   try {
-    const output = execFileSync("git", ["diff", baseSha, "HEAD", "--name-only"], {
-      cwd: root,
+    // --no-renames: git would list a renamed file by its new name only, and that name is on no list
+    const output = execFileSync("git", ["diff", baseSha, "HEAD", "--name-only", "--no-renames"], {
+      cwd,
       encoding: "utf8",
       stdio: ["ignore", "pipe", "pipe"],
     }).trim();

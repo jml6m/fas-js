@@ -40,6 +40,9 @@ config:
 
 gitignore: true
 
+# A markdownlint-disable comment has no effect
+noInlineConfig: true
+
 ignores:
   - "node_modules/**"
   - "lib/**"

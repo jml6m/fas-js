@@ -21,107 +21,81 @@ export function normalizeStringSet(value) {
   return [...new Set(value)].sort();
 }
 
-// Whoever installs the package gets nothing else with it, and nothing runs on their machine
-const ABSENT_FIELDS = ["dependencies", "peerDependencies", "optionalDependencies"];
+// The scripts that check or build the package, each written so that it can fail
+const EXPECTED_SCRIPTS = {
+  test: 'npm run check:package-scripts && npm run typecheck && npm run lint && npm run health:circular && npm run build && npm run check:security && cross-env NODE_OPTIONS=--import=tsx c8 mocha --forbid-only --forbid-pending --require ./test/helpers/noExit.js "test/**/*.spec.js"',
+  typecheck: "tsc --noEmit",
+  lint: "eslint . --config eslint.config.js --max-warnings 0 && npm run lint:encoding",
+  "lint:encoding": "node scripts/check-encoding.mjs",
+  prebuild: "node scripts/prebuild.mjs",
+  build: "tsup",
+  postbuild: "node scripts/postbuild.mjs",
+  "check:package-scripts": "node scripts/check-package-scripts.mjs",
+  "check:guard-tests": "node scripts/check-guard-tests.mjs",
+  "check:security": "node scripts/check-guard-tests.mjs && node scripts/check-public-api.mjs && node scripts/check-npm-pack.mjs && npm run check:published-imports",
+  "check:published-imports": "depcruise --config .dependency-cruiser.lib.cjs lib/index.js lib/index.cjs lib/bundle.js lib/index.d.ts lib/index.d.cts",
+  "health:circular": "depcruise src",
+  "health:dead": "knip",
+  "health:dead:strict": "knip --production --strict",
+  "format:check": "prettier --check .",
+  "audit:ci": "npm audit --audit-level=high",
+  "docs:lint": 'markdownlint-cli2 "**/*.md"',
+  "docs:agent-length": "node scripts/check-agent-file-length.mjs",
+  prepublishOnly: "npm run build && npm test",
+};
+
+// Nothing runs on the machine of whoever installs the package
 const ABSENT_SCRIPTS = ["preinstall", "install", "postinstall"];
+
+// The entry points, complete: a second one, or a condition added to one, is public API
+const EXPECTED_EXPORTS = {
+  ".": { types: "./lib/index.d.ts", import: "./lib/index.js", require: "./lib/index.cjs" },
+  "./bundle": { default: "./lib/bundle.js" },
+};
+
+// npm reads one entry of this field, `bin`, and would install a command for each file in that folder
+const EXPECTED_DIRECTORIES = { lib: "lib", test: "test" };
 
 const EXPECTED_FILES = normalizeStringSet(["lib/index.js", "lib/index.cjs", "lib/index.d.ts", "lib/index.d.cts", "lib/bundle.js"]);
 
+// Every field package.json may have. The others are refused: dependencies of any kind, because whoever
+// installs the package gets nothing else with it, but also bin, browser and imports.
+const KNOWN_FIELDS = new Set([
+  "name",
+  "version",
+  "type",
+  "description",
+  "repository",
+  "homepage",
+  "bugs",
+  "author",
+  "license",
+  "keywords",
+  "engines",
+  "main",
+  "types",
+  "module",
+  "exports",
+  "directories",
+  "files",
+  "scripts",
+  "devDependencies",
+  "overrides",
+]);
+
 export function validatePackageJson(pkg) {
   const checks = [
-    {
-      field: "scripts.test",
-      actual: pkg?.scripts?.test,
-      expected:
-        'npm run check:package-scripts && npm run typecheck && npm run lint && npm run health:circular && npm run build && npm run check:security && cross-env NODE_OPTIONS=--import=tsx c8 mocha "test/**/*.spec.js"',
-    },
-    {
-      field: "scripts.lint",
-      actual: pkg?.scripts?.lint,
-      expected: "eslint . --max-warnings 0 && npm run lint:encoding",
-    },
-    {
-      field: 'scripts["lint:encoding"]',
-      actual: pkg?.scripts?.["lint:encoding"],
-      expected: "node scripts/check-encoding.mjs",
-    },
-    {
-      field: "scripts.build",
-      actual: pkg?.scripts?.build,
-      expected: "tsup",
-    },
-    {
-      field: 'scripts["check:package-scripts"]',
-      actual: pkg?.scripts?.["check:package-scripts"],
-      expected: "node scripts/check-package-scripts.mjs",
-    },
-    {
-      field: 'scripts["check:guard-tests"]',
-      actual: pkg?.scripts?.["check:guard-tests"],
-      expected: "node scripts/check-guard-tests.mjs",
-    },
-    {
-      field: 'scripts["check:security"]',
-      actual: pkg?.scripts?.["check:security"],
-      expected: "node scripts/check-guard-tests.mjs && node scripts/check-public-api.mjs && node scripts/check-npm-pack.mjs && npm run check:published-imports",
-    },
-    {
-      field: 'scripts["check:published-imports"]',
-      actual: pkg?.scripts?.["check:published-imports"],
-      expected: "depcruise --config .dependency-cruiser.lib.cjs lib/index.js lib/index.cjs lib/bundle.js lib/index.d.ts lib/index.d.cts",
-    },
-    {
-      field: 'scripts["health:circular"]',
-      actual: pkg?.scripts?.["health:circular"],
-      expected: "depcruise src",
-    },
-    {
-      field: "scripts.prepublishOnly",
-      actual: pkg?.scripts?.prepublishOnly,
-      expected: "npm run build && npm test",
-    },
-    {
-      field: 'exports["."].types',
-      actual: pkg?.exports?.["."]?.types,
-      expected: "./lib/index.d.ts",
-    },
-    {
-      field: 'exports["."].import',
-      actual: pkg?.exports?.["."]?.import,
-      expected: "./lib/index.js",
-    },
-    {
-      field: 'exports["."].require',
-      actual: pkg?.exports?.["."]?.require,
-      expected: "./lib/index.cjs",
-    },
-    {
-      field: 'exports["./bundle"].default',
-      actual: pkg?.exports?.["./bundle"]?.default,
-      expected: "./lib/bundle.js",
-    },
-    {
-      field: "main",
-      actual: pkg?.main,
-      expected: "./lib/index.cjs",
-    },
-    {
-      field: "module",
-      actual: pkg?.module,
-      expected: "./lib/index.js",
-    },
-    {
-      field: "types",
-      actual: pkg?.types,
-      expected: "./lib/index.d.ts",
-    },
-    {
-      field: "files",
-      actual: normalizeStringSet(pkg?.files),
-      expected: EXPECTED_FILES,
-    },
-    ...ABSENT_FIELDS.map((field) => ({ field, actual: pkg?.[field], expected: undefined })),
+    ...Object.entries(EXPECTED_SCRIPTS).map(([name, expected]) => ({ field: `scripts.${name}`, actual: pkg?.scripts?.[name], expected })),
     ...ABSENT_SCRIPTS.map((name) => ({ field: `scripts.${name}`, actual: pkg?.scripts?.[name], expected: undefined })),
+    { field: "exports", actual: pkg?.exports, expected: EXPECTED_EXPORTS },
+    { field: "directories", actual: pkg?.directories, expected: EXPECTED_DIRECTORIES },
+    { field: "main", actual: pkg?.main, expected: "./lib/index.cjs" },
+    { field: "module", actual: pkg?.module, expected: "./lib/index.js" },
+    { field: "types", actual: pkg?.types, expected: "./lib/index.d.ts" },
+    { field: "files", actual: normalizeStringSet(pkg?.files), expected: EXPECTED_FILES },
+    ...Object.keys(pkg ?? {})
+      .filter((field) => !KNOWN_FIELDS.has(field))
+      .map((field) => ({ field, actual: pkg[field], expected: undefined })),
   ];
 
   return checks.filter(({ actual, expected }) => {

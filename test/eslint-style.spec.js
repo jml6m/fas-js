@@ -6,7 +6,7 @@
  */
 import { assert } from "chai";
 
-import { SOURCE_FILE, sampleLinter } from "./helpers/lintSample.js";
+import { DECLARATIONS_FILE, SOURCE_FILE, sampleLinter } from "./helpers/lintSample.js";
 
 const FUNCTION_FORM = "func-style";
 const EQUALITY = "eqeqeq";
@@ -24,6 +24,9 @@ const READONLY = "@typescript-eslint/prefer-readonly";
 const TYPE_IMPORT = "@typescript-eslint/consistent-type-imports";
 const TYPE_ASSERTION = "@typescript-eslint/consistent-type-assertions";
 const NON_NULL = "@typescript-eslint/no-non-null-assertion";
+const COMPILER_COMMENT = "@typescript-eslint/ban-ts-comment";
+const REFERENCE = "@typescript-eslint/triple-slash-reference";
+const RESTRICTED_GLOBAL = "no-restricted-globals";
 const EXTRANEOUS_CLASS = "@typescript-eslint/no-extraneous-class";
 
 const REPORTED = [
@@ -50,6 +53,30 @@ const REPORTED = [
     name: "a function that runs at once, exported in a statement of its own",
     code: "const area = (function () {\n  return Math.abs;\n})();\n\nexport { area };\n",
     rules: [RESTRICTED_SYNTAX],
+  },
+  // What src/ uses from the environment
+  {
+    name: "a global declared in the file that uses it",
+    code: 'declare const process: { argv: string[] };\n\nexport function started(): string {\n  return process.argv.join(" ");\n}\n',
+    rules: [RESTRICTED_SYNTAX],
+  },
+  {
+    name: "a global declared for every file",
+    code: "declare global {\n  const navigator: { userAgent: string };\n}\n\nexport function agent(): string {\n  return navigator.userAgent;\n}\n",
+    rules: [RESTRICTED_SYNTAX],
+  },
+  { name: "types loaded with a reference comment", code: '/// <reference types="mocha" />\n\nexport {};\n', rules: [REFERENCE] },
+  { name: "a newer language version loaded with a reference comment", code: '/// <reference lib="esnext" />\n\nexport {};\n', rules: [REFERENCE] },
+  {
+    name: "globalThis",
+    code: 'export function found(): unknown {\n  return Reflect.get(globalThis, "process");\n}\n',
+    rules: [RESTRICTED_GLOBAL],
+  },
+  { name: "eval", code: "export function run(code: string): unknown {\n  return eval(code);\n}\n", rules: [RESTRICTED_GLOBAL] },
+  {
+    name: "a function made from text",
+    code: "export function make(code: string): unknown {\n  return Reflect.construct(Function, [code]);\n}\n",
+    rules: [RESTRICTED_GLOBAL],
   },
   // What the import checks can see
   {
@@ -90,6 +117,16 @@ const REPORTED = [
     name: "an assertion to another type",
     code: "export function text(value: unknown): string {\n  return value as string;\n}\n",
     rules: [TYPE_ASSERTION],
+  },
+  {
+    name: "a compiler error switched off with a comment, with a reason",
+    code: 'export function length(): string {\n  // @ts-expect-error the compiler is wrong here\n  return "abc".length;\n}\n',
+    rules: [COMPILER_COMMENT],
+  },
+  {
+    name: "a field said to be assigned, with !",
+    code: "export class Counter {\n  #count!: number;\n\n  next(): number {\n    this.#count += 1;\n    return this.#count;\n  }\n}\n",
+    rules: [RESTRICTED_SYNTAX],
   },
   {
     name: "an assertion written with !",
@@ -256,8 +293,8 @@ describe("ESLint: how code in src/ is written", function () {
     eslint = sampleLinter();
   });
 
-  const reportedRules = async (code) => {
-    const [result] = await eslint.lintText(code, { filePath: SOURCE_FILE });
+  const reportedRules = async (code, filePath = SOURCE_FILE) => {
+    const [result] = await eslint.lintText(code, { filePath });
     return result.messages.map((message) => message.ruleId);
   };
 
@@ -266,6 +303,10 @@ describe("ESLint: how code in src/ is written", function () {
       assert.deepEqual(await reportedRules(code), rules);
     });
   }
+
+  it("reports a second .d.ts file, whatever is in it", async function () {
+    assert.include(await reportedRules("interface Array<T> {\n  toSorted(): T[];\n}\n", DECLARATIONS_FILE), RESTRICTED_SYNTAX);
+  });
 
   for (const { name, code } of ALLOWED) {
     it(`allows ${name}`, async function () {
