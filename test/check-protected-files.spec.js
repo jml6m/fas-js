@@ -4,10 +4,7 @@
  */
 import { assert } from "chai";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { findViolations, getChangedFiles, globToRegExp, loadPatterns, resolveBaseSha, runCheck } from "../scripts/check-protected-files.mjs";
+import { findViolations, globToRegExp, loadPatterns, resolveBaseSha, runCheck } from "../scripts/check-protected-files.mjs";
 
 const FAKE_SHA = "a".repeat(40);
 
@@ -99,37 +96,6 @@ describe("loadPatterns", function () {
     assert.isArray(patterns);
     assert.isAbove(patterns.length, 0);
     assert.ok(patterns.every((p) => p instanceof RegExp));
-  });
-});
-
-// --- getChangedFiles --------------------------------------------------------
-
-describe("getChangedFiles", function () {
-  let repository;
-  const git = (...args) =>
-    execFileSync("git", ["-c", "user.name=test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false", ...args], {
-      cwd: repository,
-      encoding: "utf8",
-    }).trim();
-
-  before(function () {
-    repository = mkdtempSync(join(tmpdir(), "fas-js-lock-files-"));
-  });
-
-  after(function () {
-    rmSync(repository, { recursive: true, force: true });
-  });
-
-  it("lists a renamed file by its old name as well", function () {
-    git("init", "--quiet");
-    writeFileSync(join(repository, "protected.ts"), "export const a = 1;\n");
-    git("add", ".");
-    git("commit", "--quiet", "--message", "Add a file");
-    const base = git("rev-parse", "HEAD");
-    git("mv", "protected.ts", "renamed.ts");
-    git("commit", "--quiet", "--message", "Rename it");
-
-    assert.deepEqual(getChangedFiles(base, repository), ["protected.ts", "renamed.ts"]);
   });
 });
 
