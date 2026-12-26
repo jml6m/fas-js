@@ -72,6 +72,23 @@ for (const [kind, moves] of [
       });
     });
 
+    describe("a start state that is not in Q", function () {
+      it("is rejected with E-004", function () {
+        assertThrowsCode(() => createFSA(["a", "b"], "0", moves, "zz", ["b"]), ErrorCode.START_STATE_NOT_FOUND);
+        assertThrowsCode(() => createFSA(["a", "b"], "0", moves, "", ["b"]), ErrorCode.START_STATE_NOT_FOUND);
+      });
+    });
+
+    describe("a transition with a state that is not in Q", function () {
+      it("is rejected with E-006 when the transition starts there", function () {
+        assertThrowsCode(() => createFSA(["a", "b"], "0", [...moves, { from: "zz", to: "a", input: "0" }], "a", ["b"]), ErrorCode.ORIGIN_STATE_NOT_FOUND);
+      });
+
+      it("is rejected with E-007 when the transition leads there", function () {
+        assertThrowsCode(() => createFSA(["a", "b"], "0", [{ from: "a", to: "zz", input: "0" }, ...moves.slice(1)], "a", ["b"]), ErrorCode.DEST_STATE_NOT_FOUND);
+      });
+    });
+
     describe("no states", function () {
       it("is rejected, because the start state is not one of them", function () {
         assertThrowsCode(() => createFSA([], "0", [], "a", []), ErrorCode.START_STATE_NOT_FOUND);
@@ -129,6 +146,14 @@ for (const [kind, moves] of [
     });
   });
 }
+
+describe("createFSA input rules, on a list of destinations", function () {
+  it("one that is not in Q, or an empty one, is rejected with E-007", function () {
+    for (const to of ["a,zz", "zz,a", "a,"]) {
+      assertThrowsCode(() => createFSA(["a", "b"], "0", [{ from: "a", to, input: "0" }], "a", ["b"]), ErrorCode.DEST_STATE_NOT_FOUND);
+    }
+  });
+});
 
 describe("createFSA input rules, on an NFA whose alphabet lists the empty string", function () {
   it("builds the machine when there is a symbol next to it", function () {

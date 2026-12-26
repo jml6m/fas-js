@@ -22,6 +22,8 @@ const UNNECESSARY_CONDITION = "@typescript-eslint/no-unnecessary-condition";
 const RESTRICTED_SYNTAX = "no-restricted-syntax";
 const READONLY = "@typescript-eslint/prefer-readonly";
 const TYPE_IMPORT = "@typescript-eslint/consistent-type-imports";
+const TYPE_ASSERTION = "@typescript-eslint/consistent-type-assertions";
+const NON_NULL = "@typescript-eslint/no-non-null-assertion";
 const EXTRANEOUS_CLASS = "@typescript-eslint/no-extraneous-class";
 
 const REPORTED = [
@@ -75,7 +77,17 @@ const REPORTED = [
   {
     name: "an assertion to the type the value already has",
     code: "export function same(s: string): string {\n  return s as string;\n}\n",
-    rules: [UNNECESSARY_ASSERTION],
+    rules: [TYPE_ASSERTION, UNNECESSARY_ASSERTION],
+  },
+  {
+    name: "an assertion to another type",
+    code: "export function text(value: unknown): string {\n  return value as string;\n}\n",
+    rules: [TYPE_ASSERTION],
+  },
+  {
+    name: "an assertion written with !",
+    code: "export function last(list: string[]): string {\n  return list.pop()!;\n}\n",
+    rules: [NON_NULL],
   },
   {
     name: "indexOf compared with -1",
@@ -184,10 +196,6 @@ const ALLOWED = [
   {
     name: "Array<T> for an element type that is not simple",
     code: "export function first(list: Array<string | number>): string | number | undefined {\n  return list[0];\n}\n",
-  },
-  {
-    name: "an assertion that removes undefined, left as an assertion",
-    code: "export function last(list: string[]): string {\n  return list.pop() as string;\n}\n",
   },
   {
     name: "a check on a value read by index, which may not be there",

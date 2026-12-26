@@ -57,15 +57,9 @@ export function checkStateDuplicates(states: Set<State>): boolean {
   return false;
 }
 
-export function getOrDefault<K, V>(map: Map<K, V>, key: K, defaultValue: V): V {
-  const val = map.get(key);
-  return val ?? defaultValue;
-}
-
 function getConstructorName(obj: object): string | undefined {
   try {
-    const prototype = Object.getPrototypeOf(obj) as { constructor?: unknown } | null;
-    const ctor = prototype?.constructor;
+    const ctor: unknown = Reflect.getPrototypeOf(obj)?.constructor;
     return typeof ctor === "function" && typeof ctor.name === "string" && ctor.name.length > 0 ? ctor.name : undefined;
   } catch {
     return undefined;

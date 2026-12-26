@@ -58,7 +58,9 @@ which read the types the compiler works out. On top of them:
   does is declared with its type and assigned in the constructor.
 - **A type is stated once.** `const seen = new Set<string>()`, not
   `const seen: Set<string> = new Set<string>()`.
-- A type assertion stays an assertion: `value as T` is not rewritten to `value!`.
+- **No type assertion**, neither `value as T` nor `value!`: both tell the compiler something it then
+  no longer checks. Narrow the value instead (`if (state === undefined) throw ...`). `as const` is
+  not an assertion and is fine.
 
 The rule sets bring the rest, with automatic fixes for most of it: an object type is an
 `interface`, type arguments go on the constructor (`new Map<string, State>()`), `includes()`

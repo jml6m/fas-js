@@ -2,20 +2,26 @@ import { DFA, NFA } from "../automata";
 import { Alphabet, NFATransition, State, Transition } from "../components";
 import { ErrorCode } from "../constants/errors";
 import { DESTINATION_SEPARATOR, EMPTY_SYMBOL } from "../constants/symbols";
-import { getOrDefault, toArray } from "../globals/globals";
+import { toArray } from "../globals/globals";
 import type { FSA } from "../interfaces/FSA";
 import type { TransitionInput } from "./DFAUtils";
 import { requireString } from "./requireString";
+
+// The state with this name, or the given error when the machine has none
+function findState(states: ReadonlyMap<string, State>, name: string, missing: string): State {
+  const state = states.get(name);
+  if (state === undefined) throw new Error(missing);
+  return state;
+}
 
 // Creates a DFA from the inputs createFSA has converted
 function createDFA(states: Map<string, State>, alphabet: Alphabet, transitions: TransitionInput[], start: State, accepts: Set<State>): InstanceType<typeof DFA> {
   // Convert transition array to Set<Transition>
   const _tfunc = new Set<Transition>();
   for (const tr of transitions) {
-    if (!tr.from || !tr.to || !tr.input) throw new Error(ErrorCode.INVALID_TRANSITION_OBJECT);
-    const fromVal: State = getOrDefault(states, tr.from, null as unknown as State);
-    const toVal: State = getOrDefault(states, tr.to, null as unknown as State);
-    _tfunc.add(new Transition(fromVal, toVal, tr.input));
+    const origin = findState(states, tr.from, ErrorCode.ORIGIN_STATE_NOT_FOUND);
+    const dest = findState(states, tr.to, ErrorCode.DEST_STATE_NOT_FOUND);
+    _tfunc.add(new Transition(origin, dest, tr.input));
   }
   return new DFA(new Set(states.values()), alphabet, _tfunc, start, accepts);
 }
@@ -25,16 +31,9 @@ function createNFA(states: Map<string, State>, alphabet: Alphabet, transitions: 
   // Convert transition array to Set<NFATransition>
   const _tfunc = new Set<NFATransition>();
   for (const tr of transitions) {
-    if (!tr.from || !tr.to || (!tr.input && tr.input !== EMPTY_SYMBOL)) throw new Error(ErrorCode.INVALID_TRANSITION_OBJECT);
-    const fromVal: State = getOrDefault(states, tr.from, null as unknown as State);
-    const toVal: string[] = tr.to.split(DESTINATION_SEPARATOR);
-
-    const destStates: State[] = [];
-    toVal.forEach((_dest) => {
-      destStates.push(getOrDefault(states, _dest, null as unknown as State));
-    });
-
-    _tfunc.add(new NFATransition(fromVal, destStates, tr.input));
+    const origin = findState(states, tr.from, ErrorCode.ORIGIN_STATE_NOT_FOUND);
+    const dests = tr.to.split(DESTINATION_SEPARATOR).map((name) => findState(states, name, ErrorCode.DEST_STATE_NOT_FOUND));
+    _tfunc.add(new NFATransition(origin, dests, tr.input));
   }
   return new NFA(new Set(states.values()), alphabet, _tfunc, start, accepts);
 }
@@ -74,30 +73,30 @@ export function createFSA(
   }
   const _alphabet = new Alphabet(Array.isArray(alphabet) ? [...alphabet] : alphabet);
   if (typeof start !== "string") throw new TypeError(String(start));
-  const _start: State = getOrDefault(_states, start, null as unknown as State);
 
   if (typeof accepts !== "string" && !Array.isArray(accepts)) throw new TypeError(String(accepts));
   const acceptNames = new Set<string>();
-  const _accepts = new Set<State>();
   for (const state of toArray(accepts)) {
     const name = requireString(state);
     if (acceptNames.has(name)) throw new Error(ErrorCode.DUPLICATE_STATE_NAMES);
     acceptNames.add(name);
-    // A name that is not a state goes in as null, and the constructor rejects it (E-005)
-    _accepts.add(getOrDefault(_states, name, null as unknown as State));
   }
+
+  const received: unknown = transitions;
+  let transitionList: TransitionInput[];
+  if (Array.isArray(received)) transitionList = received.map(requireTransition);
+  else if (received !== null && typeof received === "object") transitionList = [requireTransition(received)];
+  else throw new TypeError(String(received));
+  if (transitionList.some((tr) => !tr.from || !tr.to)) throw new Error(ErrorCode.INVALID_TRANSITION_OBJECT);
+
+  const _start = findState(_states, start, ErrorCode.START_STATE_NOT_FOUND);
+  const _accepts = new Set([...acceptNames].map((name) => findState(_states, name, ErrorCode.ACCEPTS_NOT_SUBSET)));
 
   /*
    * Determine, based on tfunc structure, whether to create a DFA or NFA
    * If the "to" field of any member of the tfunc object is comma separated, or any input
    * char is "", then create an NFA
    */
-  const received: unknown = transitions;
-  let transitionList: TransitionInput[];
-  if (Array.isArray(received)) transitionList = received.map(requireTransition);
-  else if (received !== null && typeof received === "object") transitionList = [requireTransition(received)];
-  else throw new TypeError(String(received));
-
   for (const tr of transitionList) {
     if (tr.to.includes(DESTINATION_SEPARATOR) || tr.input === EMPTY_SYMBOL) return createNFA(_states, _alphabet, transitionList, _start, _accepts);
   }

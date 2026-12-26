@@ -1,7 +1,7 @@
 import { NFA } from "../automata";
 import { ErrorCode } from "../constants/errors";
 import { simulateFSA } from "../engine/Simulators";
-import { instanceOf } from "../globals/globals";
+import { instanceOf, toSymbols } from "../globals/globals";
 import type { FSA } from "../interfaces/FSA";
 import type { FSADefinition } from "./fsaHelpers";
 import { buildFromDefinition, exportFSADefinition, languageAlphabetSymbols } from "./fsaHelpers";
@@ -28,8 +28,7 @@ export class RegularLanguage extends Language {
 
   contains(word: Word): boolean {
     try {
-      // simulateFSA accepts string | string[]; readonly string[] is structurally fine
-      return Boolean(simulateFSA(word as string | string[], this.#automaton));
+      return Boolean(simulateFSA(toSymbols(word), this.#automaton));
     } catch (error) {
       if (instanceOf(Error, error) && error.message === ErrorCode.INVALID_INPUT_CHAR) {
         return false;
