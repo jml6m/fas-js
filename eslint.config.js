@@ -1,5 +1,6 @@
 import eslint from "@eslint/js";
 import { defineConfig, includeIgnoreFile } from "eslint/config";
+import globals from "globals";
 import { fileURLToPath } from "node:url";
 import tseslint from "typescript-eslint";
 
@@ -45,6 +46,10 @@ const SOURCE_FORM = [
     selector: "[accessibility='private']:not([kind='constructor'])",
     message: "A private member is written with #, not `private`: only the compiler checks `private`, so a JavaScript caller can read and change it.",
   },
+  {
+    selector: "ImportExpression[source.type!='Literal']",
+    message: "Write the path of an import() as a plain string: the import checks can't see a path that is computed.",
+  },
 ];
 
 // Values that mean nothing by themselves. The empty string is not one of them here: it is the ε symbol.
@@ -58,9 +63,26 @@ export default defineConfig(
   eslint.configs.recommended,
   tseslint.configs.recommended,
   {
-    files: ["src/**/*.ts"],
     rules: {
       "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_", varsIgnorePattern: "^_" }],
+    },
+  },
+  {
+    // What runs on Node. The compiler decides which globals the TypeScript files may use.
+    files: ["**/*.{js,mjs}"],
+    languageOptions: { globals: globals.nodeBuiltin },
+  },
+  {
+    files: ["**/*.cjs"],
+    languageOptions: { globals: globals.node },
+  },
+  {
+    files: ["test/**/*.js"],
+    languageOptions: { globals: globals.mocha },
+  },
+  {
+    files: ["src/**/*.ts"],
+    rules: {
       "@typescript-eslint/no-explicit-any": "error",
       "@typescript-eslint/consistent-type-imports": ["error", { prefer: "type-imports", fixStyle: "separate-type-imports" }],
       // Cap source file size (ESLint docs default 300; 400 fits this focused lib).

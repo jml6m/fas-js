@@ -51,6 +51,13 @@ const REPORTED = [
     code: "const area = (function () {\n  return Math.abs;\n})();\n\nexport { area };\n",
     rules: [RESTRICTED_SYNTAX],
   },
+  // What the import checks can see
+  {
+    name: "an import() of a computed path",
+    code: "export function load(name: string): Promise<unknown> {\n  return import(name);\n}\n",
+    rules: [RESTRICTED_SYNTAX],
+  },
+  { name: "an import() of a template", code: "export function load(): Promise<unknown> {\n  return import(`../components`);\n}\n", rules: [RESTRICTED_SYNTAX] },
   // Equality
   { name: "== between two values", code: "export function same(a: string, b: string): boolean {\n  return a == b;\n}\n", rules: [EQUALITY] },
   { name: "!= between two values", code: "export function differ(a: number, b: number): boolean {\n  return a != b;\n}\n", rules: [EQUALITY] },
@@ -237,6 +244,7 @@ const ALLOWED = [
     name: "a type exported in a statement of its own",
     code: 'import type { State } from "../components/State";\n\nexport type { State };\n',
   },
+  { name: "an import() of a plain string", code: 'export function load(): Promise<unknown> {\n  return import("../components");\n}\n' },
   { name: "an object type written as an interface", code: "export interface Pair {\n  left: string;\n  right: string;\n}\n" },
 ];
 

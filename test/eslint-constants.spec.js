@@ -234,6 +234,6 @@ describe("ESLint: constant values live in src/constants/", function () {
 
   it("runs the lint script so that a warning fails it", async function () {
     const { default: pkg } = await import("../package.json", { with: { type: "json" } });
-    assert.strictEqual(pkg.scripts.lint, "eslint src --max-warnings 0 && npm run lint:encoding");
+    assert.strictEqual(pkg.scripts.lint, "eslint . --max-warnings 0 && npm run lint:encoding");
   });
 });

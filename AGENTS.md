@@ -9,7 +9,7 @@ PR conventions) is in [CONTRIBUTING.md](CONTRIBUTING.md). Keep this file under 9
 ```bash
 npm ci
 npm run typecheck    # tsc --noEmit
-npm run lint         # ESLint src/, then the UTF-8 and LF check (lint:encoding)
+npm run lint         # ESLint, then the UTF-8 and LF check (lint:encoding)
 npm run format       # Prettier; format:check is the CI check
 npm run docs:lint    # markdownlint
 npm run docs:agent-length  # AGENTS/CLAUDE char cap

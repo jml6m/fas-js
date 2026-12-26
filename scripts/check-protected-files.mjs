@@ -28,7 +28,7 @@ export function loadPatterns(baseSha) {
   try {
     content = execFileSync("git", ["show", `${baseSha}:.github/PROTECTED_FILES.json`], { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
   } catch (err) {
-    throw new Error(`[lock-files] failed to read .github/PROTECTED_FILES.json from base SHA "${baseSha}": ${err.message}`);
+    throw new Error(`[lock-files] failed to read .github/PROTECTED_FILES.json from base SHA "${baseSha}": ${err.message}`, { cause: err });
   }
   const config = JSON.parse(content);
   if (!Array.isArray(config.patterns) || config.patterns.length === 0) {
@@ -57,7 +57,7 @@ export function getChangedFiles(baseSha) {
     }).trim();
     return output ? output.split(/\r?\n/).filter(Boolean) : [];
   } catch (err) {
-    throw new Error(`[lock-files] git diff failed for base SHA "${baseSha}": ${err.message}`);
+    throw new Error(`[lock-files] git diff failed for base SHA "${baseSha}": ${err.message}`, { cause: err });
   }
 }
 
