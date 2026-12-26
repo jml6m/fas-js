@@ -64,12 +64,12 @@ export function subsetConstruction(nfa: NFA): SubsetConstructionResult {
 
   function nameSet(states: State[]): string {
     const key = stateSetKey(states);
-    if (!setRegistry.has(key)) {
-      const name = `d${setRegistry.size}`;
-      setRegistry.set(key, name);
-      setMembers.set(name, states);
-    }
-    return setRegistry.get(key) as string;
+    const known = setRegistry.get(key);
+    if (known !== undefined) return known;
+    const name = `d${setRegistry.size}`;
+    setRegistry.set(key, name);
+    setMembers.set(name, states);
+    return name;
   }
 
   const startName = nameSet(startSet);
@@ -79,8 +79,7 @@ export function subsetConstruction(nfa: NFA): SubsetConstructionResult {
   let deadAdded = false;
   const deadName = "dead";
 
-  while (worklist.length > 0) {
-    const currentSet = worklist.pop() as State[];
+  for (let currentSet = worklist.pop(); currentSet !== undefined; currentSet = worklist.pop()) {
     const currentName = nameSet(currentSet);
 
     for (const symbol of alphabet) {

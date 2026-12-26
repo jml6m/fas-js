@@ -1,21 +1,6 @@
 import type { Alphabet, State, Transition } from "../components";
 import { ErrorCode } from "../constants/errors";
 import { EMPTY_SYMBOL } from "../constants/symbols";
-import { getOrDefault } from "../globals/globals";
-
-// Every state with every symbol, each of which needs one transition
-function createPaths(_states: Set<State>, _alph: Alphabet): Map<State, Set<string>> {
-  const _paths = new Map<State, Set<string>>();
-  for (const state of _states) {
-    for (const char of _alph.sigma) {
-      const pathStateVals: Set<string> = getOrDefault(_paths, state, new Set());
-      if (_paths.has(state)) pathStateVals.add(char);
-      else _paths.set(state, new Set([char]));
-    }
-  }
-
-  return _paths;
-}
 
 /*
  * Transition function should only contain states in Q, and one transition should exist
@@ -23,7 +8,8 @@ function createPaths(_states: Set<State>, _alph: Alphabet): Map<State, Set<strin
  */
 export function validateDFATransitions(_states: Set<State>, _tfunc: Set<Transition>, _alph: Alphabet): Set<Transition> {
   const newTFunc = new Set<Transition>(); // Will contain only necessary transitions
-  const _paths = createPaths(_states, _alph);
+  // The symbols each state still needs a transition for
+  const _paths = new Map([..._states].map((state) => [state, new Set(_alph.sigma)]));
   const symbols = new Set<string>();
   for (const symbol of _alph.sigma) symbols.add(symbol);
 
@@ -38,11 +24,10 @@ export function validateDFATransitions(_states: Set<State>, _tfunc: Set<Transiti
       throw new Error(ErrorCode.DEST_STATE_NOT_FOUND);
     }
 
-    const pathStateVals: Set<string> = getOrDefault(_paths, _t.origin, new Set());
-
     // Map transition to a path and remove on match
+    const pathStateVals = _paths.get(_t.origin);
     if (_t.input !== EMPTY_SYMBOL && symbols.has(_t.input)) {
-      if (_paths.has(_t.origin) && pathStateVals.has(_t.input)) {
+      if (pathStateVals?.has(_t.input)) {
         newTFunc.add(_t);
         pathStateVals.delete(_t.input);
         if (pathStateVals.size === 0) {

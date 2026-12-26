@@ -1,7 +1,7 @@
 import { DFA, NFA } from "../src/automata";
 import { Alphabet, NFATransition, State, Transition } from "../src/components";
 import { ErrorCode } from "../src/constants/errors";
-import { count, duplicates, getOrDefault, instanceOf, isSubsetOf, isSupersetOf } from "../src/globals/globals";
+import { count, duplicates, instanceOf, isSubsetOf, isSupersetOf } from "../src/globals/globals";
 import { dfaDestination, nfaDestinations } from "../src/utils/TransitionLookup";
 
 import { assert, expect } from "chai";
@@ -90,12 +90,6 @@ describe("steps and helpers", function () {
     it("Should evaluate count and duplicates", function () {
       assert.deepEqual(count(["a", "b", "a"]), { a: 2, b: 1 });
       assert.deepEqual(duplicates({ a: 2, b: 1 }), ["a"]);
-    });
-
-    it("Should resolve getOrDefault for present and missing keys", function () {
-      const map = new Map([["q1", q1]]);
-      assert(getOrDefault(map, "q1", q2) === q1);
-      assert(getOrDefault(map, "missing", q2) === q2);
     });
 
     it("Should fall back to constructor name in instanceOf", function () {

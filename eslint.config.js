@@ -80,8 +80,9 @@ export default defineConfig(
       "@typescript-eslint/no-unnecessary-condition": "error",
       "@typescript-eslint/prefer-readonly": "error",
       "@typescript-eslint/no-extraneous-class": "error",
-      // It would turn `x as T` into `x!`, which is an assertion all the same
-      "@typescript-eslint/non-nullable-type-assertion-style": "off",
+      // `as const` passes
+      "@typescript-eslint/consistent-type-assertions": ["error", { assertionStyle: "never" }],
+      "@typescript-eslint/no-non-null-assertion": "error",
     },
   },
   {
@@ -106,8 +107,6 @@ export default defineConfig(
     rules: {
       "local/require-constant-comment": "error",
       "local/exact-constant-type": "error",
-      // No other type given with `as` or `<T>`; `as const` passes
-      "@typescript-eslint/consistent-type-assertions": ["error", { assertionStyle: "never" }],
       // A value is UPPER_CASE. An enum-like object is PascalCase, and its members are UPPER_CASE.
       "@typescript-eslint/naming-convention": [
         "error",
