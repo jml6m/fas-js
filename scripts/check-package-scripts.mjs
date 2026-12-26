@@ -38,7 +38,7 @@ export function validatePackageJson(pkg) {
     {
       field: "scripts.lint",
       actual: pkg?.scripts?.lint,
-      expected: "eslint src --max-warnings 0 && npm run lint:encoding",
+      expected: "eslint . --max-warnings 0 && npm run lint:encoding",
     },
     {
       field: 'scripts["lint:encoding"]',
