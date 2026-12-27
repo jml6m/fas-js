@@ -1,6 +1,6 @@
 /**
  * generateDigraph(): exact DOT text for machines with unusual names and symbols. Each text is
- * also read back through Graphviz and compared with the machine it was generated from.
+ * also read back through Graphviz and compared with the machine written out in digraphCases.js.
  */
 import { Graphviz } from "@hpcc-js/wasm-graphviz";
 import { assert } from "chai";
@@ -15,29 +15,6 @@ import { readDot } from "./helpers/readDot.js";
 const FIXTURES = join(dirname(fileURLToPath(import.meta.url)), "fixtures", "digraph");
 
 const build = (testCase) => createFSA(...structuredClone(testCase.args));
-
-// The part of a createFSA definition its start state can reach, worked out from the arguments alone
-function reachablePart([, , transitions, start, accepts]) {
-  const isNfa = transitions.some((t) => t.to.includes(",") || t.input === "");
-  const edges = transitions.flatMap((t) => (isNfa ? t.to.split(",") : [t.to]).map((to) => ({ from: t.from, to, input: t.input })));
-
-  const reached = new Set([start]);
-  for (let grew = true; grew;) {
-    grew = false;
-    for (const edge of edges) {
-      if (reached.has(edge.from) && !reached.has(edge.to)) {
-        reached.add(edge.to);
-        grew = true;
-      }
-    }
-  }
-  return {
-    states: [...reached],
-    start,
-    accepts: accepts.filter((name) => reached.has(name)),
-    transitions: edges.filter((edge) => reached.has(edge.from)),
-  };
-}
 
 // Everything the getters expose, by name, in the order the automaton holds it
 const snapshot = (fsa) => ({
@@ -76,9 +53,9 @@ describe("generateDigraph()", function () {
         assert.equal(build(testCase).generateDigraph(), expected);
       });
 
-      it("is DOT that Graphviz reads back as the reachable part of the machine", function () {
+      it("is DOT that Graphviz reads back as the expected machine", function () {
         const read = readDot(graphviz, build(testCase).generateDigraph());
-        const expected = reachablePart(testCase.args);
+        const expected = testCase.drawn;
 
         assert.sameMembers(read.states, expected.states);
         assert.equal(read.states.length, expected.states.length, "a state is drawn twice");

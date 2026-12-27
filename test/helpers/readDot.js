@@ -1,7 +1,8 @@
 /**
  * Reads the DOT text generateDigraph() returns back into a machine definition, using Graphviz
- * itself as the parser. Tests use it to check that the text is valid DOT and describes exactly
- * the machine it was generated from.
+ * itself as the parser. Tests use it to check that the text is valid DOT and shows the machine
+ * they expect. The reader's own tests are in digraph-reader.spec.js, and the Graphviz output it
+ * depends on is tested in digraph-graphviz.spec.js.
  */
 
 // In a quoted name or a label, a backslash is written twice
@@ -20,6 +21,7 @@ export function readLabel(label) {
   };
   for (let i = 0; i < text.length; i++) {
     if (text[i] === "\\") {
+      if (i + 1 === text.length) throw new Error(`a label ends in a backslash with nothing after it: ${text}`);
       symbol += text[++i];
       escaped = true;
     } else if (text[i] === ",") {
@@ -33,12 +35,11 @@ export function readLabel(label) {
 }
 
 /**
- * @param graphviz a loaded Graphviz from @hpcc-js/wasm-graphviz
+ * @param graph the object Graphviz writes for a DOT text in its "json" format
  * @returns {{ states: string[], start: string, accepts: string[], transitions: { from: string, to: string, input: string }[] }}
- * Throws when Graphviz rejects the text.
+ * Throws unless the graph has one start marker with one edge.
  */
-export function readDot(graphviz, dot) {
-  const graph = JSON.parse(graphviz.dot(dot, "json"));
+export function readGraph(graph) {
   const nodes = graph.objects ?? [];
   const edges = graph.edges ?? [];
   const name = (index) => unescape(nodes[index].name);
@@ -64,4 +65,17 @@ export function readDot(graphviz, dot) {
     accepts: nodes.filter((node) => node.shape === "doublecircle").map((node) => unescape(node.name)),
     transitions,
   };
+}
+
+/**
+ * @param graphviz a loaded Graphviz from @hpcc-js/wasm-graphviz
+ * @returns the object Graphviz writes for the text in its "json" format. Throws when Graphviz rejects the text.
+ */
+export function parseDot(graphviz, dot) {
+  return JSON.parse(graphviz.dot(dot, "json"));
+}
+
+/** The machine a DOT text shows, as Graphviz reads it. */
+export function readDot(graphviz, dot) {
+  return readGraph(parseDot(graphviz, dot));
 }
