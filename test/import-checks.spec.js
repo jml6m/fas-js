@@ -13,7 +13,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const PACKAGE = join(ROOT, "node_modules/dependency-cruiser");
 const CRUISER = join(PACKAGE, JSON.parse(readFileSync(join(PACKAGE, "package.json"), "utf8")).bin.depcruise);
 // The test run's own loader and coverage settings don't belong in the command under test
-const { NODE_OPTIONS: _loader, NODE_V8_COVERAGE: _coverage, ...ENV } = process.env;
+const { NODE_OPTIONS, NODE_V8_COVERAGE, ...ENV } = process.env;
 const TSCONFIG = JSON.stringify({ compilerOptions: { module: "ESNext", moduleResolution: "bundler" } });
 
 /** Runs one configuration over a folder of a project made of these files. */
@@ -78,9 +78,35 @@ describe("import checks", function () {
       assertFails(check(files), "src-imports-only-src");
     });
 
+    for (const [form, text] of [
+      ["import type", 'import type { P } from "some-package";\nexport type A = P;\n'],
+      ["export type", 'export type { P } from "some-package";\n'],
+      ["import() in a type", 'export type A = import("some-package").P;\n'],
+    ]) {
+      it(`fails on a type from an installed package, taken with ${form}`, function () {
+        const files = {
+          "src/a.ts": text,
+          "node_modules/some-package/package.json": '{ "name": "some-package", "version": "1.0.0", "main": "index.js", "types": "index.d.ts" }',
+          "node_modules/some-package/index.js": "exports.p = 1;\n",
+          "node_modules/some-package/index.d.ts": "export type P = number;\n",
+        };
+        assertFails(check(files), "src-imports-only-src");
+      });
+    }
+
     it("fails on a file of this repository outside src/", function () {
       assertFails(check({ "src/a.ts": 'import { t } from "../test/t";\nexport const a = t;\n', "test/t.ts": "export const t = 1;\n" }), "src-imports-only-src");
     });
+
+    for (const [kind, name, files] of [
+      ["a JavaScript file, with its types next to it", "./b.js", { "src/b.js": "export const b = 1;\n", "src/b.d.ts": "export declare const b: number;\n" }],
+      ["a JSON file", "./b.json", { "src/b.json": '{ "b": 1 }\n' }],
+      ["an .mts file", "./b.mjs", { "src/b.mts": "export const b = 1;\n" }],
+    ]) {
+      it(`fails on ${kind} in src/`, function () {
+        assertFails(check({ "src/a.ts": `import * as b from "${name}";\nexport const a = b;\n`, ...files }), "src-imports-only-src");
+      });
+    }
   });
 
   describe("the published files", function () {

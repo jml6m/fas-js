@@ -83,7 +83,10 @@ describe("toArray()", function () {
     });
 
     it("reads holes in a sparse array as undefined", function () {
-      const result = toArray([, "a"]); // eslint-disable-line no-sparse-arrays
+      const list = [];
+      list[1] = "a";
+      assert.isFalse(0 in list);
+      const result = toArray(list);
       assert.lengthOf(result, 2);
       assert.isUndefined(result[0]);
       assert.isTrue(0 in result);

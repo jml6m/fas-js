@@ -28,6 +28,9 @@ jobs:
           cache: npm
       - run: npm install -g npm@^11.5.1
       - run: npm ci
+      # npm test runs this check as well, but only if the `test` script in package.json still says so
+      - name: The scripts and fields of package.json
+        run: node scripts/check-package-scripts.mjs
       - run: npm run format:check
       - name: Dependency audit
         run: npm run audit:ci

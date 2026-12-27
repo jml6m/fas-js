@@ -1,4 +1,4 @@
-/** What src/ may import. Runs in `npm test`, on every import that is still there after TypeScript compiles a file. */
+/** What src/ may import, types included. Runs in `npm test`. */
 module.exports = {
   forbidden: [
     {
@@ -6,7 +6,8 @@ module.exports = {
       comment: "Two modules that import each other load in an order nobody chose. Move the shared code to a module of its own.",
       severity: "error",
       from: {},
-      to: { circular: true },
+      // An import of a type is erased, so a cycle through one never exists at run time
+      to: { circular: true, viaOnly: { dependencyTypesNot: ["type-only"] } },
     },
     {
       name: "not-to-unresolvable",
@@ -17,16 +18,17 @@ module.exports = {
     },
     {
       name: "src-imports-only-src",
-      comment: "The library has no runtime dependencies and works in Node.js, browsers and any other JavaScript environment: no package and no Node built-in.",
+      comment:
+        "The library has no runtime dependencies and works in Node.js, browsers and any other JavaScript environment: no package and no Node built-in. Any other kind of file in src/ (.js, .mts, .json) is refused too: the lint rules for src/ read only .ts files.",
       severity: "error",
       from: { path: "^src/" },
-      to: { pathNot: "^src/" },
+      to: { pathNot: "^src/.+\\.ts$" },
     },
   ],
   options: {
     doNotFollow: { path: "node_modules" },
-    // Type-only imports are erased, so they can't form a cycle at run time
-    tsPreCompilationDeps: false,
+    // Read the source as it is written: type-only imports are in it, and gone once it is compiled
+    tsPreCompilationDeps: true,
     tsConfig: { fileName: "tsconfig.json" },
     skipAnalysisNotInRules: true,
   },

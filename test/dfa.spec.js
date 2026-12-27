@@ -219,12 +219,11 @@ describe("DFA Creation", function () {
   });
 
   describe("DFA#createFSA()", function () {
-    let states, aph, aph2, tr, tr2, tr3;
+    let states, aph, tr, tr2, tr3;
 
     before(function () {
       states = ["q1", "q2"];
       aph = "01";
-      aph2 = ["0", "1", " "];
       tr = [
         { from: "q1", to: "q2", input: "1" },
         { from: "q2", to: "q1", input: "0" },

@@ -32,13 +32,9 @@ Guard-test completeness is therefore enforced **structurally**, not by coverage:
 
 Every guard script (`scripts/check-*.mjs`) must ship a matching unit-test spec (`test/check-*.spec.js`). This is enforced fail-closed by [`scripts/check-guard-tests.mjs`](scripts/check-guard-tests.mjs) (run via `check:security` in `npm test` and CI): adding a `check-*.mjs` without its spec fails CI. The gate is itself a `check-*.mjs` and so is subject to its own rule (it ships with [`test/check-guard-tests.spec.js`](test/check-guard-tests.spec.js)). This closes the gap where [`check-public-api.mjs`](scripts/check-public-api.mjs) shipped untested — structural, independent of line coverage.
 
-## Exception process
+## No ignore comments
 
-Only for genuinely unreachable defensive code:
-
-1. Inline comment: `// coverage:ignore-next-line — reason, see #NNN`
-2. Linked GitHub issue
-3. Reviewer approval
+No line or branch is excused with a comment (`/* c8 ignore next */`): the lint refuses it. The floor leaves room for a defensive branch that no test can reach.
 
 ## Related work
 

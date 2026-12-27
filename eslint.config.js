@@ -1,5 +1,6 @@
 import eslint from "@eslint/js";
 import { defineConfig, includeIgnoreFile } from "eslint/config";
+import globals from "globals";
 import { fileURLToPath } from "node:url";
 import tseslint from "typescript-eslint";
 
@@ -8,6 +9,8 @@ import local from "./eslint-rules/index.js";
 
 // Where constant values live. Every other file under src/ uses them by name.
 const CONSTANTS = "src/constants";
+// What src/ uses from the environment it runs in
+const ENVIRONMENT = "src/environment.d.ts";
 const ROOT = fileURLToPath(new URL(".", import.meta.url));
 
 // A value brought into a constants file from outside the folder: imported, re-exported, or run for its side effects
@@ -45,22 +48,60 @@ const SOURCE_FORM = [
     selector: "[accessibility='private']:not([kind='constructor'])",
     message: "A private member is written with #, not `private`: only the compiler checks `private`, so a JavaScript caller can read and change it.",
   },
+  {
+    selector: "ImportExpression[source.type!='Literal']",
+    message: "Write the path of an import() as a plain string: the import checks can't see a path that is computed.",
+  },
+  {
+    selector: "[declare=true]",
+    message: `What src/ uses from the environment is declared in ${ENVIRONMENT} and nowhere else.`,
+  },
+  {
+    // `let name!: string` and `#name!: string`
+    selector: "[definite=true]",
+    message: "The `!` tells the compiler that this is assigned, and it no longer checks. Assign it where it is declared, or in the constructor.",
+  },
 ];
+
+// The language's own ways to every global of the environment, and to code that is made from text
+const AROUND_THE_CHECKS = ["eval", "Function", "globalThis"];
+
+// The comments that switch off Prettier, the coverage measurement, and knip's check for unused exports.
+// ESLint's own and markdownlint's have no effect: each has a setting for that (noInlineConfig).
+const OFF_SWITCHES = ["prettier-ignore", "c8 ignore", "v8 ignore", "node:coverage", "@public", "@internal", "@beta", "@alias"];
 
 // Values that mean nothing by themselves. The empty string is not one of them here: it is the ε symbol.
 const NEUTRAL_VALUES = ["Literal[value=' ']", "Literal[value='\\n']", "Literal[raw='0']", "Literal[raw='1']", "UnaryExpression[operator='-'] > Literal[raw='1']"];
 
 export default defineConfig(
   includeIgnoreFile(fileURLToPath(new URL(".gitignore", import.meta.url)), { gitignoreResolution: true }),
-  {
-    ignores: ["dist/**"],
-  },
   eslint.configs.recommended,
   tseslint.configs.recommended,
   {
+    // In every file
+    rules: {
+      "@typescript-eslint/no-unused-vars": ["error", { ignoreRestSiblings: true }],
+      "@typescript-eslint/ban-ts-comment": ["error", { "ts-expect-error": true }],
+      "no-warning-comments": ["error", { terms: OFF_SWITCHES, location: "anywhere" }],
+    },
+  },
+  {
+    // What runs on Node. The compiler decides which globals the TypeScript files may use.
+    files: ["**/*.{js,mjs}"],
+    languageOptions: { globals: globals.nodeBuiltin },
+  },
+  {
+    files: ["**/*.cjs"],
+    languageOptions: { globals: globals.node },
+  },
+  {
+    // The files `npm test` gives to Mocha. A test in a file with another name would never run.
+    files: ["test/**/*.spec.js"],
+    languageOptions: { globals: globals.mocha },
+  },
+  {
     files: ["src/**/*.ts"],
     rules: {
-      "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_", varsIgnorePattern: "^_" }],
       "@typescript-eslint/no-explicit-any": "error",
       "@typescript-eslint/consistent-type-imports": ["error", { prefer: "type-imports", fixStyle: "separate-type-imports" }],
       // Cap source file size (ESLint docs default 300; 400 fits this focused lib).
@@ -80,18 +121,23 @@ export default defineConfig(
       "@typescript-eslint/no-unnecessary-condition": "error",
       "@typescript-eslint/prefer-readonly": "error",
       "@typescript-eslint/no-extraneous-class": "error",
+      "@typescript-eslint/triple-slash-reference": ["error", { lib: "never", path: "never", types: "never" }],
+      "no-restricted-globals": [
+        "error",
+        ...AROUND_THE_CHECKS.map((name) => ({ name, message: `src/ uses the JavaScript language and what ${ENVIRONMENT} declares. This gets around both.` })),
+      ],
       // `as const` passes
       "@typescript-eslint/consistent-type-assertions": ["error", { assertionStyle: "never" }],
       "@typescript-eslint/no-non-null-assertion": "error",
     },
   },
   {
-    // A finding is fixed, or its rule is changed in this file: no eslint-disable comments
+    // A finding is fixed, or its rule is changed in this file: a comment switches nothing off
     linterOptions: { noInlineConfig: true },
   },
   {
     files: ["src/**/*.ts"],
-    ignores: [`${CONSTANTS}/**`],
+    ignores: [`${CONSTANTS}/**`, ENVIRONMENT],
     plugins: { local },
     rules: {
       "@typescript-eslint/no-magic-numbers": ["error", { ignore: [0, 1, -1], ignoreArrayIndexes: true, enforceConst: true }],
@@ -100,6 +146,12 @@ export default defineConfig(
       "local/no-constant-value": ["error", { values: constantValues(ROOT, CONSTANTS) }],
       "no-restricted-syntax": ["error", ...SOURCE_FORM],
     },
+  },
+  {
+    // An interface in a .d.ts file adds to the language's own types without the word `declare`
+    files: ["src/**/*.d.ts"],
+    ignores: [ENVIRONMENT],
+    rules: { "no-restricted-syntax": ["error", { selector: "Program", message: `${ENVIRONMENT} is the only .d.ts file in src/.` }] },
   },
   {
     files: [`${CONSTANTS}/**/*.ts`],

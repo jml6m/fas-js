@@ -110,7 +110,37 @@ describe("check-package-scripts", function () {
     assert.isFalse(isPackageJsonValid(tampered));
   });
 
-  for (const field of ["dependencies", "peerDependencies", "optionalDependencies"]) {
+  for (const [change, exports] of [
+    ["a second entry point", { ...REAL_PKG.exports, "./internal": "./lib/bundle.js" }],
+    ["a condition added to the main entry point", { ...REAL_PKG.exports, ".": { browser: "./lib/bundle.js", ...REAL_PKG.exports["."] } }],
+  ]) {
+    it(`detects ${change} in exports`, function () {
+      assert.deepEqual(
+        validatePackageJson({ ...REAL_PKG, exports }).map((failure) => failure.field),
+        ["exports"]
+      );
+    });
+  }
+
+  for (const name of ["typecheck", "health:dead", "health:dead:strict", "format:check", "audit:ci", "docs:lint", "docs:agent-length", "prebuild", "postbuild"]) {
+    it(`detects "|| true" in ${name}, which could then not fail`, function () {
+      const scripts = { ...REAL_PKG.scripts, [name]: `${REAL_PKG.scripts[name]} || true` };
+      assert.deepEqual(
+        validatePackageJson({ ...REAL_PKG, scripts }).map((failure) => failure.field),
+        [`scripts.${name}`]
+      );
+    });
+  }
+
+  it("detects a folder of commands in directories", function () {
+    const directories = { ...REAL_PKG.directories, bin: "lib" };
+    assert.deepEqual(
+      validatePackageJson({ ...REAL_PKG, directories }).map((failure) => failure.field),
+      ["directories"]
+    );
+  });
+
+  for (const field of ["dependencies", "peerDependencies", "optionalDependencies", "bundleDependencies", "bin", "aFieldNobodyListed"]) {
     it(`detects ${field}`, function () {
       const tampered = { ...REAL_PKG, [field]: { chai: "^4.5.0" } };
       assert.deepEqual(

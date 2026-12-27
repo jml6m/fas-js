@@ -9,7 +9,7 @@ PR conventions) is in [CONTRIBUTING.md](CONTRIBUTING.md). Keep this file under 9
 ```bash
 npm ci
 npm run typecheck    # tsc --noEmit
-npm run lint         # ESLint src/, then the UTF-8 and LF check (lint:encoding)
+npm run lint         # ESLint, then the UTF-8 and LF check (lint:encoding)
 npm run format       # Prettier; format:check is the CI check
 npm run docs:lint    # markdownlint
 npm run docs:agent-length  # AGENTS/CLAUDE char cap
@@ -36,8 +36,8 @@ npm run audit:ci     # known high and critical advisories
 - Code style is in [style-guide.md](style-guide.md): a named function is a function declaration,
   an export states its return type, and constant values live in `src/constants/` (read
   [Constants](style-guide.md#constants) before adding or using one). ESLint and the compiler
-  enforce every rule there, and there are no `eslint-disable` comments: fix the finding, or change
-  the rule in `eslint.config.js`.
+  enforce every rule there, and no comment switches a check off (`eslint-disable`,
+  `@ts-expect-error`, `prettier-ignore`): fix the finding, or change the rule in its configuration.
 - Single Mocha file: `cross-env NODE_OPTIONS=--import=tsx npx mocha "test/foo.spec.js"`.
 - Don't change `version` in `package.json`.
 
