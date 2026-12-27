@@ -88,7 +88,7 @@ describe("check-package-scripts", function () {
 
   it("detects a tampered exports map", function () {
     const tampered = JSON.parse(JSON.stringify(REAL_PKG));
-    tampered.exports["."].import = "./lib/evil.js";
+    tampered.exports["."].import.default = "./lib/evil.js";
     assert.isFalse(isPackageJsonValid(tampered));
   });
 
@@ -112,6 +112,7 @@ describe("check-package-scripts", function () {
 
   for (const [change, exports] of [
     ["a second entry point", { ...REAL_PKG.exports, "./internal": "./lib/bundle.js" }],
+    ["one types file for both formats", { ...REAL_PKG.exports, ".": { types: "./lib/index.d.ts", import: "./lib/index.js", require: "./lib/index.cjs" } }],
     ["a condition added to the main entry point", { ...REAL_PKG.exports, ".": { browser: "./lib/bundle.js", ...REAL_PKG.exports["."] } }],
   ]) {
     it(`detects ${change} in exports`, function () {

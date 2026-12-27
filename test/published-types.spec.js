@@ -1,0 +1,61 @@
+/**
+ * The types of the packed package, as a TypeScript project that installed it sees them.
+ */
+import { execSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+
+import { assert } from "chai";
+import ts from "typescript";
+
+import { parseTarballNameFromPackOutput } from "../scripts/check-npm-pack.mjs";
+
+const root = resolve(import.meta.dirname, "..");
+
+// The second line has to be an error: without types, the imports are `any` and it is none
+const CONSUMER = `import { createFSA, simulateFSA, stepOnceFSA } from "fas-js";
+// @ts-expect-error a word is not a number
+simulateFSA(1, createFSA(["a"], ["0"], [{ from: "a", to: "a", input: "0" }], "a", ["a"]));
+stepOnceFSA("0", "a", createFSA(["a"], ["0"], [{ from: "a", to: "a", input: "0" }], "a", ["a"]));
+`;
+
+describe("types of the packed package (#599)", function () {
+  this.timeout(60_000);
+  let projects;
+
+  before(function () {
+    projects = mkdtempSync(join(tmpdir(), "fas-js-types-"));
+    const tarball = parseTarballNameFromPackOutput(
+      execSync(`npm pack --pack-destination "${projects}"`, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] })
+    );
+    execSync(`tar -xzf "${tarball}"`, { cwd: projects });
+    mkdirSync(join(projects, "node_modules"));
+    renameSync(join(projects, "package"), join(projects, "node_modules", "fas-js"));
+    for (const type of ["commonjs", "module"]) {
+      mkdirSync(join(projects, type));
+      writeFileSync(join(projects, type, "package.json"), JSON.stringify({ type }));
+      writeFileSync(join(projects, type, "index.ts"), CONSUMER);
+    }
+  });
+
+  after(function () {
+    rmSync(projects, { recursive: true, force: true });
+  });
+
+  for (const type of ["commonjs", "module"]) {
+    for (const module of ["Node16", "Node18", "Node20", "NodeNext"]) {
+      it(`compile in a ${type} project with module ${module}`, function () {
+        const program = ts.createProgram([join(projects, type, "index.ts")], {
+          module: ts.ModuleKind[module],
+          target: ts.ScriptTarget.ES2022,
+          strict: true,
+          noEmit: true,
+          types: [],
+        });
+        const messages = ts.getPreEmitDiagnostics(program).map((found) => `TS${found.code}: ${ts.flattenDiagnosticMessageText(found.messageText, "\n")}`);
+        assert.deepEqual(messages, []);
+      });
+    }
+  }
+});
