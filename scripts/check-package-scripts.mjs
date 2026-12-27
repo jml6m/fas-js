@@ -47,9 +47,13 @@ const EXPECTED_SCRIPTS = {
 // Nothing runs on the machine of whoever installs the package
 const ABSENT_SCRIPTS = ["preinstall", "install", "postinstall"];
 
-// The entry points, complete: a second one, or a condition added to one, is public API
+// The entry points, complete: a second one, or a condition added to one, is public API.
+// Each format has its own types: TypeScript reads index.d.ts as an ES module, which CommonJS can't import.
 const EXPECTED_EXPORTS = {
-  ".": { types: "./lib/index.d.ts", import: "./lib/index.js", require: "./lib/index.cjs" },
+  ".": {
+    import: { types: "./lib/index.d.ts", default: "./lib/index.js" },
+    require: { types: "./lib/index.d.cts", default: "./lib/index.cjs" },
+  },
   "./bundle": { default: "./lib/bundle.js" },
 };
 
