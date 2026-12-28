@@ -6,7 +6,7 @@ import { assert } from "chai";
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { validatePackageJson } from "../scripts/check-package-scripts.mjs";
+import { inexactVersions, runCheck, validatePackageJson } from "../scripts/check-package-scripts.mjs";
 
 const __dir = dirname(fileURLToPath(import.meta.url));
 const root = resolve(__dir, "..");
@@ -28,7 +28,7 @@ describe("check-package-scripts", function () {
 
   it("allows devDependencies changes", function () {
     const tampered = JSON.parse(JSON.stringify(REAL_PKG));
-    tampered.devDependencies.mocha = "^99.0.0";
+    tampered.devDependencies.mocha = "99.0.0";
     assert.isTrue(isPackageJsonValid(tampered));
   });
 
@@ -170,5 +170,73 @@ describe("check-package-scripts", function () {
         encoding: "utf8",
       })
     );
+  });
+
+  describe("exact versions", function () {
+    it("accepts the real package.json", function () {
+      assert.deepEqual(inexactVersions(REAL_PKG), []);
+    });
+
+    it("accepts any exact version of any package, and needs neither field", function () {
+      assert.deepEqual(inexactVersions({ devDependencies: { a: "0.0.1", "@b/c": "10.20.30" }, overrides: { d: "99.0.0" } }), []);
+      assert.deepEqual(inexactVersions({}), []);
+    });
+
+    const INEXACT = [
+      ["a caret range", "^1.2.3"],
+      ["a tilde range", "~1.2.3"],
+      ["a comparison", ">=1.2.3"],
+      ["an equals sign", "=1.2.3"],
+      ["a leading v", "v1.2.3"],
+      ["two versions", "1.2.3 || 2.0.0"],
+      ["a span", "1.2.3 - 2.0.0"],
+      ["an x", "1.2.x"],
+      ["a part left out", "1.2"],
+      ["a star", "*"],
+      ["nothing", ""],
+      ["a tag", "latest"],
+      ["a prerelease", "1.2.3-beta.1"],
+      ["build data", "1.2.3+1"],
+      ["a leading zero in the first number", "01.2.3"],
+      ["a leading zero in the second number", "1.02.3"],
+      ["a leading zero in the third number", "1.2.03"],
+      ["a space", "1.2.3 "],
+      ["a line break", "1.2.3\n"],
+      ["another package", "npm:other@1.2.3"],
+      ["a repository", "github:someone/other"],
+      ["a folder", "file:../other"],
+      ["a reference to another entry", "$other"],
+      ["an override inside one package", { other: "1.2.3" }],
+      ["a list", ["1.2.3"]],
+    ];
+    for (const [what, version] of INEXACT) {
+      for (const field of ["devDependencies", "overrides"]) {
+        it(`reports ${what} in ${field}`, function () {
+          assert.deepEqual(inexactVersions({ [field]: { exact: "1.2.3", tool: version } }), [{ field: `${field}.tool`, version }]);
+        });
+      }
+    }
+
+    function run(pkg) {
+      const result = { errors: [], exits: [] };
+      runCheck({ pkg, log: () => {}, error: (line) => result.errors.push(line), exit: (code) => result.exits.push(code) });
+      return result;
+    }
+
+    it("fails the script, and says to change package.json and not the script", function () {
+      const { errors, exits } = run({ ...REAL_PKG, devDependencies: { ...REAL_PKG.devDependencies, tool: "^1.2.3" } });
+      assert.deepEqual(exits, [1]);
+      assert.deepEqual(errors, ["[check-package-scripts] devDependencies.tool is ^1.2.3. Write one exact version, like 1.2.3, in package.json."]);
+    });
+
+    it("lets the script pass when every version is exact", function () {
+      assert.deepEqual(run(REAL_PKG), { errors: [], exits: [0] });
+    });
+
+    it("reports a package in both fields when only one of them is exact", function () {
+      assert.deepEqual(inexactVersions({ devDependencies: { tool: "^1.2.3" }, overrides: { tool: "1.2.3" } }), [
+        { field: "devDependencies.tool", version: "^1.2.3" },
+      ]);
+    });
   });
 });

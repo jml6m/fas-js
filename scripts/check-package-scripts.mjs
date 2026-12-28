@@ -87,6 +87,18 @@ const KNOWN_FIELDS = new Set([
   "overrides",
 ]);
 
+// One released version, and no range, tag, address or prerelease
+const EXACT_VERSION = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
+
+/** Every entry that is not one exact version. package.json then says what is installed; which version that is, is not checked. */
+export function inexactVersions(pkg) {
+  return ["devDependencies", "overrides"].flatMap((field) =>
+    Object.entries(pkg?.[field] ?? {})
+      .filter(([, version]) => typeof version !== "string" || !EXACT_VERSION.test(version))
+      .map(([name, version]) => ({ field: `${field}.${name}`, version }))
+  );
+}
+
 export function validatePackageJson(pkg) {
   const checks = [
     ...Object.entries(EXPECTED_SCRIPTS).map(([name, expected]) => ({ field: `scripts.${name}`, actual: pkg?.scripts?.[name], expected })),
@@ -107,10 +119,13 @@ export function validatePackageJson(pkg) {
   });
 }
 
-export function runCheck({ log = console.log, error = console.error, exit = process.exit } = {}) {
-  const raw = readFileSync(resolve(root, "package.json"), "utf8");
-  const pkg = JSON.parse(raw);
+function readPackageJson() {
+  return JSON.parse(readFileSync(resolve(root, "package.json"), "utf8"));
+}
+
+export function runCheck({ pkg = readPackageJson(), log = console.log, error = console.error, exit = process.exit } = {}) {
   const failures = validatePackageJson(pkg);
+  const inexact = inexactVersions(pkg);
 
   for (const { field, actual, expected } of failures) {
     const actualStr = toComparableString(actual);
@@ -120,13 +135,19 @@ export function runCheck({ log = console.log, error = console.error, exit = proc
     error(`  actual:   ${actualStr}`);
   }
 
+  for (const { field, version } of inexact) {
+    error(`[check-package-scripts] ${field} is ${toComparableString(version)}. Write one exact version, like 1.2.3, in package.json.`);
+  }
+
   if (failures.length > 0) {
     error("\n[check-package-scripts] FAIL — update scripts/check-package-scripts.mjs together with package.json");
+  }
+  if (failures.length > 0 || inexact.length > 0) {
     exit(1);
     return;
   }
 
-  log("[check-package-scripts] OK — critical package.json fields match expected values");
+  log("[check-package-scripts] OK — critical package.json fields match expected values, and every version is exact");
   exit(0);
 }
 
