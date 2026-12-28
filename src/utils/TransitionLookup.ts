@@ -11,7 +11,7 @@ interface SparseSet {
   size: number;
 }
 
-/** Room for the steps of one NFA call. The call makes it and drops it, so the library keeps nothing between calls. */
+/** Room for the steps of one NFA call. Each call makes its own. */
 interface Workspace {
   readonly active: SparseSet;
   readonly moved: SparseSet;

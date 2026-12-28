@@ -140,12 +140,6 @@ const dfa = createFSA(states, alphabet, dfa_tfunc, start, accepts);
 const nfa = createFSA(states2, alphabet, nfa_tfunc, start, accepts2);
 ```
 
-**The FSA object** is a value: it can't be changed after it is created.
-
-* The `get…` methods return its parts. `getStates`, `getAcceptStates` and `getTFunc` return a new `Set` each time, so changing that set doesn't change the FSA.
-* `getTFunc` also creates new transitions. Compare them by their states and input, not with `===`.
-* Memory grows with the number of states and transitions, and is freed when you drop the FSA. `fas-js` sets no limit of its own, but JavaScript does: in Node.js and Chrome, an FSA can have at most 16,777,216 transitions.
-
 ### Functions
 
 **getType**(): string - returns either `DFA` or `NFA`.

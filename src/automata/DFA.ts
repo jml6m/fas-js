@@ -8,13 +8,14 @@ import { toDot } from "../utils/Digraph";
 import type { TransitionTable } from "../utils/TransitionTable";
 import { buildTable, transitionsOf } from "../utils/TransitionTable";
 
-// Set inside the class, the only place that can read the private field
+// Set inside the class, the only place that can read the private field. It returns undefined for a machine
+// that another loaded copy of fas-js made, for example when a program has two versions installed.
 let ownTable: (machine: FSA) => TransitionTable | undefined;
 
 export class DFA implements FSA {
   // Primary FSA attributes
   readonly #alphabet: Alphabet;
-  readonly #delta: TransitionTable; // Q and δ. Nothing else keeps the states or the transitions.
+  readonly #delta: TransitionTable; // Q and δ
   readonly #start: State;
   readonly #accepts: Set<State>;
 
@@ -38,16 +39,15 @@ export class DFA implements FSA {
 
     // Start/Accept validations
     if (!ownStateSet.has(start)) throw new Error(ErrorCode.START_STATE_NOT_FOUND);
-    // The start state is the same object the membership check found in the state set. Sealing
-    // freezes every state in that set, so this object is frozen with them. getStartState returns
-    // it, so a start state that is also an accept state is found by
-    // getAcceptStates().has(getStartState()).
+    // The start state is one of the objects in the state set, so #seal() freezes it with them, and
+    // getAcceptStates().has(getStartState()) finds a start state that is also an accept state.
     this.#start = start;
     if (!isSubsetOf(accepts, ownStateSet)) throw new Error(ErrorCode.ACCEPTS_NOT_SUBSET);
     this.#accepts = new Set(accepts);
 
     // TFunc validations
-    // A subclass finishes its alphabet and transitions before super, so this sees the finished machine.
+    // This is complete for an NFA too: it adds ε to the alphabet and splits its transitions before it
+    // calls super(), and getType() already answers "NFA" here.
     this.#delta = buildTable(this, ownStateSet, this.#alphabet, validateTransitions(ownStateSet, tfunc, this.#alphabet));
     this.#seal();
   }
@@ -89,9 +89,8 @@ export class DFA implements FSA {
 }
 
 /**
- * The table of a machine. Reading it is for the library's own code: a caller could change the arrays.
- * Another loaded copy of the library keeps its tables to itself, so for its machine the table is built
- * from the getters and kept by nobody. Ask once per call, not once per symbol.
+ * The table of a machine, for the library's own code: a caller could change the arrays. For a machine
+ * that another loaded copy of fas-js made, each call builds the table from the getters.
  */
 export function tableOf(machine: FSA): TransitionTable {
   return ownTable(machine) ?? buildTable(machine, machine.getStates(), machine.getAlphabet(), machine.getTFunc());
