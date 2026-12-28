@@ -34,7 +34,8 @@ npm run docs:lint   # markdownlint, if you touched Markdown
 ## Dependency advisories
 
 fas-js has no runtime dependencies, so a known advisory in an installed package concerns the tools
-that build and test the library, not the people who install it.
+that build and test the library, not the people who install it. Don't change `package.json` unless the issue or the feature you
+  work on calls for it. Then follow [dependency-policy.md](dependency-policy.md).
 
 - **High and critical** advisories fail every pull request and every release (`npm run audit:ci`).
 - **Lower** ones are reviewed once per release, in the pull request that updates versions for it. A
@@ -50,5 +51,3 @@ that build and test the library, not the people who install it.
   part of the issue. The issue must be open.
 - One PR can handle multiple issues
 - Don't bump the version in `package.json`. That happens in the release.
-- fas-js has no runtime dependencies. Don't change `package.json` unless the issue or the feature you
-  work on calls for it. Then follow [dependency-policy.md](dependency-policy.md).
