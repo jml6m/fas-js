@@ -19,9 +19,6 @@ updates:
       - "*"
     multi-ecosystem-group: "all-dependencies"
     versioning-strategy: "increase"
-    # As long as min-release-age in .npmrc. Security updates don't wait.
-    cooldown:
-      default-days: 7
     # These majors are held: each needs its own issue.
     ignore:
       - dependency-name: "eslint"
@@ -48,5 +45,3 @@ updates:
     patterns:
       - "*"
     multi-ecosystem-group: "all-dependencies"
-    cooldown:
-      default-days: 7

@@ -31,37 +31,15 @@ npm run format      # Prettier; CI fails on an unformatted file
 npm run docs:lint   # markdownlint, if you touched Markdown
 ```
 
-## Development tools
-
-fas-js has no runtime dependencies, and `npm test` fails when one is added. The tools that build and
-test it are in `devDependencies`. To add or upgrade one, name its version:
-
-```bash
-npm install --save-dev <package>@<version>
-```
-
-- **One exact version,** also in `overrides`. npm writes it that way, and `npm test` fails on a range
-  or a tag. `npm update` doesn't move these packages.
-- **At least 7 days old.** npm refuses a younger one, because a harmful release is usually found within
-  days. Only a fix for a high or critical advisory doesn't wait: add `--min-release-age-exclude=<package>`
-  to that one command.
-- **Install scripts are approved by name,** in `allowScripts` in `package.json`. Without an entry the
-  installation fails. Say in the pull request why the script is needed.
-- **An override is temporary.** It goes when the tool that needs it asks for a fixed version itself.
-- **A tool that nothing uses is removed:** `npm run health:dead` fails on it.
-
-These settings are in [`.npmrc`](.npmrc), and an old npm ignores some of them. Use the npm that comes
-with the Node version in [`.nvmrc`](.nvmrc). The workflows install one exact npm version.
-
 ## Dependency advisories
 
-A known advisory in an installed package concerns the tools that build and test the library, not the
-people who install it.
+fas-js has no runtime dependencies, so a known advisory in an installed package concerns the tools
+that build and test the library, not the people who install it.
 
 - **High and critical** advisories fail every pull request and every release (`npm run audit:ci`).
 - **Lower** ones are reviewed once per release, in the pull request that updates versions for it. A
   fix inside a tool's current major version is taken. A fix that needs a new major version gets its
-  own issue. The same pull request checks whether each entry in `overrides` is still needed.
+  own issue.
 - **In public**, name an advisory only when it is already published and affects development tools
   only. Report anything that could affect users of the package privately, as
   [SECURITY.md](SECURITY.md) describes.
@@ -72,3 +50,5 @@ people who install it.
   part of the issue. The issue must be open.
 - One PR can handle multiple issues
 - Don't bump the version in `package.json`. That happens in the release.
+- fas-js has no runtime dependencies. Don't change `package.json` unless the issue or the feature you
+  work on calls for it. Then follow [dependency-policy.md](dependency-policy.md).

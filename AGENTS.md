@@ -53,8 +53,8 @@ npm run audit:ci     # known high and critical advisories
 - `health:circular` fails on an import cycle, on an import that can't be resolved, and on an import
   from outside `src/`. A lazy `import()` counts like any other. Every rule is in
   [`.dependency-cruiser.cjs`](.dependency-cruiser.cjs).
-- **Tools are held in place:** exact versions, at least 7 days old, with install scripts approved by
-  name. How to add or upgrade one: [Development tools](CONTRIBUTING.md#development-tools).
+- **Tools are held in place:** exact versions, no brand-new ones, and install scripts approved by name.
+  Read [dependency-policy.md](dependency-policy.md) before you add or upgrade one.
 
 ## Architecture
 
