@@ -14,13 +14,17 @@
   "author": "Joseph Lewkovich",
   "license": "GPL-3.0-or-later",
   "engines": {
-    "node": ">=22"
+    "node": ">=24"
   },
   "main": "./lib/index.cjs",
   "types": "./lib/index.d.ts",
   "module": "./lib/index.js",
   "exports": {
     ".": {
+      "module-sync": {
+        "types": "./lib/index.d.ts",
+        "default": "./lib/index.js"
+      },
       "import": {
         "types": "./lib/index.d.ts",
         "default": "./lib/index.js"
@@ -29,9 +33,6 @@
         "types": "./lib/index.d.cts",
         "default": "./lib/index.cjs"
       }
-    },
-    "./bundle": {
-      "default": "./lib/bundle.js"
     }
   },
   "directories": {
@@ -109,6 +110,9 @@
     "katex": "0.19.1",
     "minimatch": "11.0.19"
   },
+  "sideEffects": [
+    "./lib/bundle.js"
+  ],
   "allowScripts": {
     "esbuild": true,
     "fsevents": false

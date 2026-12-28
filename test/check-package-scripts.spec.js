@@ -92,6 +92,13 @@ describe("check-package-scripts", function () {
     assert.isFalse(isPackageJsonValid(tampered));
   });
 
+  it("detects a side effect that is no longer declared", function () {
+    assert.deepEqual(
+      validatePackageJson({ ...REAL_PKG, sideEffects: false }).map((failure) => failure.field),
+      ["sideEffects"]
+    );
+  });
+
   it("detects a tampered files list", function () {
     const tampered = JSON.parse(JSON.stringify(REAL_PKG));
     tampered.files = ["lib", "src"];
@@ -113,6 +120,7 @@ describe("check-package-scripts", function () {
   for (const [change, exports] of [
     ["a second entry point", { ...REAL_PKG.exports, "./internal": "./lib/bundle.js" }],
     ["one types file for both formats", { ...REAL_PKG.exports, ".": { types: "./lib/index.d.ts", import: "./lib/index.js", require: "./lib/index.cjs" } }],
+    ["a missing module-sync condition", { ".": { import: REAL_PKG.exports["."].import, require: REAL_PKG.exports["."].require } }],
     ["a condition added to the main entry point", { ...REAL_PKG.exports, ".": { browser: "./lib/bundle.js", ...REAL_PKG.exports["."] } }],
   ]) {
     it(`detects ${change} in exports`, function () {

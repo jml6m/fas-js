@@ -49,13 +49,18 @@ const ABSENT_SCRIPTS = ["preinstall", "install", "postinstall"];
 
 // The entry points, complete: a second one, or a condition added to one, is public API.
 // Each format has its own types: TypeScript reads index.d.ts as an ES module, which CommonJS can't import.
+// Node takes module-sync, the first match, for `import` and `require` alike, so a program never loads the
+// library twice. import and require are for tools that don't know module-sync.
 const EXPECTED_EXPORTS = {
   ".": {
+    "module-sync": { types: "./lib/index.d.ts", default: "./lib/index.js" },
     import: { types: "./lib/index.d.ts", default: "./lib/index.js" },
     require: { types: "./lib/index.d.cts", default: "./lib/index.cjs" },
   },
-  "./bundle": { default: "./lib/bundle.js" },
 };
+
+// A bundler may leave out what is imported and not used, except the browser file, which sets a global
+const EXPECTED_SIDE_EFFECTS = ["./lib/bundle.js"];
 
 // npm reads one entry of this field, `bin`, and would install a command for each file in that folder
 const EXPECTED_DIRECTORIES = { lib: "lib", test: "test" };
@@ -80,6 +85,7 @@ const KNOWN_FIELDS = new Set([
   "types",
   "module",
   "exports",
+  "sideEffects",
   "directories",
   "files",
   "scripts",
@@ -105,6 +111,7 @@ export function validatePackageJson(pkg) {
     ...Object.entries(EXPECTED_SCRIPTS).map(([name, expected]) => ({ field: `scripts.${name}`, actual: pkg?.scripts?.[name], expected })),
     ...ABSENT_SCRIPTS.map((name) => ({ field: `scripts.${name}`, actual: pkg?.scripts?.[name], expected: undefined })),
     { field: "exports", actual: pkg?.exports, expected: EXPECTED_EXPORTS },
+    { field: "sideEffects", actual: pkg?.sideEffects, expected: EXPECTED_SIDE_EFFECTS },
     { field: "directories", actual: pkg?.directories, expected: EXPECTED_DIRECTORIES },
     { field: "main", actual: pkg?.main, expected: "./lib/index.cjs" },
     { field: "module", actual: pkg?.module, expected: "./lib/index.js" },

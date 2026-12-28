@@ -81,8 +81,8 @@ describe("check-published-release", function () {
     /** Puts a package in place of fas-js that has these files */
     function install(files) {
       const target = join(folder, "node_modules", "fas-js");
-      mkdirSync(target);
-      const exported = { ".": { import: "./index.mjs", require: "./index.cjs" }, "./bundle": "./bundle.js" };
+      mkdirSync(join(target, "lib"), { recursive: true });
+      const exported = { ".": { import: "./index.mjs", require: "./index.cjs" } };
       writeFileSync(join(target, "package.json"), JSON.stringify({ name: "fas-js", exports: exported }));
       for (const [name, code] of Object.entries(files)) writeFileSync(join(target, name), code);
     }
@@ -99,13 +99,13 @@ describe("check-published-release", function () {
     });
 
     it("passes for a package where each format works", function () {
-      install({ "index.mjs": ESM, "index.cjs": CJS, "bundle.js": BUNDLE });
+      install({ "index.mjs": ESM, "index.cjs": CJS, "lib/bundle.js": BUNDLE });
       assert.equal(installationProblem(folder), "");
     });
 
     for (const [format, files] of [
-      ["ES module", { "index.cjs": CJS, "bundle.js": BUNDLE }],
-      ["CommonJS", { "index.mjs": ESM, "bundle.js": BUNDLE }],
+      ["ES module", { "index.cjs": CJS, "lib/bundle.js": BUNDLE }],
+      ["CommonJS", { "index.mjs": ESM, "lib/bundle.js": BUNDLE }],
       ["bundle", { "index.mjs": ESM, "index.cjs": CJS }],
     ]) {
       it(`names the ${format} when it does not load`, function () {
@@ -115,7 +115,7 @@ describe("check-published-release", function () {
     }
 
     it("fails when a format loads and answers wrong", function () {
-      install({ "index.mjs": ESM, "index.cjs": CJS.replace("endsWith('1')", "endsWith('0')"), "bundle.js": BUNDLE });
+      install({ "index.mjs": ESM, "index.cjs": CJS.replace("endsWith('1')", "endsWith('0')"), "lib/bundle.js": BUNDLE });
       assert.equal(installationProblem(folder), "CommonJS gives a wrong answer: false true");
     });
   });

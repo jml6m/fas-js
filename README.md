@@ -28,7 +28,7 @@ flowchart LR
 
 ## Installation
 
-Install the package as a runtime dependency.
+Install the package as a runtime dependency. It needs Node.js 24 or later, and every change is tested on Node.js 24 and 26.
 
 ```bash
 npm install fas-js

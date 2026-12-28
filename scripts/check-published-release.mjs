@@ -25,7 +25,7 @@ const PROGRAMS = {
   CommonJS: ["--input-type=commonjs", `const { createFSA, simulateFSA } = require("${NAME}");\n${RUN}`],
   bundle: [
     "--input-type=commonjs",
-    `const page = { console };\nrequire("node:vm").runInNewContext(require("node:fs").readFileSync(require.resolve("${NAME}/bundle"), "utf8"), page);\nconst { createFSA, simulateFSA } = page.fasJs;\n${RUN}`,
+    `const page = { console };\nrequire("node:vm").runInNewContext(require("node:fs").readFileSync("node_modules/${NAME}/lib/bundle.js", "utf8"), page);\nconst { createFSA, simulateFSA } = page.fasJs;\n${RUN}`,
   ],
 };
 
