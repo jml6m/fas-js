@@ -22,7 +22,8 @@ npm install --save-dev <package>@<version>
 - **A tool that nothing uses is removed:** `npm run health:dead` fails on it.
 
 An old npm ignores some of these settings. Use the npm that comes with the Node version in
-[`.nvmrc`](.nvmrc). The workflows install one exact npm version.
+[`.nvmrc`](.nvmrc). The workflows install the exact version in `packageManager`
+in [`package.json`](package.json).
 
 ## Overrides
 

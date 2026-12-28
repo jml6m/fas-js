@@ -6,18 +6,15 @@ Coverage is a **sanity check**, not the definition of done. Tests must prove **w
 
 ## Targets
 
-| Branch | Gate (c8) |
-|--------|-----------|
-| the default branch | **90%** lines, statements, functions, branches |
-| version integration branches | **90%** lines, statements, functions, branches |
+[`.c8rc.json`](.c8rc.json) sets the floor for lines, statements, functions and branches. `npm test` fails below it, on every branch.
 
-Aspire toward higher coverage when it falls out naturally from meaningful tests. The floor is ~90%; there is no reward for 100% line hits without behavioral assertions.
+Aspire toward higher coverage when it falls out naturally from meaningful tests. There is no reward for 100% line hits without behavioral assertions.
 
 High coverage on language algorithms means fixture instances were exercised, not full input-space verification. TypeScript catches structural mistakes; tests catch behavior.
 
 ## CI config
 
-See [`.c8rc.json`](.c8rc.json) — all four metrics at 90%. Interface-only files, barrel `index.ts` re-exports and the constants folder (`src/constants/`, values only: ESLint refuses a function or a class there) are excluded.
+See [`.c8rc.json`](.c8rc.json). Interface-only files, barrel `index.ts` re-exports and the constants folder (`src/constants/`, values only: ESLint refuses a function or a class there) are excluded.
 
 ### Coverage scope excludes `scripts/`
 
