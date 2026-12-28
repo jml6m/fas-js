@@ -1,10 +1,10 @@
 import { NFA } from "../automata";
+import { tableOf } from "../automata/DFA";
 import type { State } from "../components/State";
 import { SUBSET_STATE_SEPARATOR } from "../constants/symbols";
 import { instanceOf } from "../globals/globals";
-import type { FSA } from "../interfaces/FSA";
 import type { TransitionInput } from "../utils/DFAUtils";
-import { epsilonClosure as closureOf, move as destinationsOf } from "../utils/TransitionLookup";
+import { epsilonClosure, move, workspaceFor } from "../utils/TransitionLookup";
 import { languageAlphabetSymbols } from "./fsaHelpers";
 
 interface SubsetConstructionDefinition {
@@ -30,16 +30,6 @@ function canonical(states: readonly State[]): State[] {
   return [...unique.values()].sort((left, right) => left.name.localeCompare(right.name));
 }
 
-// ε-closure E(R): states reachable from R via zero or more ε-transitions.
-function epsilonClosure(states: State[], fsa: FSA): State[] {
-  return canonical(closureOf(fsa, states));
-}
-
-// ⋃_{r∈R} δ(r, a) before applying E(·).
-function move(states: State[], symbol: string, fsa: FSA): State[] {
-  return canonical(destinationsOf(fsa, states, symbol));
-}
-
 function stateSetKey(states: State[]): string {
   return states.map((state) => state.name).join(SUBSET_STATE_SEPARATOR);
 }
@@ -56,7 +46,15 @@ export function subsetConstruction(nfa: NFA): SubsetConstructionResult {
 
   const alphabet = languageAlphabetSymbols(nfa);
   const acceptNames = new Set([...nfa.getAcceptStates()].map((state) => state.name));
-  const startSet = epsilonClosure([nfa.getStartState()], nfa);
+  const table = tableOf(nfa);
+  const space = workspaceFor(table);
+
+  // ε-closure E(R): states reachable from R via zero or more ε-transitions.
+  function closureOf(states: readonly State[]): State[] {
+    return canonical(epsilonClosure(table, states, space));
+  }
+
+  const startSet = closureOf([nfa.getStartState()]);
 
   const setRegistry = new Map<string, string>();
   const setMembers = new Map<string, State[]>();
@@ -83,8 +81,8 @@ export function subsetConstruction(nfa: NFA): SubsetConstructionResult {
     const currentName = nameSet(currentSet);
 
     for (const symbol of alphabet) {
-      const moved = move(currentSet, symbol, nfa);
-      const closed = moved.length > 0 ? epsilonClosure(moved, nfa) : [];
+      // E(⋃_{r∈R} δ(r, a))
+      const closed = closureOf(move(table, currentSet, symbol, space));
       let targetName: string;
 
       if (closed.length === 0) {

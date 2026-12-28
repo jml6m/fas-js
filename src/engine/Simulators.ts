@@ -1,10 +1,11 @@
 import { DFA, NFA } from "../automata";
+import { tableOf } from "../automata/DFA";
 import { State } from "../components/State";
 import { ErrorCode } from "../constants/errors";
 import { instanceOf, toArray, toSymbols } from "../globals/globals";
 import type { FSA } from "../interfaces/FSA";
 import { requireString } from "../utils/requireString";
-import { dfaDestination, nfaDestinations, resolveState, resolveStates } from "../utils/TransitionLookup";
+import { dfaDestination, nfaDestinations, resolveState, resolveStates, workspaceFor } from "../utils/TransitionLookup";
 import { simulateDFA } from "./DFASimulators";
 import { simulateNFA } from "./NFASimulators";
 
@@ -63,11 +64,12 @@ export function stepOnceFSA(w: string, qin: string | string[], fsa: FSA, logging
 
   // Step once
   if (logging) console.log("Input Processing Started");
-  const prevState = typeof names === "string" ? resolveState(machine, names) : resolveStates(machine, names);
+  const table = tableOf(machine);
+  const prevState = typeof names === "string" ? resolveState(table, names) : resolveStates(table, names);
 
   let newState: State | State[];
-  if (instanceOf(NFA, machine)) newState = [...nfaDestinations(machine, toArray(prevState), w)];
-  else newState = dfaDestination(machine, onlyState(prevState), w);
+  if (instanceOf(NFA, machine)) newState = [...nfaDestinations(table, toArray(prevState), w, workspaceFor(table))];
+  else newState = dfaDestination(table, onlyState(prevState), w);
 
   if (logging) console.log("%o x '%s' -> %o", JSON.stringify(prevState), w, JSON.stringify(newState));
   if (logging) console.log("Input Processing Ended");

@@ -1,7 +1,8 @@
 import type { NFA } from "../automata";
+import { tableOf } from "../automata/DFA";
 import type { State } from "../components/State";
 import { EMPTY_SYMBOL } from "../constants/symbols";
-import { nfaDestinations } from "../utils/TransitionLookup";
+import { nfaDestinations, workspaceFor } from "../utils/TransitionLookup";
 
 export function simulateNFA(w: string[], nfa: InstanceType<typeof NFA>, logging: boolean, returnEndState: boolean): boolean | string[] {
   if (logging) console.log("Beginning NFA Simulation");
@@ -10,10 +11,12 @@ export function simulateNFA(w: string[], nfa: InstanceType<typeof NFA>, logging:
   if (w.length === 0) w = [EMPTY_SYMBOL];
 
   if (logging) console.log("Input Processing Started");
+  const table = tableOf(nfa);
+  const space = workspaceFor(table);
   let currentState: State[] = [nfa.getStartState()];
   for (const char of w) {
     const prevState: State[] = currentState;
-    currentState = [...nfaDestinations(nfa, currentState, char)];
+    currentState = [...nfaDestinations(table, currentState, char, space)];
     if (logging) console.log("%o x '%s' -> %o", JSON.stringify(prevState), char, JSON.stringify(currentState));
   }
   if (logging) console.log("Input Processing Ended");

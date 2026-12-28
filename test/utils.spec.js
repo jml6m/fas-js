@@ -1,8 +1,9 @@
 import { DFA, NFA } from "../src/automata";
+import { tableOf } from "../src/automata/DFA";
 import { Alphabet, NFATransition, State, Transition } from "../src/components";
 import { ErrorCode } from "../src/constants/errors";
 import { count, duplicates, instanceOf, isSubsetOf, isSupersetOf } from "../src/globals/globals";
-import { dfaDestination, nfaDestinations } from "../src/utils/TransitionLookup";
+import { dfaDestination, nfaDestinations, workspaceFor } from "../src/utils/TransitionLookup";
 
 import { assert, expect } from "chai";
 
@@ -39,43 +40,49 @@ describe("steps and helpers", function () {
 
   describe("dfaDestination", function () {
     it("Should process DFA input", function () {
-      assert(dfaDestination(dfa, q1, "b") === q2);
+      assert(dfaDestination(tableOf(dfa), q1, "b") === q2);
     });
 
     it("Should reject invalid input char", function () {
-      expect(() => dfaDestination(dfa, q1, "x")).to.throw(ErrorCode.INVALID_INPUT_CHAR);
+      expect(() => dfaDestination(tableOf(dfa), q1, "x")).to.throw(ErrorCode.INVALID_INPUT_CHAR);
     });
 
     it("Should reject invalid state", function () {
-      expect(() => dfaDestination(dfa, q3, "a")).to.throw(ErrorCode.INPUT_STATE_NOT_FOUND);
+      expect(() => dfaDestination(tableOf(dfa), q3, "a")).to.throw(ErrorCode.INPUT_STATE_NOT_FOUND);
     });
 
     it("Should reject missing transition path", function () {
       const mockDfa = {
+        getType: () => "DFA",
         getAlphabet: () => alphabet,
         getStates: () => new Set([q1]),
         getTFunc: () => new Set(),
       };
-      expect(() => dfaDestination(mockDfa, q1, "a")).to.throw(ErrorCode.INVALID_TRANSITION_OBJECT);
+      expect(() => dfaDestination(tableOf(mockDfa), q1, "a")).to.throw(ErrorCode.INVALID_TRANSITION_OBJECT);
     });
   });
 
   describe("nfaDestinations", function () {
+    function stepNfa(machine, states, symbol) {
+      const table = tableOf(machine);
+      return nfaDestinations(table, states, symbol, workspaceFor(table));
+    }
+
     it("Should process NFA input", function () {
       const expected = new Set([q1, q2]);
-      const fromOne = nfaDestinations(nfa, [q1], "b");
-      const fromBoth = nfaDestinations(nfa, [q1, q2], "b");
+      const fromOne = stepNfa(nfa, [q1], "b");
+      const fromBoth = stepNfa(nfa, [q1, q2], "b");
       assert(isSubsetOf(fromOne, expected) && isSupersetOf(fromOne, expected));
       assert(isSubsetOf(fromBoth, expected) && isSupersetOf(fromBoth, expected));
     });
 
     it("Should reject invalid input char", function () {
-      expect(() => nfaDestinations(nfa, [q1], "x")).to.throw(ErrorCode.INVALID_INPUT_CHAR);
+      expect(() => stepNfa(nfa, [q1], "x")).to.throw(ErrorCode.INVALID_INPUT_CHAR);
     });
 
     it("Should return empty set when no transition exists", function () {
       const simpleNfa = new NFA(new Set([q1]), new Alphabet("ab"), new Set([new NFATransition(q1, [q1], "a")]), q1, new Set());
-      assert(nfaDestinations(simpleNfa, [q1], "b").size === 0);
+      assert(stepNfa(simpleNfa, [q1], "b").size === 0);
     });
   });
 

@@ -3,6 +3,7 @@
  * Closes #237.
  */
 import { DFA } from "../src/automata";
+import { tableOf } from "../src/automata/DFA";
 import { Alphabet, State, Transition } from "../src/components";
 import { ErrorCode } from "../src/constants/errors";
 import { createFSA, simulateFSA, stepOnceFSA } from "../src/modules";
@@ -138,7 +139,7 @@ describe("Error catalog (#237)", function () {
       const transitions = new Set([new Transition(q1, q2, "a"), new Transition(q2, q2, "a")]);
       const dfa = new DFA(new Set([q1, q2]), alphabet, transitions, q1, new Set([q2]));
 
-      expectCode(() => dfaDestination(dfa, q3, "a"), ErrorCode.INPUT_STATE_NOT_FOUND);
+      expectCode(() => dfaDestination(tableOf(dfa), q3, "a"), ErrorCode.INPUT_STATE_NOT_FOUND);
     });
   });
 
