@@ -85,6 +85,7 @@ const KNOWN_FIELDS = new Set([
   "scripts",
   "devDependencies",
   "overrides",
+  "allowScripts",
 ]);
 
 // One released version, and no range, tag, address or prerelease

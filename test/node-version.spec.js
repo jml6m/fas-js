@@ -1,6 +1,6 @@
 /**
  * The Node version the project is developed, checked and released on is stated once, in .nvmrc.
- * The versions the test suite runs on are the matrix in ci.yml.
+ * The versions the test suite runs on are the matrix in ci.yml. The workflows install one npm version.
  */
 import { assert } from "chai";
 import { readFileSync, readdirSync } from "node:fs";
@@ -58,6 +58,43 @@ describe("the Node version", function () {
       assert.lengthOf(stepsWithTheirOwnVersion(setupStep("node-version-file: package.json")), 1);
       assert.lengthOf(stepsWithTheirOwnVersion(setupStep("node-version-file: .nvmrc", "node-version: 22")), 1);
       assert.lengthOf(stepsWithTheirOwnVersion(setupStep("cache: npm")), 1);
+    });
+  });
+});
+
+const NPM_INSTALL = /npm install -g npm@(\S+)/g;
+
+/** The jobs of a workflow that run `npm ci` before they install the npm version, or without doing so. */
+function jobsWithAnotherNpm(text) {
+  return text.split(/^(?= {2}[\w-]+:$)/m).filter((job) => /\bnpm ci\b/.test(job.split(NPM_INSTALL)[0]));
+}
+
+describe("the npm version", function () {
+  const workflows = readdirSync(resolve(ROOT, WORKFLOWS)).map((file) => [file, read(`${WORKFLOWS}/${file}`)]);
+
+  it("is one exact version in every workflow", function () {
+    const versions = new Set(workflows.flatMap(([, text]) => [...text.matchAll(NPM_INSTALL)].map((match) => match[1])));
+    assert.lengthOf([...versions], 1);
+    assert.match([...versions][0], /^\d+\.\d+\.\d+$/);
+  });
+
+  for (const [file, text] of workflows) {
+    it(`${file} installs it before anything else is installed`, function () {
+      assert.isEmpty(jobsWithAnotherNpm(text));
+    });
+  }
+
+  describe("the search for a job with another npm", function () {
+    const job = (name, ...commands) => [`  ${name}:`, "    steps:", ...commands.map((command) => `      - run: ${command}`), ""].join("\n");
+
+    it("accepts a job that installs npm first, and one that installs nothing", function () {
+      assert.isEmpty(jobsWithAnotherNpm(job("a", "npm install -g npm@1.2.3", "npm ci") + job("b", "npm view fas-js")));
+    });
+
+    it("reports a job that installs npm too late or not at all, whatever the other jobs do", function () {
+      const right = job("a", "npm install -g npm@1.2.3", "npm ci");
+      assert.lengthOf(jobsWithAnotherNpm(right + job("b", "npm ci")), 1);
+      assert.lengthOf(jobsWithAnotherNpm(job("b", "npm ci", "npm install -g npm@1.2.3") + right), 1);
     });
   });
 });

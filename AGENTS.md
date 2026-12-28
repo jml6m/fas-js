@@ -26,10 +26,11 @@ npm run audit:ci     # known high and critical advisories
   check, the audit, the dead-code check and the docs checks run beside it.
 - The Node version for development, CI and releases is set in [`.nvmrc`](.nvmrc) (`nvm use` and
   `fnm use` read it). Workflows read that file and state no version of their own, except the list of
-  tested versions in `ci.yml`.
+  tested versions in `ci.yml`. They install one exact npm version, the same in every job.
 - Two commands are run by hand only. `npm run git:reset` deletes every uncommitted change and every
   untracked file that Git doesn't ignore. `npm run npm:reinstall` deletes `node_modules` and
-  `package-lock.json`, then installs the newest versions the ranges allow.
+  `package-lock.json`, then installs again: the tools at the versions in `package.json`, and what they
+  bring along at its newest allowed version.
 - Coverage floor: **90%**. Policy in [`coverage-policy.md`](coverage-policy.md).
 - Guard scripts under `scripts/check-*.mjs` must have a matching `test/check-*.spec.js`
   (`check:security`).
@@ -43,6 +44,17 @@ npm run audit:ci     # known high and critical advisories
   them with [`fixtureNames()`](test/helpers/fixtureNames.js), as `test/digraph.spec.js` does.
 - Single Mocha file: `npx mocha --import=tsx "test/foo.spec.js"`.
 - Don't change `version` in `package.json`.
+
+## Dependencies
+
+- **The library has none.** `src/` imports only `src/`, no package and no Node.js built-in
+  (`health:circular`). The published files import nothing (`check:published-imports`), and
+  `package.json` can't declare a runtime dependency (`check:package-scripts`).
+- `health:circular` fails on an import cycle, on an import that can't be resolved, and on an import
+  from outside `src/`. A lazy `import()` counts like any other. Every rule is in
+  [`.dependency-cruiser.cjs`](.dependency-cruiser.cjs).
+- **Tools are held in place:** exact versions, no brand-new ones, and install scripts approved by name.
+  Read [dependency-policy.md](dependency-policy.md) before you add or upgrade one.
 
 ## Architecture
 
