@@ -35,8 +35,6 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "chai"
         update-types: ["version-update:semver-major"]
-      - dependency-name: "cross-env"
-        update-types: ["version-update:semver-major"]
       - dependency-name: "knip"
         update-types: ["version-update:semver-major"]
       - dependency-name: "tsup"
