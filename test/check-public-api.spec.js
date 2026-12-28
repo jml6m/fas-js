@@ -10,7 +10,7 @@ import { DTS_EXPORT_PATTERN, PUBLIC_EXPORTS, assertDtsExports, assertKeys, asser
 const __dir = dirname(fileURLToPath(import.meta.url));
 const root = resolve(__dir, "..");
 
-const VALID_DTS = "export { type TransitionInput, createFSA, simulateFSA, stepOnceFSA };";
+const VALID_DTS = "export { createFSA, simulateFSA, stepOnceFSA };";
 const VALID_TSUP = 'export default defineConfig([\n  { entry: { index: "src/modules.ts" } },\n  { entry: { bundle: "src/modules.ts" } },\n]);';
 
 describe("check-public-api", function () {
@@ -68,6 +68,11 @@ describe("check-public-api", function () {
 
     it("throws when the export line is absent", function () {
       assert.throws(() => assertDtsExports("export { createFSA };"), /do not match public API contract/);
+    });
+
+    it("throws when a type is exported as well", function () {
+      const bad = VALID_DTS.replace("{ createFSA", "{ type TransitionInput, createFSA");
+      assert.throws(() => assertDtsExports(bad), /do not match public API contract/);
     });
 
     it("throws when an internal symbol is added to the export line", function () {

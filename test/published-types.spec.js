@@ -13,11 +13,16 @@ import { parseTarballNameFromPackOutput } from "../scripts/check-npm-pack.mjs";
 
 const root = resolve(import.meta.dirname, "..");
 
-// The second line has to be an error: without types, the imports are `any` and it is none
+// The two marked lines have to be errors: without types, the imports are `any` and neither is one
 const CONSUMER = `import { createFSA, simulateFSA, stepOnceFSA } from "fas-js";
+const moves = [{ from: "a", to: "a", input: "0" }];
+const fsa = createFSA(["a"], ["0"], moves, "a", ["a"]);
+stepOnceFSA("0", "a", fsa);
 // @ts-expect-error a word is not a number
-simulateFSA(1, createFSA(["a"], ["0"], [{ from: "a", to: "a", input: "0" }], "a", ["a"]));
-stepOnceFSA("0", "a", createFSA(["a"], ["0"], [{ from: "a", to: "a", input: "0" }], "a", ["a"]));
+simulateFSA(1, fsa);
+const misspelled = [{ from: "a", too: "a", input: "0" }];
+// @ts-expect-error a transition has no field "too"
+createFSA(["a"], ["0"], misspelled, "a", ["a"]);
 `;
 
 describe("types of the packed package (#599)", function () {

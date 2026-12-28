@@ -46,8 +46,8 @@ npm run audit:ci     # known high and critical advisories
 
 ## Architecture
 
-- Public API: `createFSA`, `simulateFSA`, `stepOnceFSA` from [`src/modules.ts`](src/modules.ts),
-  plus the type `TransitionInput`.
+- Public API: `createFSA`, `simulateFSA`, `stepOnceFSA` from [`src/modules.ts`](src/modules.ts).
+  No type is exported.
 - Regular core: `src/automata/`, `src/components/`, `src/engine/` (`Simulators.ts` indexes
   `DFASimulators` and `NFASimulators`), `src/languages/`, `src/utils/`.
 - **Do not** change the public API surface. That is a major-version decision for the maintainer.
