@@ -17,6 +17,16 @@
   "engines": {
     "node": ">=24"
   },
+  "devEngines": {
+    "packageManager": {
+      "name": "npm",
+      "version": ">=11.17.0"
+    },
+    "runtime": {
+      "name": "node",
+      "version": ">=24"
+    }
+  },
   "main": "./lib/index.js",
   "types": "./lib/index.d.ts",
   "exports": {

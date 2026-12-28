@@ -76,6 +76,7 @@ const KNOWN_FIELDS = new Set([
   "license",
   "keywords",
   "engines",
+  "devEngines",
   "packageManager",
   "main",
   "types",
