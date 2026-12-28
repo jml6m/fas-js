@@ -22,9 +22,9 @@ npm run audit:ci     # known high and critical advisories
 - **`npm test` is the library gate.** It runs, in order: `check:package-scripts`, `typecheck`, `lint`,
   `health:circular` (`src/` has no import cycle and imports only `src/`), `build`, `check:security`
   (guard-test pairing, public API, npm pack, and that the published files import nothing), then Mocha
-  with coverage. CI runs it on the development version and
-  the lowest supported version of Node, and a release runs it again. The format
-  check, the audit, the dead-code check and the docs checks run beside it.
+  with coverage. CI runs it on the development version and the lowest supported version of Node, and
+  a release runs it again. The format check, the audit, the dead-code check and the docs checks run
+  beside it.
 - `nvm use` and `fnm use` read the Node version for development from [`.nvmrc`](.nvmrc).
 - Two commands are run by hand only. `npm run git:reset` deletes every uncommitted change and every
   untracked file that Git doesn't ignore. `npm run npm:reinstall` deletes `node_modules` and
