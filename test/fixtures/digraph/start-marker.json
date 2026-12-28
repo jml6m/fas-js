@@ -1,0 +1,14 @@
+{
+  "about": "states named like the start marker and like its first replacement",
+  "definition": {
+    "states": ["qi", "qi_", "b"],
+    "alphabet": ["0"],
+    "transitions": [
+      { "from": "qi", "to": "qi_", "input": "0" },
+      { "from": "qi_", "to": "b", "input": "0" },
+      { "from": "b", "to": "qi", "input": "0" }
+    ],
+    "start": "qi",
+    "accepts": ["b"]
+  }
+}

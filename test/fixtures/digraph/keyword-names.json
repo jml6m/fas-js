@@ -1,0 +1,19 @@
+{
+  "about": "states named like DOT keywords, in any letter case",
+  "definition": {
+    "states": ["node", "edge", "graph", "digraph", "subgraph", "strict", "Node", "EDGE"],
+    "alphabet": ["0"],
+    "transitions": [
+      { "from": "node", "to": "edge", "input": "0" },
+      { "from": "edge", "to": "graph", "input": "0" },
+      { "from": "graph", "to": "digraph", "input": "0" },
+      { "from": "digraph", "to": "subgraph", "input": "0" },
+      { "from": "subgraph", "to": "strict", "input": "0" },
+      { "from": "strict", "to": "Node", "input": "0" },
+      { "from": "Node", "to": "EDGE", "input": "0" },
+      { "from": "EDGE", "to": "node", "input": "0" }
+    ],
+    "start": "node",
+    "accepts": ["graph", "EDGE"]
+  }
+}

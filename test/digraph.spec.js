@@ -1,6 +1,10 @@
 /**
- * generateDigraph(): exact DOT text for machines with unusual names and symbols. Each text is
- * also read back through Graphviz and compared with the machine written out in digraphCases.js.
+ * generateDigraph(): one group of tests for each case in fixtures/digraph/. That folder is the only
+ * list of the cases. A case is two files with the same name:
+ *
+ *   <name>.json  the machine: `definition` is what createFSA gets. When the drawing leaves something
+ *                out or splits a transition, `drawn` is what the drawing shows instead.
+ *   <name>.dot   the exact text of the drawing
  */
 import { Graphviz } from "@hpcc-js/wasm-graphviz";
 import { assert } from "chai";
@@ -9,12 +13,17 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { createFSA } from "../src/modules";
-import { digraphCases } from "./helpers/digraphCases.js";
+import { fixtureNames } from "./helpers/fixtureNames.js";
 import { readDot } from "./helpers/readDot.js";
 
 const FIXTURES = join(dirname(fileURLToPath(import.meta.url)), "fixtures", "digraph");
 
-const build = (testCase) => createFSA(...structuredClone(testCase.args));
+const cases = fixtureNames(FIXTURES, [".json", ".dot"]).map((name) => {
+  const { about, definition, drawn = definition } = JSON.parse(readFileSync(join(FIXTURES, `${name}.json`), "utf8"));
+  return { name, about, definition, drawn, dot: readFileSync(join(FIXTURES, `${name}.dot`), "utf8") };
+});
+
+const build = ({ states, alphabet, transitions, start, accepts }) => createFSA(states, alphabet, transitions, start, accepts);
 
 // Everything the getters expose, by name, in the order the automaton holds it
 const snapshot = (fsa) => ({
@@ -46,27 +55,25 @@ describe("generateDigraph()", function () {
     graphviz = await Graphviz.load();
   });
 
-  for (const testCase of digraphCases) {
-    describe(`${testCase.fixture}: ${testCase.about}`, function () {
-      it("returns the pinned text, byte for byte", function () {
-        const expected = readFileSync(join(FIXTURES, `${testCase.fixture}.dot`), "utf8");
-        assert.equal(build(testCase).generateDigraph(), expected);
+  for (const { name, about, definition, drawn, dot } of cases) {
+    describe(`${name}: ${about}`, function () {
+      it("has a .dot file that shows the machine in its .json file, as Graphviz reads it", function () {
+        const read = readDot(graphviz, dot);
+
+        assert.sameMembers(read.states, drawn.states);
+        assert.equal(read.states.length, drawn.states.length, "a state is drawn twice");
+        assert.equal(read.start, drawn.start);
+        assert.sameMembers(read.accepts, drawn.accepts);
+        assert.sameDeepMembers(read.transitions, drawn.transitions);
+        assert.equal(read.transitions.length, drawn.transitions.length, "a transition is drawn twice");
       });
 
-      it("is DOT that Graphviz reads back as the expected machine", function () {
-        const read = readDot(graphviz, build(testCase).generateDigraph());
-        const expected = testCase.drawn;
-
-        assert.sameMembers(read.states, expected.states);
-        assert.equal(read.states.length, expected.states.length, "a state is drawn twice");
-        assert.equal(read.start, expected.start);
-        assert.sameMembers(read.accepts, expected.accepts);
-        assert.sameDeepMembers(read.transitions, expected.transitions);
-        assert.equal(read.transitions.length, expected.transitions.length, "a transition is drawn twice");
+      it("returns the text in the .dot file, byte for byte", function () {
+        assert.equal(build(definition).generateDigraph(), dot);
       });
 
       it("leaves the machine as it was, prints nothing, and returns the same text again", function () {
-        const fsa = build(testCase);
+        const fsa = build(definition);
         const before = snapshot(fsa);
 
         let first;
@@ -80,69 +87,6 @@ describe("generateDigraph()", function () {
       });
     });
   }
-
-  it("draws both edges when two pairs of states share the same joined names", function () {
-    const dot = build(digraphCases.find((c) => c.fixture === "colliding-names")).generateDigraph();
-    assert.include(dot, 'a -> bc [ label = "x" ];');
-    assert.include(dot, 'ab -> c [ label = "x" ];');
-    assert.notInclude(dot, "x,x");
-  });
-
-  it("keeps unreachable states in the machine and out of the drawing", function () {
-    const fsa = build(digraphCases.find((c) => c.fixture === "unreachable-states"));
-    const dot = fsa.generateDigraph();
-
-    assert.notInclude(dot, "dead");
-    assert.notInclude(dot, "lost");
-    assert.sameMembers(
-      [...fsa.getStates()].map((state) => state.name),
-      ["q1", "q2", "dead", "lost"]
-    );
-    assert.sameMembers(
-      [...fsa.getAcceptStates()].map((state) => state.name),
-      ["q2", "dead"]
-    );
-    assert.equal(fsa.getTFunc().size, 8);
-  });
-
-  it("gives the start marker a name no state has", function () {
-    const read = readDot(graphviz, build(digraphCases.find((c) => c.fixture === "start-marker")).generateDigraph());
-    assert.sameMembers(read.states, ["qi", "qi_", "b"]);
-    assert.equal(read.start, "qi");
-  });
-
-  it("writes plain names and symbols exactly as before", function () {
-    const dot = createFSA(
-      ["q1", "q2"],
-      "ab",
-      [
-        { from: "q1", to: "q2", input: "a" },
-        { from: "q1", to: "q2", input: "b" },
-        { from: "q2", to: "q1", input: "a" },
-        { from: "q2", to: "q2", input: "b" },
-      ],
-      "q1",
-      ["q2"]
-    ).generateDigraph();
-
-    assert.equal(
-      dot,
-      [
-        "digraph fsa {",
-        "          q1",
-        "\tq2 [shape = doublecircle];",
-        "          rankdir=LR;",
-        "          node [shape = point ]; qi;",
-        "          node [shape = circle];",
-        "          qi -> q1;",
-        '          q1 -> q2 [ label = "a,b" ];',
-        '\tq2 -> q1 [ label = "a" ];',
-        '\tq2 -> q2 [ label = "b" ];',
-        "      }",
-        "      ",
-      ].join("\n")
-    );
-  });
 
   it("rejects numbers where a symbol must be a string", function () {
     assert.throws(

@@ -1,0 +1,41 @@
+{
+  "about": "symbols that need escaping in a label: \", \\, a comma, a literal ε next to an ε-transition",
+  "definition": {
+    "states": ["p", "q", "r"],
+    "alphabet": ["\"", "\\", ",", "ε", "a,b", "up", "0"],
+    "transitions": [
+      { "from": "p", "to": "q", "input": "\"" },
+      { "from": "p", "to": "q", "input": "\\" },
+      { "from": "p", "to": "q", "input": "," },
+      { "from": "p", "to": "q", "input": "ε" },
+      { "from": "p", "to": "q", "input": "" },
+      { "from": "p", "to": "q", "input": "a,b" },
+      { "from": "q", "to": "r", "input": "up" },
+      { "from": "q", "to": "r,q", "input": "0" },
+      { "from": "r", "to": "p", "input": "" },
+      { "from": "r", "to": "r", "input": "\\" },
+      { "from": "r", "to": "r", "input": "ε" }
+    ],
+    "start": "p",
+    "accepts": ["r"]
+  },
+  "drawn": {
+    "states": ["p", "q", "r"],
+    "transitions": [
+      { "from": "p", "to": "q", "input": "\"" },
+      { "from": "p", "to": "q", "input": "\\" },
+      { "from": "p", "to": "q", "input": "," },
+      { "from": "p", "to": "q", "input": "ε" },
+      { "from": "p", "to": "q", "input": "" },
+      { "from": "p", "to": "q", "input": "a,b" },
+      { "from": "q", "to": "r", "input": "up" },
+      { "from": "q", "to": "r", "input": "0" },
+      { "from": "q", "to": "q", "input": "0" },
+      { "from": "r", "to": "p", "input": "" },
+      { "from": "r", "to": "r", "input": "\\" },
+      { "from": "r", "to": "r", "input": "ε" }
+    ],
+    "start": "p",
+    "accepts": ["r"]
+  }
+}

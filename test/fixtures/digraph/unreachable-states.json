@@ -1,0 +1,30 @@
+{
+  "about": "states the start state cannot reach, one of them an accept state",
+  "definition": {
+    "states": ["q1", "q2", "dead", "lost"],
+    "alphabet": ["a", "b"],
+    "transitions": [
+      { "from": "q1", "to": "q2", "input": "a" },
+      { "from": "q1", "to": "q1", "input": "b" },
+      { "from": "q2", "to": "q1", "input": "a" },
+      { "from": "q2", "to": "q2", "input": "b" },
+      { "from": "dead", "to": "q1", "input": "a" },
+      { "from": "dead", "to": "dead", "input": "b" },
+      { "from": "lost", "to": "dead", "input": "a" },
+      { "from": "lost", "to": "lost", "input": "b" }
+    ],
+    "start": "q1",
+    "accepts": ["q2", "dead"]
+  },
+  "drawn": {
+    "states": ["q1", "q2"],
+    "transitions": [
+      { "from": "q1", "to": "q2", "input": "a" },
+      { "from": "q1", "to": "q1", "input": "b" },
+      { "from": "q2", "to": "q1", "input": "a" },
+      { "from": "q2", "to": "q2", "input": "b" }
+    ],
+    "start": "q1",
+    "accepts": ["q2"]
+  }
+}

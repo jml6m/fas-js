@@ -1,0 +1,22 @@
+{
+  "about": "names DOT reads bare: identifiers, non-ASCII letters, numbers",
+  "definition": {
+    "states": ["q0", "_x", "é", "状態", "🙂", "1", "-1.5", ".5", "7.", "Q_9", "ε"],
+    "alphabet": ["0"],
+    "transitions": [
+      { "from": "q0", "to": "_x", "input": "0" },
+      { "from": "_x", "to": "é", "input": "0" },
+      { "from": "é", "to": "状態", "input": "0" },
+      { "from": "状態", "to": "🙂", "input": "0" },
+      { "from": "🙂", "to": "1", "input": "0" },
+      { "from": "1", "to": "-1.5", "input": "0" },
+      { "from": "-1.5", "to": ".5", "input": "0" },
+      { "from": ".5", "to": "7.", "input": "0" },
+      { "from": "7.", "to": "Q_9", "input": "0" },
+      { "from": "Q_9", "to": "ε", "input": "0" },
+      { "from": "ε", "to": "q0", "input": "0" }
+    ],
+    "start": "q0",
+    "accepts": ["é", "-1.5"]
+  }
+}
