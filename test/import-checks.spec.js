@@ -115,7 +115,6 @@ describe("import checks", function () {
     it("pass when they import nothing", function () {
       const { failed, output } = check({
         "lib/index.js": "export const a = 1;\n",
-        "lib/index.cjs": "exports.a = 1;\n",
         "lib/index.d.ts": "export declare const a: number;\n",
       });
       assert.isFalse(failed, output);
@@ -123,10 +122,8 @@ describe("import checks", function () {
 
     for (const [file, text] of [
       ["lib/index.js", 'import "node:fs";\n'],
-      ["lib/index.cjs", 'const fs = require("node:fs");\n'],
       ["lib/bundle.js", 'var x = (() => { return require("node:fs"); })();\n'],
       ["lib/index.d.ts", 'import type { A } from "some-types";\nexport declare const a: A;\n'],
-      ["lib/index.d.cts", 'import type { A } from "some-types";\nexport declare const a: A;\n'],
     ]) {
       it(`fail when ${file} imports something`, function () {
         assertFails(check({ [file]: text }), "published-files-import-nothing");

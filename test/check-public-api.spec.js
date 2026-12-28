@@ -36,7 +36,7 @@ describe("check-public-api", function () {
     });
 
     it("names the offending module in the error", function () {
-      assert.throws(() => assertKeys({}, "lib/index.cjs"), /lib\/index\.cjs/);
+      assert.throws(() => assertKeys({}, "lib/index.js"), /lib\/index\.js/);
     });
   });
 
