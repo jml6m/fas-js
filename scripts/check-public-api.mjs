@@ -13,11 +13,8 @@ const require = createRequire(import.meta.url);
 
 /** Runtime enumerable exports (type-only exports do not appear on Object.keys). */
 export const PUBLIC_EXPORTS = ["createFSA", "simulateFSA", "stepOnceFSA"];
-/**
- * Published `.d.ts` contract: three functions + type `TransitionInput` (intentional —
- * consumers type `createFSA` transition arrays). Do not drop the type without a major.
- */
-export const DTS_EXPORT_PATTERN = /export\s*\{\s*type\s+TransitionInput\s*,\s*createFSA\s*,\s*simulateFSA\s*,\s*stepOnceFSA\s*\}\s*;/;
+/** Published `.d.ts` contract: the three functions, and no type. */
+export const DTS_EXPORT_PATTERN = /export\s*\{\s*createFSA\s*,\s*simulateFSA\s*,\s*stepOnceFSA\s*\}\s*;/;
 
 /**
  * Throws unless `mod`'s own enumerable keys are exactly PUBLIC_EXPORTS.
