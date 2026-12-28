@@ -25,6 +25,9 @@ const misspelled = [{ from: "a", too: "a", input: "0" }];
 createFSA(["a"], ["0"], misspelled, "a", ["a"]);
 `;
 
+// In these modes TypeScript follows a Node.js version where `require` can't load an ES module
+const REFUSES_REQUIRE = ["Node16", "Node18"];
+
 describe("types of the packed package (#599)", function () {
   this.timeout(60_000);
   let projects;
@@ -50,7 +53,8 @@ describe("types of the packed package (#599)", function () {
 
   for (const type of ["commonjs", "module"]) {
     for (const module of ["Node16", "Node18", "Node20", "NodeNext"]) {
-      it(`compile in a ${type} project with module ${module}`, function () {
+      const refused = type === "commonjs" && REFUSES_REQUIRE.includes(module);
+      it(`${refused ? "are refused" : "compile"} in a ${type} project with module ${module}`, function () {
         const program = ts.createProgram([join(projects, type, "index.ts")], {
           module: ts.ModuleKind[module],
           target: ts.ScriptTarget.ES2022,
@@ -59,7 +63,8 @@ describe("types of the packed package (#599)", function () {
           types: [],
         });
         const messages = ts.getPreEmitDiagnostics(program).map((found) => `TS${found.code}: ${ts.flattenDiagnosticMessageText(found.messageText, "\n")}`);
-        assert.deepEqual(messages, []);
+        if (refused) assert.match(messages.join("\n"), /^TS1479: .*cannot be imported with 'require'/);
+        else assert.deepEqual(messages, []);
       });
     }
   }
