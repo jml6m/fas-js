@@ -26,7 +26,7 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-      - run: npm install -g npm@^11.5.1
+      - run: npm install -g npm@11.21.3 && npm --version
       - run: npm ci
       # npm test runs this check as well, but only if the `test` script in package.json still says so
       - name: The scripts and fields of package.json
@@ -58,7 +58,7 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
           cache: npm
-      - run: npm install -g npm@^11.5.1
+      - run: npm install -g npm@11.21.3 && npm --version
       - run: npm ci
       - name: The library gate
         run: npm test

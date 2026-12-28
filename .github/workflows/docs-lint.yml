@@ -68,7 +68,9 @@ jobs:
       # Use the lockfile version of markdownlint-cli2 (not a stale global pin).
       - name: Install dependencies
         if: steps.changed.outputs.relevant == 'true'
-        run: npm ci
+        run: |
+          npm install -g npm@11.21.3 && npm --version
+          npm ci
 
       - name: Run markdownlint
         if: steps.changed.outputs.relevant == 'true'
