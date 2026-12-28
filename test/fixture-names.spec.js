@@ -1,5 +1,5 @@
 /**
- * fixtureNames(): a folder of test data whose files don't match up is an error, never a skipped case.
+ * fixtureNames(): test data whose files don't match up is an error, never a skipped case.
  */
 import { assert } from "chai";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
@@ -13,6 +13,8 @@ describe("fixtureNames()", function () {
 
   beforeEach(function () {
     folder = mkdtempSync(join(tmpdir(), "fas-js-fixtures-"));
+    mkdirSync(join(folder, "inputs"));
+    mkdirSync(join(folder, "outputs"));
   });
 
   afterEach(function () {
@@ -21,37 +23,43 @@ describe("fixtureNames()", function () {
 
   const names = (...files) => {
     for (const file of files) writeFileSync(join(folder, file), "");
-    return fixtureNames(folder, [".json", ".dot"]);
+    return fixtureNames(folder, { inputs: ".json", outputs: ".txt" });
   };
 
   it("returns each name once, sorted", function () {
-    assert.deepEqual(names("b.json", "a.dot", "b.dot", "a.json"), ["a", "b"]);
+    assert.deepEqual(names("inputs/b.json", "outputs/a.txt", "outputs/b.txt", "inputs/a.json"), ["a", "b"]);
   });
 
   it("keeps a dot inside a name", function () {
-    assert.deepEqual(names("v1.2.json", "v1.2.dot"), ["v1.2"]);
+    assert.deepEqual(names("inputs/v1.2.json", "outputs/v1.2.txt"), ["v1.2"]);
   });
 
   it("refuses a case without one of its files, whichever it is", function () {
-    assert.throws(() => names("a.json", "a.dot", "b.json"), "b.dot is missing");
-    assert.throws(() => names("b.dot", "c.dot"), "c.json is missing");
+    assert.throws(() => names("inputs/a.json", "outputs/a.txt", "inputs/b.json"), "outputs/b.txt is missing");
+    assert.throws(() => names("outputs/b.txt", "outputs/c.txt"), "inputs/c.json is missing");
   });
 
   it("takes names that differ only in letter case as two cases", function () {
-    assert.throws(() => names("a.json", "A.dot"), "A.json is missing; a.dot is missing");
+    assert.throws(() => names("inputs/a.json", "outputs/A.txt"), "inputs/A.json is missing; outputs/a.txt is missing");
   });
 
-  it("refuses any other file or folder", function () {
-    assert.throws(() => names("a.json", "a.dot", "a.txt"), "a.txt is not a .json or .dot file");
+  it("refuses a file in the wrong folder", function () {
+    assert.throws(() => names("inputs/a.json", "inputs/a.txt"), "inputs/a.txt is not a .json file; outputs/a.txt is missing");
+  });
+
+  it("refuses anything next to the folders", function () {
+    assert.throws(() => names("inputs/a.json", "outputs/a.txt", "a.json"), "a.json is not one of the folders inputs, outputs");
+    rmSync(join(folder, "a.json"));
     mkdirSync(join(folder, "more"));
-    assert.throws(() => names(), "more is not a .json or .dot file");
+    assert.throws(() => names(), "more is not one of the folders inputs, outputs");
   });
 
-  it("names every problem at once", function () {
-    assert.throws(() => names("a.json", "b.dot", "notes.md"), "notes.md is not a .json or .dot file; a.dot is missing; b.json is missing");
-  });
-
-  it("refuses an empty folder, which would generate no tests", function () {
+  it("refuses data without any case, which would generate no tests", function () {
     assert.throws(() => names(), "there are no cases");
+  });
+
+  it("refuses data without one of the folders", function () {
+    rmSync(join(folder, "outputs"), { recursive: true });
+    assert.throws(() => names("inputs/a.json"), "ENOENT");
   });
 });

@@ -1,10 +1,13 @@
 /**
- * generateDigraph(): one group of tests for each case in fixtures/digraph/. That folder is the only
- * list of the cases. A case is two files with the same name:
+ * generateDigraph(): one group of tests for each case in fixtures/digraph/. The files there are the
+ * only list of the cases. A case is two files with the same name:
  *
- *   <name>.json  the machine: `definition` is what createFSA gets. When the drawing leaves something
- *                out or splits a transition, `drawn` is what the drawing shows instead.
- *   <name>.dot   the exact text of the drawing
+ *   machines/<name>.json  the input: `definition` is what createFSA gets. When the drawing leaves
+ *                         something out or splits a transition, `drawn` is what it shows instead.
+ *   drawings/<name>.dot   the expected output: the exact text of the drawing
+ *
+ * The first test compares the two files without the library. So a drawing that was recorded from a
+ * library with a defect does not pass.
  */
 import { Graphviz } from "@hpcc-js/wasm-graphviz";
 import { assert } from "chai";
@@ -18,9 +21,9 @@ import { readDot } from "./helpers/readDot.js";
 
 const FIXTURES = join(dirname(fileURLToPath(import.meta.url)), "fixtures", "digraph");
 
-const cases = fixtureNames(FIXTURES, [".json", ".dot"]).map((name) => {
-  const { about, definition, drawn = definition } = JSON.parse(readFileSync(join(FIXTURES, `${name}.json`), "utf8"));
-  return { name, about, definition, drawn, dot: readFileSync(join(FIXTURES, `${name}.dot`), "utf8") };
+const cases = fixtureNames(FIXTURES, { machines: ".json", drawings: ".dot" }).map((name) => {
+  const { about, definition, drawn = definition } = JSON.parse(readFileSync(join(FIXTURES, "machines", `${name}.json`), "utf8"));
+  return { name, about, definition, drawn, dot: readFileSync(join(FIXTURES, "drawings", `${name}.dot`), "utf8") };
 });
 
 const build = ({ states, alphabet, transitions, start, accepts }) => createFSA(states, alphabet, transitions, start, accepts);
@@ -57,7 +60,7 @@ describe("generateDigraph()", function () {
 
   for (const { name, about, definition, drawn, dot } of cases) {
     describe(`${name}: ${about}`, function () {
-      it("has a .dot file that shows the machine in its .json file, as Graphviz reads it", function () {
+      it("has a drawing file that shows the machine in its machine file, as Graphviz reads it", function () {
         const read = readDot(graphviz, dot);
 
         assert.sameMembers(read.states, drawn.states);
@@ -68,7 +71,7 @@ describe("generateDigraph()", function () {
         assert.equal(read.transitions.length, drawn.transitions.length, "a transition is drawn twice");
       });
 
-      it("returns the text in the .dot file, byte for byte", function () {
+      it("returns the text of the drawing file, byte for byte", function () {
         assert.equal(build(definition).generateDigraph(), dot);
       });
 
