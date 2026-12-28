@@ -53,8 +53,8 @@ which read the types the compiler works out. On top of them:
   checked by the compiler only: in the published JavaScript the member is an ordinary property that
   any caller can list, read and change. An automaton is a value, so callers must not reach its
   state. Some guides advise against `#` because of what it costs when it is compiled to an older
-  version of the language. Here it is not: `target` in [`tsconfig.json`](tsconfig.json) is ES2022,
-  which has it built in.
+  version of the language. Here it is not: the version that `target` in
+  [`tsconfig.json`](tsconfig.json) names has it built in.
 - **A private field that is never assigned outside the constructor is `readonly`.** A field whose
   value does not depend on a constructor parameter is initialised where it is declared; one that
   does is declared with its type and assigned in the constructor.
