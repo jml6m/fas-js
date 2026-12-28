@@ -71,10 +71,12 @@ jobs:
         with:
           fetch-depth: 0
 
+      # No dependency cache in this workflow: other workflow runs can write one, and this job builds the
+      # package that goes to npm.
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .nvmrc
-          cache: npm
+          package-manager-cache: false
 
       # Fail-closed: a release is the current master tip, nothing else (#328).
       - name: Release the tip of ${{ github.event.repository.default_branch }}
@@ -158,7 +160,6 @@ jobs:
           name: package
 
       # No registry-url: it sets up a token, and npm would not notice that there is none.
-      # No dependency cache: other workflow runs can write it.
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .nvmrc
