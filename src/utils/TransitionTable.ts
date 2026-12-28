@@ -49,6 +49,9 @@ export function at(table: Uint32Array, index: number): number {
   return value;
 }
 
+// A DFA has no groups and no ε-edges. Every DFA shares these empty arrays, which nothing writes to.
+const NO_EDGES = packGroups([], []);
+
 export function buildTable(machine: Pick<FSA, "getType">, ownStates: ReadonlySet<State>, alphabet: Alphabet, tfunc: ReadonlySet<Transition>): TransitionTable {
   const states = [...ownStates];
   const idOf = new Map(states.map((state, id) => [state, id]));
@@ -58,7 +61,7 @@ export function buildTable(machine: Pick<FSA, "getType">, ownStates: ReadonlySet
   const parts = { nfa, states, idOf, byName, symbols, symbolCount: symbols.size };
 
   if (nfa) return { ...parts, next: new Uint32Array(0), ...nfaEdges(parts, tfunc) };
-  return { ...parts, ...packGroups([], []), ...dfaCells(parts, tfunc) };
+  return { ...parts, ...NO_EDGES, ...dfaCells(parts, tfunc) };
 }
 
 type Numbering = Pick<TransitionTable, "states" | "idOf" | "symbols" | "symbolCount">;
