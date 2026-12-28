@@ -28,7 +28,7 @@ flowchart LR
 
 ## Installation
 
-Install the package as a runtime dependency. The lowest supported Node.js version is `engines` in [`package.json`](package.json).
+Install the package as a runtime dependency. The lowest supported Node.js version is stated under `engines` in [`package.json`](package.json).
 
 ```bash
 npm install fas-js
