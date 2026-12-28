@@ -2,8 +2,8 @@
  * Build artifact fidelity — exercises published lib/ outputs, not src/ via tsx.
  * Closes #235.
  */
+import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { createRequire } from "node:module";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { runInNewContext } from "node:vm";
@@ -14,7 +14,6 @@ import { assertPublicApiSurface, PUBLIC_API_EXPORTS } from "./helpers/publicApiC
 
 const __dir = import.meta.dirname ?? dirname(fileURLToPath(import.meta.url));
 const root = resolve(__dir, "..");
-const require = createRequire(import.meta.url);
 
 const STATES = ["q1", "q2"];
 const ALPHABET = "01";
@@ -56,11 +55,16 @@ describe("lib artifacts (#235)", function () {
     exercisePublicApi(mod);
   });
 
-  it("CJS entry (lib/index.cjs) matches public API contract", function () {
-    const mod = require(resolve(root, "lib/index.cjs"));
-    assertPublicApiSurface(mod, "lib/index.cjs");
-    assert.deepEqual(Object.keys(mod).sort(), PUBLIC_API_EXPORTS);
-    exercisePublicApi(mod);
+  it("is loaded once, without a warning, by a program that uses both import and require", function () {
+    // A package can import itself by name, through the same exports a caller gets
+    const program = `import { createRequire } from "node:module";
+      import * as imported from "fas-js";
+      const required = createRequire(import.meta.url)("fas-js");
+      console.log(["createFSA", "simulateFSA", "stepOnceFSA"].every((name) => typeof imported[name] === "function" && imported[name] === required[name]));`;
+    // The test run's own loader doesn't belong in the program
+    const env = { ...process.env, NODE_OPTIONS: "" };
+    const { stdout, stderr } = spawnSync(process.execPath, ["--input-type=module", "--eval", program], { cwd: root, env, encoding: "utf8" });
+    assert.deepEqual({ stdout: stdout.trim(), stderr }, { stdout: "true", stderr: "" });
   });
 
   it("IIFE bundle (lib/bundle.js) exposes fasJs global", function () {

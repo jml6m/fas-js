@@ -15,24 +15,24 @@
   "license": "GPL-3.0-or-later",
   "packageManager": "npm@11.21.3",
   "engines": {
-    "node": ">=22"
+    "node": ">=24"
   },
-  "main": "./lib/index.cjs",
+  "devEngines": {
+    "packageManager": {
+      "name": "npm",
+      "version": ">=11.17.0"
+    },
+    "runtime": {
+      "name": "node",
+      "version": ">=24"
+    }
+  },
+  "main": "./lib/index.js",
   "types": "./lib/index.d.ts",
-  "module": "./lib/index.js",
   "exports": {
     ".": {
-      "import": {
-        "types": "./lib/index.d.ts",
-        "default": "./lib/index.js"
-      },
-      "require": {
-        "types": "./lib/index.d.cts",
-        "default": "./lib/index.cjs"
-      }
-    },
-    "./bundle": {
-      "default": "./lib/bundle.js"
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
     }
   },
   "directories": {
@@ -41,8 +41,6 @@
   },
   "files": [
     "lib/bundle.js",
-    "lib/index.cjs",
-    "lib/index.d.cts",
     "lib/index.d.ts",
     "lib/index.js"
   ],
@@ -64,7 +62,7 @@
     "postbuild": "node scripts/postbuild.mjs",
     "check:guard-tests": "node scripts/check-guard-tests.mjs",
     "check:package-scripts": "node scripts/check-package-scripts.mjs",
-    "check:published-imports": "depcruise --config .dependency-cruiser.lib.cjs lib/index.js lib/index.cjs lib/bundle.js lib/index.d.ts lib/index.d.cts",
+    "check:published-imports": "depcruise --config .dependency-cruiser.lib.cjs lib/index.js lib/bundle.js lib/index.d.ts",
     "check:security": "node scripts/check-guard-tests.mjs && node scripts/check-public-api.mjs && node scripts/check-npm-pack.mjs && npm run check:published-imports",
     "clean": "node scripts/prebuild.mjs",
     "docs:agent-length": "node scripts/check-agent-file-length.mjs",
@@ -110,6 +108,9 @@
     "katex": "0.19.1",
     "minimatch": "11.0.19"
   },
+  "sideEffects": [
+    "./lib/bundle.js"
+  ],
   "allowScripts": {
     "esbuild": true,
     "fsevents": false

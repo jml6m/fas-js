@@ -64,6 +64,7 @@ place, its home:
 | --- | --- |
 | Node version for development, CI and releases | [`.nvmrc`](.nvmrc) |
 | Lowest supported Node version | `engines` in [`package.json`](package.json) |
+| Lowest npm version for development | `devEngines` in [`package.json`](package.json) |
 | npm version in the workflows | `packageManager` in [`package.json`](package.json) |
 | Version of a development tool | `devDependencies` in [`package.json`](package.json) |
 | Age a new package version must have | `min-release-age` in [`.npmrc`](.npmrc) |

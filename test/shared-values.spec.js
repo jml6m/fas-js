@@ -21,6 +21,11 @@ describe("the coverage floor", function () {
 });
 
 describe("the Node versions", function () {
+  it("are the same in engines, for users, and in devEngines, for work on fas-js", function () {
+    // npm ignores engines for the project itself once there is a devEngines
+    assert.deepEqual(packageJson.devEngines.runtime, { name: "node", version: packageJson.engines.node });
+  });
+
   it("are major versions, and development is not on an unsupported one", function () {
     // ci.yml takes the lowest supported version from this form
     const lowest = /^>=(\d+)$/.exec(packageJson.engines.node);

@@ -21,9 +21,9 @@ npm install --save-dev <package>@<version>
   installation fails. Say in the pull request why the script is needed.
 - **A tool that nothing uses is removed:** `npm run health:dead` fails on it.
 
-An old npm ignores some of these settings. Use the npm that comes with the Node version in
-[`.nvmrc`](.nvmrc). The workflows install the exact version in `packageManager`
-in [`package.json`](package.json).
+An old npm doesn't know some of these settings. In this repository, `npm install`, `npm ci` and `npm run`
+stop when npm or Node is older than `devEngines` in [`package.json`](package.json) allows. The workflows
+install the exact npm version in `packageManager`.
 
 ## Overrides
 

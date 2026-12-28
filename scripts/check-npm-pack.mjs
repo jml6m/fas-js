@@ -22,7 +22,7 @@ const ALLOWED_ROOT_FILES = new Set(["package.json", "README.md", "readme.md", "L
 
 // The exact set of lib/ artifacts permitted in the tarball. Mirror of the
 // package.json "files" allowlist. No sourcemaps, no extra bundles, no .gitkeep.
-const EXPECTED_LIB_FILES = new Set(["lib/index.js", "lib/index.cjs", "lib/index.d.ts", "lib/index.d.cts", "lib/bundle.js"]);
+const EXPECTED_LIB_FILES = new Set(["lib/index.js", "lib/index.d.ts", "lib/bundle.js"]);
 
 const FORBIDDEN_PREFIXES = ["package/src/", "package/test/"];
 

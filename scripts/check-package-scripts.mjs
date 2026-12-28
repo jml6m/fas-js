@@ -33,7 +33,7 @@ const EXPECTED_SCRIPTS = {
   "check:package-scripts": "node scripts/check-package-scripts.mjs",
   "check:guard-tests": "node scripts/check-guard-tests.mjs",
   "check:security": "node scripts/check-guard-tests.mjs && node scripts/check-public-api.mjs && node scripts/check-npm-pack.mjs && npm run check:published-imports",
-  "check:published-imports": "depcruise --config .dependency-cruiser.lib.cjs lib/index.js lib/index.cjs lib/bundle.js lib/index.d.ts lib/index.d.cts",
+  "check:published-imports": "depcruise --config .dependency-cruiser.lib.cjs lib/index.js lib/bundle.js lib/index.d.ts",
   "health:circular": "depcruise src",
   "health:dead": "knip",
   "health:dead:strict": "knip --production --strict",
@@ -48,19 +48,19 @@ const EXPECTED_SCRIPTS = {
 const ABSENT_SCRIPTS = ["preinstall", "install", "postinstall"];
 
 // The entry points, complete: a second one, or a condition added to one, is public API.
-// Each format has its own types: TypeScript reads index.d.ts as an ES module, which CommonJS can't import.
+// `import` and `require` get the same file, an ES module. With a file for each, a program that uses both
+// would load the library twice.
 const EXPECTED_EXPORTS = {
-  ".": {
-    import: { types: "./lib/index.d.ts", default: "./lib/index.js" },
-    require: { types: "./lib/index.d.cts", default: "./lib/index.cjs" },
-  },
-  "./bundle": { default: "./lib/bundle.js" },
+  ".": { types: "./lib/index.d.ts", default: "./lib/index.js" },
 };
+
+// A bundler may leave out what is imported and not used, except the browser file, which sets a global
+const EXPECTED_SIDE_EFFECTS = ["./lib/bundle.js"];
 
 // npm reads one entry of this field, `bin`, and would install a command for each file in that folder
 const EXPECTED_DIRECTORIES = { lib: "lib", test: "test" };
 
-const EXPECTED_FILES = normalizeStringSet(["lib/index.js", "lib/index.cjs", "lib/index.d.ts", "lib/index.d.cts", "lib/bundle.js"]);
+const EXPECTED_FILES = normalizeStringSet(["lib/index.js", "lib/index.d.ts", "lib/bundle.js"]);
 
 // Every field package.json may have. The others are refused: dependencies of any kind, because whoever
 // installs the package gets nothing else with it, but also bin, browser and imports.
@@ -76,11 +76,12 @@ const KNOWN_FIELDS = new Set([
   "license",
   "keywords",
   "engines",
+  "devEngines",
   "packageManager",
   "main",
   "types",
-  "module",
   "exports",
+  "sideEffects",
   "directories",
   "files",
   "scripts",
@@ -106,9 +107,9 @@ export function validatePackageJson(pkg) {
     ...Object.entries(EXPECTED_SCRIPTS).map(([name, expected]) => ({ field: `scripts.${name}`, actual: pkg?.scripts?.[name], expected })),
     ...ABSENT_SCRIPTS.map((name) => ({ field: `scripts.${name}`, actual: pkg?.scripts?.[name], expected: undefined })),
     { field: "exports", actual: pkg?.exports, expected: EXPECTED_EXPORTS },
+    { field: "sideEffects", actual: pkg?.sideEffects, expected: EXPECTED_SIDE_EFFECTS },
     { field: "directories", actual: pkg?.directories, expected: EXPECTED_DIRECTORIES },
-    { field: "main", actual: pkg?.main, expected: "./lib/index.cjs" },
-    { field: "module", actual: pkg?.module, expected: "./lib/index.js" },
+    { field: "main", actual: pkg?.main, expected: "./lib/index.js" },
     { field: "types", actual: pkg?.types, expected: "./lib/index.d.ts" },
     { field: "files", actual: normalizeStringSet(pkg?.files), expected: EXPECTED_FILES },
     ...Object.keys(pkg ?? {})
