@@ -1,10 +1,6 @@
-import { createRequire } from "node:module";
-
 import { assert } from "chai";
 
-import { createFSA } from "../src/modules";
-
-const require = createRequire(import.meta.url);
+import * as source from "../src/modules";
 
 // Declared in an order that is neither by state nor by symbol
 const DFA = {
@@ -39,8 +35,8 @@ const NFA = {
 };
 const NFA_EDGES = ["q2 b q1", "q2 b q0", "q0 ε q2", "q0 a q1", "q2 a q2", "q1 ε q0", "q0 a q0"];
 
-function build({ states, alphabet, transitions, start, accepts }, create = createFSA) {
-  return create(states, alphabet, transitions, start, accepts);
+function build({ states, alphabet, transitions, start, accepts }, { createFSA } = source) {
+  return createFSA(states, alphabet, transitions, start, accepts);
 }
 
 function edges(machine) {
@@ -88,27 +84,25 @@ describe("the transitions of a machine", function () {
   });
 });
 
-describe("a machine made by the other build of the package", function () {
-  let esm, cjs;
+// As when a program has two versions of fas-js installed: here the source and the built package
+describe("a machine made by another copy of the library", function () {
+  let built;
 
   before(async function () {
-    esm = await import("../lib/index.js");
-    cjs = require("../lib/index.cjs");
+    built = await import("../lib/index.js");
   });
 
   it("simulates and steps with the same results", function () {
-    for (const [make, run] of [
-      ["esm", "cjs"],
-      ["cjs", "esm"],
+    for (const [maker, runner] of [
+      [source, built],
+      [built, source],
     ]) {
-      const builds = { esm, cjs };
-      const dfa = build(DFA, builds[make].createFSA);
-      const nfa = build(NFA, builds[make].createFSA);
-      const { simulateFSA, stepOnceFSA } = builds[run];
-      assert.strictEqual(simulateFSA("aba", dfa, false, true), "q1");
-      assert.strictEqual(stepOnceFSA("b", "q1", dfa), "q0");
-      assert.sameMembers(simulateFSA("ab", nfa, false, true), ["q1"]);
-      assert.sameMembers(stepOnceFSA("a", ["q1"], nfa), ["q0", "q1", "q2"]);
+      const dfa = build(DFA, maker);
+      const nfa = build(NFA, maker);
+      assert.strictEqual(runner.simulateFSA("aba", dfa, false, true), "q1");
+      assert.strictEqual(runner.stepOnceFSA("b", "q1", dfa), "q0");
+      assert.sameMembers(runner.simulateFSA("ab", nfa, false, true), ["q1"]);
+      assert.sameMembers(runner.stepOnceFSA("a", ["q1"], nfa), ["q0", "q1", "q2"]);
     }
   });
 });
