@@ -1,8 +1,8 @@
 # Agent guidance
 
 Project-facing guidance for coding agents and reviewers. Contribution flow (issues, target branch,
-PR conventions) is in [CONTRIBUTING.md](CONTRIBUTING.md). Keep this file under 9,000 characters
-(enforced by [`scripts/check-agent-file-length.mjs`](scripts/check-agent-file-length.mjs)).
+PR conventions) is in [CONTRIBUTING.md](CONTRIBUTING.md). The length of this file is capped, by
+[`scripts/check-agent-file-length.mjs`](scripts/check-agent-file-length.mjs).
 
 ## Build & test
 
@@ -22,16 +22,15 @@ npm run audit:ci     # known high and critical advisories
 - **`npm test` is the library gate.** It runs, in order: `check:package-scripts`, `typecheck`, `lint`,
   `health:circular` (`src/` has no import cycle and imports only `src/`), `build`, `check:security`
   (guard-test pairing, public API, npm pack, and that the published files import nothing), then Mocha
-  with coverage. CI runs it on every supported Node version, and a release runs it again. The format
+  with coverage. CI runs it on the development version and
+  the lowest supported version of Node, and a release runs it again. The format
   check, the audit, the dead-code check and the docs checks run beside it.
-- The Node version for development, CI and releases is set in [`.nvmrc`](.nvmrc) (`nvm use` and
-  `fnm use` read it). Workflows read that file and state no version of their own, except the list of
-  tested versions in `ci.yml`. They install one exact npm version, the same in every job.
+- `nvm use` and `fnm use` read the Node version for development from [`.nvmrc`](.nvmrc).
 - Two commands are run by hand only. `npm run git:reset` deletes every uncommitted change and every
   untracked file that Git doesn't ignore. `npm run npm:reinstall` deletes `node_modules` and
   `package-lock.json`, then installs again: the tools at the versions in `package.json`, and what they
   bring along at its newest allowed version.
-- Coverage floor: **90%**. Policy in [`coverage-policy.md`](coverage-policy.md).
+- Coverage has a floor. Policy in [`coverage-policy.md`](coverage-policy.md).
 - Guard scripts under `scripts/check-*.mjs` must have a matching `test/check-*.spec.js`
   (`check:security`).
 - Code style is in [style-guide.md](style-guide.md): a named function is a function declaration,
@@ -55,6 +54,33 @@ npm run audit:ci     # known high and critical advisories
   [`.dependency-cruiser.cjs`](.dependency-cruiser.cjs).
 - **Tools are held in place:** exact versions, no brand-new ones, and install scripts approved by name.
   Read [dependency-policy.md](dependency-policy.md) before you add or upgrade one.
+
+## Shared values
+
+A value that more than one file needs, such as a version, a limit or a wait time, is written in one
+place, its home:
+
+| Value | Home |
+| --- | --- |
+| Node version for development, CI and releases | [`.nvmrc`](.nvmrc) |
+| Lowest supported Node version | `engines` in [`package.json`](package.json) |
+| npm version in the workflows | `packageManager` in [`package.json`](package.json) |
+| Version of a development tool | `devDependencies` in [`package.json`](package.json) |
+| Age a new package version must have | `min-release-age` in [`.npmrc`](.npmrc) |
+| Coverage floor | [`.c8rc.json`](.c8rc.json) |
+| Language version | `target` in [`tsconfig.json`](tsconfig.json) |
+| Length of the agent files | [`scripts/check-agent-file-length.mjs`](scripts/check-agent-file-length.mjs) |
+
+When your work involves one of these values:
+
+1. **Read it from its home.** Workflows and scripts look it up. Markdown, templates and comments link to
+   the home or name it, without the value.
+2. **A copy needs a test.** Only where a tool can't read the home, write the value again and compare the
+   two in [`test/shared-values.spec.js`](test/shared-values.spec.js).
+3. **A new shared value gets a home** and a row in this table.
+
+The pinned commits of GitHub actions are repeated in each workflow: Dependabot updates them together.
+Constants in `src/` have [their own rules](style-guide.md#constants).
 
 ## Architecture
 

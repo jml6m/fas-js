@@ -69,7 +69,8 @@ jobs:
       - name: Install dependencies
         if: steps.changed.outputs.relevant == 'true'
         run: |
-          npm install -g npm@11.21.3 && npm --version
+          NPM="$(jq -er .packageManager package.json)"
+          npm install -g "$NPM" && npm --version
           npm ci
 
       - name: Run markdownlint

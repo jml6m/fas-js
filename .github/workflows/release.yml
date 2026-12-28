@@ -104,7 +104,10 @@ jobs:
             exit 1
           fi
 
-      - run: npm install -g npm@11.21.3 && npm --version
+      - name: The npm version of package.json
+        run: |
+          NPM="$(jq -er .packageManager package.json)"
+          npm install -g "$NPM" && npm --version
       - run: npm ci
 
       # The gate every pull request passes. An advisory can be published after the last one merged.
@@ -174,8 +177,12 @@ jobs:
             exit 1
           fi
 
-      # Staged publishing needs npm 11.15 or later.
-      - run: npm install -g npm@11.21.3 && npm --version
+      # Staged publishing needs npm 11.15 or later. There is no checkout, so the version comes from the
+      # package.json inside the file that was just compared.
+      - name: The npm version of package.json
+        run: |
+          NPM="$(tar -xzOf "$FILE" package/package.json | jq -er .packageManager)"
+          npm install -g "$NPM" && npm --version
 
       # npm only warns when the sign-in fails in a dry run, so look for the message that it worked.
       - name: Sign in to npm, without an upload
@@ -310,7 +317,10 @@ jobs:
           node-version-file: .nvmrc
           package-manager-cache: false
 
-      - run: npm install -g npm@11.21.3 && npm --version
+      - name: The npm version of package.json
+        run: |
+          NPM="$(jq -er .packageManager package.json)"
+          npm install -g "$NPM" && npm --version
 
       - name: The release is complete
         run: node scripts/check-published-release.mjs

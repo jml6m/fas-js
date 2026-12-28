@@ -13,6 +13,7 @@
   },
   "author": "Joseph Lewkovich",
   "license": "GPL-3.0-or-later",
+  "packageManager": "npm@11.21.3",
   "engines": {
     "node": ">=22"
   },
