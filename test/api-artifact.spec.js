@@ -44,7 +44,7 @@ function exercisePublicApi(api) {
 describe("lib artifacts (#235)", function () {
   it("lib/index.d.ts declares only the public API", function () {
     const dts = readFileSync(resolve(root, "lib/index.d.ts"), "utf8");
-    assert.match(dts, /export\s*\{\s*type\s+TransitionInput\s*,\s*createFSA\s*,\s*simulateFSA\s*,\s*stepOnceFSA\s*\}\s*;/);
+    assert.match(dts, /export\s*\{\s*createFSA\s*,\s*simulateFSA\s*,\s*stepOnceFSA\s*\}\s*;/);
     assert.notInclude(dts, "RegularLanguage");
     assert.notInclude(dts, "subsetConstruction");
   });
