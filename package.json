@@ -16,23 +16,12 @@
   "engines": {
     "node": ">=24"
   },
-  "main": "./lib/index.cjs",
+  "main": "./lib/index.js",
   "types": "./lib/index.d.ts",
-  "module": "./lib/index.js",
   "exports": {
     ".": {
-      "module-sync": {
-        "types": "./lib/index.d.ts",
-        "default": "./lib/index.js"
-      },
-      "import": {
-        "types": "./lib/index.d.ts",
-        "default": "./lib/index.js"
-      },
-      "require": {
-        "types": "./lib/index.d.cts",
-        "default": "./lib/index.cjs"
-      }
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
     }
   },
   "directories": {
@@ -41,8 +30,6 @@
   },
   "files": [
     "lib/bundle.js",
-    "lib/index.cjs",
-    "lib/index.d.cts",
     "lib/index.d.ts",
     "lib/index.js"
   ],
@@ -64,7 +51,7 @@
     "postbuild": "node scripts/postbuild.mjs",
     "check:guard-tests": "node scripts/check-guard-tests.mjs",
     "check:package-scripts": "node scripts/check-package-scripts.mjs",
-    "check:published-imports": "depcruise --config .dependency-cruiser.lib.cjs lib/index.js lib/index.cjs lib/bundle.js lib/index.d.ts lib/index.d.cts",
+    "check:published-imports": "depcruise --config .dependency-cruiser.lib.cjs lib/index.js lib/bundle.js lib/index.d.ts",
     "check:security": "node scripts/check-guard-tests.mjs && node scripts/check-public-api.mjs && node scripts/check-npm-pack.mjs && npm run check:published-imports",
     "clean": "node scripts/prebuild.mjs",
     "docs:agent-length": "node scripts/check-agent-file-length.mjs",

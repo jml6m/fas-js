@@ -21,15 +21,15 @@ const RUN = `const fsa = createFSA(["a", "b"], "01", [{ from: "a", to: "a", inpu
 console.log(simulateFSA("01", fsa), simulateFSA("10", fsa));`;
 const RIGHT_ANSWER = "true false";
 const PROGRAMS = {
-  "ES module": ["--input-type=module", `import { createFSA, simulateFSA } from "${NAME}";\n${RUN}`],
-  CommonJS: ["--input-type=commonjs", `const { createFSA, simulateFSA } = require("${NAME}");\n${RUN}`],
+  import: ["--input-type=module", `import { createFSA, simulateFSA } from "${NAME}";\n${RUN}`],
+  require: ["--input-type=commonjs", `const { createFSA, simulateFSA } = require("${NAME}");\n${RUN}`],
   bundle: [
     "--input-type=commonjs",
     `const page = { console };\nrequire("node:vm").runInNewContext(require("node:fs").readFileSync("node_modules/${NAME}/lib/bundle.js", "utf8"), page);\nconst { createFSA, simulateFSA } = page.fasJs;\n${RUN}`,
   ],
 };
 
-/** What is wrong with the package installed in `folder`, or "" when each format loads and runs an automaton. */
+/** What is wrong with the package installed in `folder`, or "" when each way to load it runs an automaton. */
 export function installationProblem(folder) {
   for (const [format, [flag, program]] of Object.entries(PROGRAMS)) {
     let answer;
@@ -92,7 +92,7 @@ function releaseChecks({ tag, commit, milestone, repository, folder }) {
       problem: () => differs(execSync(`npm view ${NAME} dist-tags.latest --prefer-online`, { cwd: folder, encoding: "utf8", stdio: "pipe" }).trim(), version),
     },
     {
-      name: "A new installation works as ES module, CommonJS and bundle",
+      name: "A new installation works with import, with require and as a bundle",
       attempts: 7,
       problem: () => {
         execSync(`npm install ${NAME}@${version} --prefer-online --no-audit --no-fund`, { cwd: folder, stdio: "pipe" });

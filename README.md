@@ -46,6 +46,11 @@ CommonJS:
 const { createFSA, simulateFSA, stepOnceFSA } = require("fas-js");
 ```
 
+The package is an ES module, and Node.js loads the same file for `import` and `require`. In a CommonJS project, two tools need a setting:
+
+* **Jest:** start it with [`NODE_OPTIONS=--experimental-vm-modules`](https://jestjs.io/docs/ecmascript-modules#require-of-esm), on Node.js 24.9 or later.
+* **TypeScript:** set `module` to `node20` or `nodenext`. With `node16` and `node18` the import doesn't compile.
+
 HTML import:
 
 ```html

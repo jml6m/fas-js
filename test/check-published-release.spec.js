@@ -104,8 +104,8 @@ describe("check-published-release", function () {
     });
 
     for (const [format, files] of [
-      ["ES module", { "index.cjs": CJS, "lib/bundle.js": BUNDLE }],
-      ["CommonJS", { "index.mjs": ESM, "lib/bundle.js": BUNDLE }],
+      ["import", { "index.cjs": CJS, "lib/bundle.js": BUNDLE }],
+      ["require", { "index.mjs": ESM, "lib/bundle.js": BUNDLE }],
       ["bundle", { "index.mjs": ESM, "index.cjs": CJS }],
     ]) {
       it(`names the ${format} when it does not load`, function () {
@@ -116,7 +116,7 @@ describe("check-published-release", function () {
 
     it("fails when a format loads and answers wrong", function () {
       install({ "index.mjs": ESM, "index.cjs": CJS.replace("endsWith('1')", "endsWith('0')"), "lib/bundle.js": BUNDLE });
-      assert.equal(installationProblem(folder), "CommonJS gives a wrong answer: false true");
+      assert.equal(installationProblem(folder), "require gives a wrong answer: false true");
     });
   });
 

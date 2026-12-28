@@ -14,7 +14,3 @@ if (fs.existsSync(bundleGlobalMap)) {
   if (fs.existsSync(bundleMap)) fs.rmSync(bundleMap);
   fs.renameSync(bundleGlobalMap, bundleMap);
 }
-
-const dts = "lib/index.d.ts";
-const dcts = "lib/index.d.cts";
-if (fs.existsSync(dts)) fs.copyFileSync(dts, dcts);

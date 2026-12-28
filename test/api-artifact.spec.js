@@ -4,7 +4,6 @@
  */
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { createRequire } from "node:module";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { runInNewContext } from "node:vm";
@@ -15,7 +14,6 @@ import { assertPublicApiSurface, PUBLIC_API_EXPORTS } from "./helpers/publicApiC
 
 const __dir = import.meta.dirname ?? dirname(fileURLToPath(import.meta.url));
 const root = resolve(__dir, "..");
-const require = createRequire(import.meta.url);
 
 const STATES = ["q1", "q2"];
 const ALPHABET = "01";
@@ -53,13 +51,6 @@ describe("lib artifacts (#235)", function () {
   it("ESM entry (lib/index.js) matches public API contract", async function () {
     const mod = await import(pathToFileURL(resolve(root, "lib/index.js")).href);
     assertPublicApiSurface(mod, "lib/index.js");
-    assert.deepEqual(Object.keys(mod).sort(), PUBLIC_API_EXPORTS);
-    exercisePublicApi(mod);
-  });
-
-  it("CJS entry (lib/index.cjs) matches public API contract", function () {
-    const mod = require(resolve(root, "lib/index.cjs"));
-    assertPublicApiSurface(mod, "lib/index.cjs");
     assert.deepEqual(Object.keys(mod).sort(), PUBLIC_API_EXPORTS);
     exercisePublicApi(mod);
   });

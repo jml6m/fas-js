@@ -3,15 +3,12 @@ import { defineConfig } from "tsup";
 export default defineConfig([
   {
     entry: { index: "src/modules.ts" },
-    format: ["esm", "cjs"],
+    format: ["esm"],
     dts: true,
     splitting: false,
     sourcemap: false,
     clean: true,
     outDir: "lib",
-    outExtension({ format }) {
-      return { js: format === "cjs" ? ".cjs" : ".js" };
-    },
   },
   {
     entry: { bundle: "src/modules.ts" },

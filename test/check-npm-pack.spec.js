@@ -23,16 +23,7 @@ describe("check-npm-pack", function () {
   });
 
   describe("validatePackEntries", function () {
-    const validEntries = [
-      "package/package.json",
-      "package/README.md",
-      "package/LICENSE",
-      "package/lib/index.js",
-      "package/lib/index.cjs",
-      "package/lib/index.d.ts",
-      "package/lib/index.d.cts",
-      "package/lib/bundle.js",
-    ];
+    const validEntries = ["package/package.json", "package/README.md", "package/LICENSE", "package/lib/index.js", "package/lib/index.d.ts", "package/lib/bundle.js"];
 
     it("accepts the locked manifest entries", function () {
       assert.doesNotThrow(() => validatePackEntries(validEntries));
@@ -43,7 +34,7 @@ describe("check-npm-pack", function () {
     });
 
     it("rejects missing required lib files", function () {
-      const entriesWithMissingFile = validEntries.filter((entry) => entry !== "package/lib/index.d.cts");
+      const entriesWithMissingFile = validEntries.filter((entry) => entry !== "package/lib/index.d.ts");
       assert.throws(() => validatePackEntries(entriesWithMissingFile), /missing required lib files/);
     });
   });
