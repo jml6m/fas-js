@@ -1,0 +1,13 @@
+{
+  "about": "a state name with a comma can only be an origin, so it is the start state here",
+  "definition": {
+    "states": ["a,b", "z"],
+    "alphabet": ["0"],
+    "transitions": [
+      { "from": "a,b", "to": "z", "input": "0" },
+      { "from": "z", "to": "z", "input": "0" }
+    ],
+    "start": "a,b",
+    "accepts": ["z"]
+  }
+}

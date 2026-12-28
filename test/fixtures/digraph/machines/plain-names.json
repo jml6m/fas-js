@@ -1,0 +1,15 @@
+{
+  "about": "plain names and symbols, with two symbols on one edge",
+  "definition": {
+    "states": ["q1", "q2"],
+    "alphabet": ["a", "b"],
+    "transitions": [
+      { "from": "q1", "to": "q2", "input": "a" },
+      { "from": "q1", "to": "q2", "input": "b" },
+      { "from": "q2", "to": "q1", "input": "a" },
+      { "from": "q2", "to": "q2", "input": "b" }
+    ],
+    "start": "q1",
+    "accepts": ["q2"]
+  }
+}

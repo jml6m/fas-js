@@ -1,0 +1,19 @@
+{
+  "about": "two pairs of states whose names joined together are both 'abc'",
+  "definition": {
+    "states": ["a", "ab", "bc", "c"],
+    "alphabet": ["x", "y"],
+    "transitions": [
+      { "from": "a", "to": "bc", "input": "x" },
+      { "from": "a", "to": "a", "input": "y" },
+      { "from": "ab", "to": "c", "input": "x" },
+      { "from": "ab", "to": "ab", "input": "y" },
+      { "from": "bc", "to": "ab", "input": "x" },
+      { "from": "bc", "to": "bc", "input": "y" },
+      { "from": "c", "to": "c", "input": "x" },
+      { "from": "c", "to": "a", "input": "y" }
+    ],
+    "start": "a",
+    "accepts": ["c"]
+  }
+}

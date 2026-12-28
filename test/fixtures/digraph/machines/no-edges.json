@@ -1,0 +1,16 @@
+{
+  "about": "an NFA whose start state has no transition out",
+  "definition": {
+    "states": ["s", "t"],
+    "alphabet": ["a"],
+    "transitions": [{ "from": "t", "to": "t,s", "input": "a" }],
+    "start": "s",
+    "accepts": ["s"]
+  },
+  "drawn": {
+    "states": ["s"],
+    "transitions": [],
+    "start": "s",
+    "accepts": ["s"]
+  }
+}

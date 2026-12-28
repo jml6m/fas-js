@@ -38,6 +38,9 @@ npm run audit:ci     # known high and critical advisories
   [Constants](style-guide.md#constants) before adding or using one). ESLint and the compiler
   enforce every rule there, and no comment switches a check off (`eslint-disable`,
   `@ts-expect-error`, `prettier-ignore`): fix the finding, or change the rule in its configuration.
+- Test cases kept in files: the files are the only list of the cases, the tests are generated from
+  them, and a case without one of its files is an error. Each kind of data has its own folder. Load
+  them with [`fixtureNames()`](test/helpers/fixtureNames.js), as `test/digraph.spec.js` does.
 - Single Mocha file: `cross-env NODE_OPTIONS=--import=tsx npx mocha "test/foo.spec.js"`.
 - Don't change `version` in `package.json`.
 
