@@ -1,8 +1,16 @@
 name: Release
 
-# Releases the master tip: tag vX.Y.0, npm publish with provenance, GitHub release.
-# Nothing is written until every check passes; a real run needs a prior dry run on the same
-# commit. Steps skip work already done, so re-running failed jobs resumes a partial release.
+# Releases the master tip: npm first, then the tag vX.Y.0 and the GitHub release.
+#   check   runs every check, and packs the package
+#   stage   uploads that file to npm, where nobody can install it yet
+#   finish  waits until the maintainer has approved it on npmjs.com, then tags it, creates the GitHub
+#           release and closes the milestone
+#   verify  reads the result
+# A dry run goes through `check`, and through `stage` as far as npm's sign-in. It writes nothing. A real
+# run needs one on the same commit.
+# The tag comes last because it never moves: when publishing fails, the version number is still free.
+# A new run stops when the version is tagged or on npm. Only "Re-run failed jobs" finishes a release that
+# stopped halfway: each step skips what is already done.
 run-name: ${{ inputs.dry_run && 'Release dry run' || 'Release' }} from ${{ github.ref_name }}
 
 on:
@@ -27,19 +35,23 @@ env:
 jobs:
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     permissions:
       contents: read
       issues: read
+      pull-requests: read
       actions: read
     env:
       GH_TOKEN: ${{ github.token }}
       DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
     outputs:
-      version: ${{ steps.version.outputs.version }}
-      tag: ${{ steps.version.outputs.tag }}
-      milestone: ${{ steps.milestone.outputs.number }}
-      tag_exists: ${{ steps.state.outputs.tag_exists }}
-      published: ${{ steps.state.outputs.published }}
+      name: ${{ steps.release.outputs.name }}
+      version: ${{ steps.release.outputs.version }}
+      tag: ${{ steps.release.outputs.tag }}
+      milestone: ${{ steps.release.outputs.milestone }}
+      notes: ${{ steps.release.outputs.notes }}
+      file: ${{ steps.pack.outputs.file }}
+      integrity: ${{ steps.pack.outputs.integrity }}
     steps:
       - name: Only the maintainer releases
         run: |
@@ -59,25 +71,12 @@ jobs:
         with:
           fetch-depth: 0
 
+      # No dependency cache in this workflow: other workflow runs can write one, and this job builds the
+      # package that goes to npm.
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .nvmrc
-          registry-url: https://registry.npmjs.org
-          cache: npm
-
-      - name: Read the version
-        id: version
-        run: |
-          VERSION="$(node -p "require('./package.json').version")"
-          if ! [[ "$VERSION" =~ ^([0-9]+)\.([0-9]+)\.0$ ]]; then
-            echo "::error::Releases are major.minor: package.json must be X.Y.0, found ${VERSION}."
-            exit 1
-          fi
-          {
-            echo "version=${VERSION}"
-            echo "tag=v${VERSION}"
-            echo "line=v${BASH_REMATCH[1]}.${BASH_REMATCH[2]}"
-          } >> "$GITHUB_OUTPUT"
+          package-manager-cache: false
 
       # Fail-closed: a release is the current master tip, nothing else (#328).
       - name: Release the tip of ${{ github.event.repository.default_branch }}
@@ -89,55 +88,10 @@ jobs:
             exit 1
           fi
 
-      - name: Tag and npm state
-        id: state
-        env:
-          VERSION: ${{ steps.version.outputs.version }}
-          TAG: ${{ steps.version.outputs.tag }}
-        run: |
-          NAME="$(node -p "require('./package.json').name")"
-          TAG_EXISTS=false
-          if git rev-parse -q --verify "refs/tags/${TAG}" >/dev/null; then
-            TAGGED="$(git rev-parse "${TAG}^{commit}")"
-            if [ "$TAGGED" != "$GITHUB_SHA" ]; then
-              echo "::error::${TAG} already exists on ${TAGGED}. Tags never move: bump package.json to the next minor."
-              exit 1
-            fi
-            TAG_EXISTS=true
-          fi
-          PUBLISHED=false
-          if [ "$(npm view "${NAME}@${VERSION}" version 2>/dev/null)" = "$VERSION" ]; then
-            PUBLISHED=true
-          fi
-          if [ "$PUBLISHED" = true ] && [ "$TAG_EXISTS" = false ]; then
-            echo "::error::${NAME}@${VERSION} is on npm but ${TAG} does not exist. Investigate before releasing."
-            exit 1
-          fi
-          echo "tag_exists=${TAG_EXISTS}" >> "$GITHUB_OUTPUT"
-          echo "published=${PUBLISHED}" >> "$GITHUB_OUTPUT"
-          echo "tag ${TAG} exists: ${TAG_EXISTS}; ${NAME}@${VERSION} on npm: ${PUBLISHED}"
-
-      # The vX.Y milestone must be done. Its `release`-labelled issue tracks the release itself
-      # and is closed by the finish job. An open pull request always blocks, whatever its labels.
-      - name: Milestone is done
-        id: milestone
-        env:
-          LINE: ${{ steps.version.outputs.line }}
-        run: |
-          NUMBER="$(gh api "repos/${GITHUB_REPOSITORY}/milestones?state=all&per_page=100" \
-            --jq ".[] | select(.title == \"${LINE}\") | .number")"
-          if [ -z "$NUMBER" ]; then
-            echo "::notice::No ${LINE} milestone; nothing to close."
-            exit 0
-          fi
-          OPEN="$(gh api "repos/${GITHUB_REPOSITORY}/issues?milestone=${NUMBER}&state=open&per_page=100" \
-            --jq '[.[] | select(.pull_request != null or all(.labels[]; .name != "release")) | "#\(.number) \(.title)"] | .[]')"
-          if [ -n "$OPEN" ]; then
-            echo "::error::${LINE} still has open issues or PRs:"
-            echo "$OPEN"
-            exit 1
-          fi
-          echo "number=${NUMBER}" >> "$GITHUB_OUTPUT"
+      # The run's summary shows the release notes, so a dry run is their preview.
+      - name: The version, the milestone, what goes out, and the release notes
+        id: release
+        run: node scripts/check-release.mjs
 
       - name: A dry run passed on this commit
         if: ${{ !inputs.dry_run }}
@@ -150,8 +104,6 @@ jobs:
             exit 1
           fi
 
-      # Recent npm for OIDC provenance (#207).
-      - run: npm install -g npm@^11.5.1
       - run: npm ci
 
       # The gate every pull request passes. An advisory can be published after the last one merged.
@@ -162,92 +114,200 @@ jobs:
       - run: npm run health:dead
       - run: npm run health:dead:strict
 
-      # The chain prepublishOnly runs at publish time; it builds lib/ itself. Run directly, not
-      # through `npm publish --dry-run`, whose dry-run setting leaks into the guards' own `npm pack`.
       - name: Full test chain
         run: npm test
 
-      - name: Publish dry run
-        if: steps.state.outputs.published != 'true'
-        run: npm publish --dry-run --access public --ignore-scripts
-
-      - name: Summary
+      # `npm test` has just built and tested lib/. From here on, only this file is handed on,
+      # with .nvmrc for the job that has no checkout.
+      - name: Pack what was tested
+        id: pack
         env:
-          TAG: ${{ steps.version.outputs.tag }}
-          MODE: ${{ inputs.dry_run && 'dry run, nothing written' || 'release' }}
+          FILE: ${{ steps.release.outputs.name }}-${{ steps.release.outputs.version }}.tgz
         run: |
+          mkdir "${RUNNER_TEMP}/package"
+          npm pack --ignore-scripts --pack-destination "${RUNNER_TEMP}/package"
+          cp .nvmrc "${RUNNER_TEMP}/package"
+          cd "${RUNNER_TEMP}/package"
           {
-            echo "### ${TAG} (${MODE})"
-            echo "- commit: \`${GITHUB_SHA}\`"
-            echo "- tag exists: ${{ steps.state.outputs.tag_exists }}"
-            echo "- on npm: ${{ steps.state.outputs.published }}"
-            echo "- milestone: ${{ steps.milestone.outputs.number || 'none' }}"
-          } >> "$GITHUB_STEP_SUMMARY"
+            echo "file=${FILE}"
+            echo "integrity=sha512-$(openssl dgst -sha512 -binary "$FILE" | base64 -w0)"
+          } >> "$GITHUB_OUTPUT"
 
-  release:
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package
+          path: ${{ runner.temp }}/package
+          include-hidden-files: true # .nvmrc
+          if-no-files-found: error
+
+  # The only job that may write to npm. It has no checkout and runs nothing of this repository or of its
+  # dependencies, only npm itself.
+  stage:
     needs: check
-    if: ${{ !inputs.dry_run }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     environment: npm
     permissions:
-      contents: write
       id-token: write
     env:
-      TAG: ${{ needs.check.outputs.tag }}
+      PACKAGE: ${{ needs.check.outputs.name }}@${{ needs.check.outputs.version }}
+      FILE: ${{ needs.check.outputs.file }}
+      INTEGRITY: ${{ needs.check.outputs.integrity }}
+      STAGED_PACKAGES: https://www.npmjs.com/settings/~/staged-packages
     steps:
-      # The actions in this job stay on the versions that last published a release. A dry run
-      # never reaches this job, so they change only together with the publish path itself.
-      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: package
 
-      # No dependency cache here: this job holds the publish credential, and a cache can be
-      # written by other workflow runs.
-      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+      # No registry-url: it sets up a token, and npm would not notice that there is none.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .nvmrc
-          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
 
-      - name: Tag ${{ needs.check.outputs.tag }}
-        if: needs.check.outputs.tag_exists != 'true'
+      - name: It is the file that was tested
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git tag -a "$TAG" "$GITHUB_SHA" -m "$TAG"
-          git push origin "refs/tags/${TAG}"
+          FOUND="sha512-$(openssl dgst -sha512 -binary "$FILE" | base64 -w0)"
+          if [ "$FOUND" != "$INTEGRITY" ]; then
+            echo "::error::${FILE} has the checksum ${FOUND}, not ${INTEGRITY}."
+            exit 1
+          fi
 
-      - run: npm install -g npm@^11.5.1
-        if: needs.check.outputs.published != 'true'
-      - run: npm ci
-        if: needs.check.outputs.published != 'true'
+      # Staged publishing needs npm 11.15 or later.
+      - run: npm install -g npm@^11.15.0
 
-      # prepublishOnly builds and runs the full test chain once more on this runner.
-      - name: Publish to npm
-        if: needs.check.outputs.published != 'true'
-        run: npm publish --provenance --access public
+      # npm only warns when the sign-in fails in a dry run, so look for the message that it worked.
+      - name: Sign in to npm, without an upload
+        if: ${{ inputs.dry_run }}
+        run: |
+          set -o pipefail
+          npm stage publish "./${FILE}" --access public --provenance --dry-run --loglevel verbose 2>&1 | tee "${RUNNER_TEMP}/npm.log"
+          if ! grep -q 'oidc Successfully retrieved and set token' "${RUNNER_TEMP}/npm.log"; then
+            echo "::error::npm did not accept the sign-in of this workflow. Compare the trusted publisher in the package settings on npmjs.com with this repository, release.yml and the environment npm."
+            exit 1
+          fi
+
+      - name: Stage ${{ needs.check.outputs.version }}
+        if: ${{ !inputs.dry_run }}
+        run: |
+          if [ "$(npm view "$PACKAGE" dist.integrity --prefer-online 2>/dev/null)" = "$INTEGRITY" ]; then
+            echo "${PACKAGE} is already public, with this file."
+            exit 0
+          fi
+          if ! npm stage publish "./${FILE}" --access public --provenance; then
+            echo "::error::npm did not take the file, see above. If this version is already staged, approve or reject it on ${STAGED_PACKAGES}. Then choose \"Re-run failed jobs\" here."
+            exit 1
+          fi
+
+      # In this job, because GitHub shows a summary only when its job is done.
+      - name: What to do next
+        if: ${{ !inputs.dry_run }}
+        run: |
+          {
+            echo "### Approve ${PACKAGE} on npmjs.com"
+            echo
+            echo "1. Open [Staged Packages](${STAGED_PACKAGES}) and find ${PACKAGE}."
+            echo "2. Compare its shasum: \`$(sha1sum "$FILE" | cut -d' ' -f1)\`"
+            echo "3. Approve it with your second factor. This run waits an hour for that, then goes on by itself."
+          } >> "$GITHUB_STEP_SUMMARY"
 
   finish:
-    needs: [check, release]
+    needs: [check, stage]
     if: ${{ !inputs.dry_run }}
     runs-on: ubuntu-latest
+    timeout-minutes: 75
     permissions:
       contents: write
       issues: write
     env:
       GH_TOKEN: ${{ github.token }}
+      DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+      PACKAGE: ${{ needs.check.outputs.name }}@${{ needs.check.outputs.version }}
+      INTEGRITY: ${{ needs.check.outputs.integrity }}
       TAG: ${{ needs.check.outputs.tag }}
       MILESTONE: ${{ needs.check.outputs.milestone }}
+      NOTES: ${{ needs.check.outputs.notes }}
     steps:
+      - name: Wait for the approval on npmjs.com
+        run: |
+          echo "Waiting for ${PACKAGE}: https://www.npmjs.com/settings/~/staged-packages"
+          FOUND=""
+          while [ "$SECONDS" -lt 3600 ]; do
+            FOUND="$(npm view "$PACKAGE" dist.integrity --prefer-online 2>/dev/null || true)"
+            if [ -n "$FOUND" ]; then break; fi
+            sleep 20
+          done
+          if [ -z "$FOUND" ]; then
+            echo "::error::${PACKAGE} was not approved within an hour. Nothing is tagged. Approve it on npmjs.com, then choose \"Re-run failed jobs\" here. If you rejected it, start a new run: the version number is still free."
+            exit 1
+          fi
+          if [ "$FOUND" != "$INTEGRITY" ]; then
+            echo "::error::npm has another file for ${PACKAGE}: ${FOUND}, not ${INTEGRITY}. Not tagging. Find out where it came from first."
+            exit 1
+          fi
+          echo "${PACKAGE} is public, with the file that was tested."
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Tag ${{ needs.check.outputs.tag }}
+        run: |
+          if git rev-parse -q --verify "refs/tags/${TAG}" >/dev/null; then
+            if [ "$(git rev-parse "${TAG}^{commit}")" = "$GITHUB_SHA" ]; then
+              echo "${TAG} is already on this commit."
+              exit 0
+            fi
+            echo "::error::${TAG} already exists on another commit. Tags never move."
+            exit 1
+          fi
+          # The default branch may have moved on while this run waited, but it has to contain the commit.
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" "origin/${DEFAULT_BRANCH}"; then
+            echo "::error::${GITHUB_SHA} is not on ${DEFAULT_BRANCH}. Not tagging."
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$TAG" "$GITHUB_SHA" -m "$TAG"
+          git push origin "refs/tags/${TAG}"
+
       - name: GitHub release
         run: |
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "Release ${TAG} already exists."
           else
-            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --title "$TAG" --generate-notes
+            printf '%s\n' "$NOTES" |
+              gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --title "$TAG" --notes-file -
           fi
 
       - name: Close the release issue and the milestone
-        if: env.MILESTONE != ''
         run: |
           for n in $(gh api "repos/${GITHUB_REPOSITORY}/issues?milestone=${MILESTONE}&state=open&labels=release&per_page=100" --jq '.[] | select(.pull_request == null) | .number'); do
             gh issue close "$n" --repo "$GITHUB_REPOSITORY" --comment "Released as ${TAG}."
           done
           gh api -X PATCH "repos/${GITHUB_REPOSITORY}/milestones/${MILESTONE}" -f state=closed --jq '"Closed milestone \(.title)."'
+
+  verify:
+    needs: [check, finish]
+    if: ${{ !inputs.dry_run }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      issues: read
+      attestations: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_TAG: ${{ needs.check.outputs.tag }}
+      RELEASE_COMMIT: ${{ github.sha }}
+      RELEASE_MILESTONE: ${{ needs.check.outputs.milestone }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      - name: The release is complete
+        run: node scripts/check-published-release.mjs
