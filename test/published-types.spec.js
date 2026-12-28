@@ -25,8 +25,10 @@ const misspelled = [{ from: "a", too: "a", input: "0" }];
 createFSA(["a"], ["0"], misspelled, "a", ["a"]);
 `;
 
-// In these modes TypeScript follows a Node.js version where `require` can't load an ES module
-const REFUSES_REQUIRE = ["Node16", "Node18"];
+// Every module mode for Node.js that TypeScript has
+const NODE_MODES = Object.keys(ts.ModuleKind).filter((mode) => /^(CommonJS|Node)/.test(mode));
+// The ones where `require` can load an ES module. Any other mode has to refuse it.
+const SUPPORTS_REQUIRE = ["CommonJS", "Node20", "NodeNext"];
 
 describe("types of the packed package (#599)", function () {
   this.timeout(60_000);
@@ -52,8 +54,8 @@ describe("types of the packed package (#599)", function () {
   });
 
   for (const type of ["commonjs", "module"]) {
-    for (const module of ["Node16", "Node18", "Node20", "NodeNext"]) {
-      const refused = type === "commonjs" && REFUSES_REQUIRE.includes(module);
+    for (const module of NODE_MODES) {
+      const refused = type === "commonjs" && !SUPPORTS_REQUIRE.includes(module);
       it(`${refused ? "are refused" : "compile"} in a ${type} project with module ${module}`, function () {
         const program = ts.createProgram([join(projects, type, "index.ts")], {
           module: ts.ModuleKind[module],
