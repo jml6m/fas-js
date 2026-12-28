@@ -15,7 +15,7 @@ npm run docs:lint    # markdownlint
 npm run docs:agent-length  # AGENTS/CLAUDE char cap
 npm run build        # tsup → lib/
 npm test             # the library gate, below
-npm run health:dead  # knip (unused files, exports, and types fatal; dependency warnings stay)
+npm run health:dead  # knip (unused files, exports, types and dependencies)
 npm run audit:ci     # known high and critical advisories
 ```
 
@@ -41,7 +41,7 @@ npm run audit:ci     # known high and critical advisories
 - Test cases kept in files: the files are the only list of the cases, the tests are generated from
   them, and a case without one of its files is an error. Each kind of data has its own folder. Load
   them with [`fixtureNames()`](test/helpers/fixtureNames.js), as `test/digraph.spec.js` does.
-- Single Mocha file: `cross-env NODE_OPTIONS=--import=tsx npx mocha "test/foo.spec.js"`.
+- Single Mocha file: `npx mocha --import=tsx "test/foo.spec.js"`.
 - Don't change `version` in `package.json`.
 
 ## Architecture

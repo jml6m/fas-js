@@ -23,7 +23,7 @@ export function normalizeStringSet(value) {
 
 // The scripts that check or build the package, each written so that it can fail
 const EXPECTED_SCRIPTS = {
-  test: 'npm run check:package-scripts && npm run typecheck && npm run lint && npm run health:circular && npm run build && npm run check:security && cross-env NODE_OPTIONS=--import=tsx c8 mocha --forbid-only --forbid-pending --require ./test/helpers/noExit.js "test/**/*.spec.js"',
+  test: 'npm run check:package-scripts && npm run typecheck && npm run lint && npm run health:circular && npm run build && npm run check:security && c8 mocha --import=tsx --forbid-only --forbid-pending --require ./test/helpers/noExit.js "test/**/*.spec.js"',
   typecheck: "tsc --noEmit",
   lint: "eslint . --config eslint.config.js --max-warnings 0 && npm run lint:encoding",
   "lint:encoding": "node scripts/check-encoding.mjs",
