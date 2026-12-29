@@ -26,7 +26,7 @@ export class NumberedMachine {
   readonly #numberByName: ReadonlyMap<string, number>;
   readonly #numberBySymbol: ReadonlyMap<string, number>; // without ε
 
-  /** The parts have been checked, so every state and symbol in them has a number. */
+  /** Every state in the parts is one of `states`. A transition that reads a symbol outside the alphabet is refused. */
   constructor({ states, alphabet, tfunc, start, accepts }: MachineParts, type: "DFA" | "NFA") {
     this.states = [...states];
     this.alphabet = new Alphabet([...alphabet.sigma]); // the caller's alphabet stays as it was

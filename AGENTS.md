@@ -97,8 +97,8 @@ Constants in `src/` have [their own rules](style-guide.md#constants).
   is the only place that translates between names and numbers. Two import rules keep it that way
   (`health:circular`).
 - `FSA` is the abstract base class of `DFA` and `NFA`, and neither extends the other. `buildFSA` checks
-  the names in a definition, `DFA` and `NFA` check their own transitions and build a `NumberedMachine`,
-  and `FSA` holds it. Each rule is checked in one place, so the constructors trust their input.
+  the names in a definition, `DFA` and `NFA` apply their own rule for transitions and build a
+  `NumberedMachine`, and `FSA` holds it. Each rule is checked in one place, so the constructors trust their input.
 - Two types stand for a machine, and a parameter of each has the same name everywhere:
   - `fsa: FSA`, whichever kind it is. `DFA` or `NFA` only where it has to be that kind, as in
     `subsetConstruction(nfa: NFA)`.
