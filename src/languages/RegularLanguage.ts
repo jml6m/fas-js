@@ -1,4 +1,4 @@
-import type { DFA } from "../automata";
+import type { Automaton } from "../automata";
 import { NFA } from "../automata";
 import { ErrorCode } from "../constants/errors";
 import { simulate } from "../engine/Simulators";
@@ -12,9 +12,9 @@ import { concatDefinitions, kleeneStarDefinition, unionDefinitions } from "./Lan
 import { subsetConstruction } from "./NFAtoDFA";
 
 export class RegularLanguage extends Language {
-  readonly #automaton: DFA | NFA;
+  readonly #automaton: Automaton;
 
-  constructor(automaton: DFA | NFA) {
+  constructor(automaton: Automaton) {
     super();
     this.#automaton = automaton;
   }
@@ -23,7 +23,7 @@ export class RegularLanguage extends Language {
     return "regular";
   }
 
-  static fromAutomaton(automaton: DFA | NFA): RegularLanguage {
+  static fromAutomaton(automaton: Automaton): RegularLanguage {
     return new RegularLanguage(automaton);
   }
 
@@ -38,7 +38,7 @@ export class RegularLanguage extends Language {
     }
   }
 
-  getAutomaton(): DFA | NFA {
+  getAutomaton(): Automaton {
     return this.#automaton;
   }
 

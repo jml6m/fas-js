@@ -8,7 +8,7 @@ import type { NumberedMachine } from "../utils/NumberedMachine";
 import { numberMachine, stateAt, statesAt, transitionsOf } from "../utils/NumberedMachine";
 
 // Set inside the class, the only place that can read the private field
-let ownNumbers: (machine: Automaton) => NumberedMachine;
+let ownNumbers: (automaton: Automaton) => NumberedMachine;
 
 /** What every kind of automaton shares: the parts it holds and the getters. A kind adds the rules for its transitions. */
 export abstract class Automaton implements FSA {
@@ -16,7 +16,7 @@ export abstract class Automaton implements FSA {
   readonly #numbers: NumberedMachine; // Q, δ, q0 and F
 
   static {
-    ownNumbers = (machine): NumberedMachine => machine.#numbers;
+    ownNumbers = (automaton): NumberedMachine => automaton.#numbers;
   }
 
   constructor(
@@ -78,7 +78,7 @@ export abstract class Automaton implements FSA {
   }
 }
 
-/** A machine as numbers, for the library's own code only: a caller could change the arrays. */
-export function numbersOf(machine: Automaton): NumberedMachine {
-  return ownNumbers(machine);
+/** An automaton as numbers, for the library's own code only: a caller could change the arrays. */
+export function numbersOf(automaton: Automaton): NumberedMachine {
+  return ownNumbers(automaton);
 }

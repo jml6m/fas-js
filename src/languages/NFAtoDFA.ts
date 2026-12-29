@@ -1,5 +1,5 @@
 import type { NFA } from "../automata";
-import { numbersOf } from "../automata/Automaton";
+import { numbersOf } from "../automata";
 import { SUBSET_STATE_SEPARATOR } from "../constants/symbols";
 import { NfaRun } from "../core/Runs";
 import type { TransitionInput } from "../utils/DFAUtils";
