@@ -1,5 +1,5 @@
 import type { DFA } from "../automata";
-import { numbersOf } from "../automata/DFA";
+import { numbersOf } from "../automata/Automaton";
 import { nextState } from "../core/Runs";
 import { stateAt, symbolNumber } from "../utils/NumberedMachine";
 

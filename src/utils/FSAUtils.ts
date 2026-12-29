@@ -45,7 +45,7 @@ function createNFA(states: Map<string, State>, alphabet: Alphabet, transitions: 
 }
 
 /** Builds the machine that a definition describes, and refuses a definition that breaks a rule. */
-export function buildFSA({ states: names, alphabet: symbols, transitions, start, accepts }: FSADefinition): DFA {
+export function buildFSA({ states: names, alphabet: symbols, transitions, start, accepts }: FSADefinition): DFA | NFA {
   const states = new Map<string, State>();
   for (const name of names) {
     if (states.has(name)) throw new Error(ErrorCode.DUPLICATE_STATE_NAMES);

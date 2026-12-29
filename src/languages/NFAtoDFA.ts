@@ -1,5 +1,5 @@
-import { NFA } from "../automata";
-import { numbersOf } from "../automata/DFA";
+import type { NFA } from "../automata";
+import { numbersOf } from "../automata/Automaton";
 import { SUBSET_STATE_SEPARATOR } from "../constants/symbols";
 import { NfaRun } from "../core/Runs";
 import type { TransitionInput } from "../utils/DFAUtils";
@@ -20,12 +20,8 @@ interface SubsetConstructionResult {
   subsetOf: ReadonlyMap<string, readonly string[]>;
 }
 
-/** Powerset (subset) construction with ε-closure. Requires an NFA: a DFA has the same shape, so the class is checked. */
+/** Powerset (subset) construction with ε-closure. */
 export function subsetConstruction(nfa: NFA): SubsetConstructionResult {
-  if (!(nfa instanceof NFA)) {
-    throw new TypeError("subsetConstruction requires an NFA");
-  }
-
   const alphabet = languageAlphabetSymbols(nfa);
   const machine = numbersOf(nfa);
   const run = new NfaRun(machine.edges);

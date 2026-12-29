@@ -1,5 +1,5 @@
 import type { NFA } from "../automata";
-import { numbersOf } from "../automata/DFA";
+import { numbersOf } from "../automata/Automaton";
 import { EMPTY_SYMBOL } from "../constants/symbols";
 import { NfaRun } from "../core/Runs";
 import { statesAt, symbolNumber } from "../utils/NumberedMachine";

@@ -1,6 +1,6 @@
-import type { DFA } from "../automata";
+import type { Automaton, DFA } from "../automata";
 import { NFA } from "../automata";
-import { numbersOf } from "../automata/DFA";
+import { numbersOf } from "../automata/Automaton";
 import type { State } from "../components/State";
 import { ErrorCode } from "../constants/errors";
 import { nextState, NfaRun } from "../core/Runs";
@@ -35,13 +35,13 @@ function nfaStep(machine: NumberedMachine, from: number[], symbol: string): numb
 }
 
 /** Runs a whole word, given as its symbols. */
-export function simulate(word: string[], machine: DFA, logging = false, returnEndState = false): boolean | string | string[] {
+export function simulate(word: string[], machine: DFA | NFA, logging = false, returnEndState = false): boolean | string | string[] {
   if (machine instanceof NFA) return simulateNFA(word, machine, logging, returnEndState);
   return simulateDFA(word, machine, logging, returnEndState);
 }
 
 /** Reads one symbol, from the state or states with these names. */
-export function stepOnce(symbol: string, from: string | string[], fsa: DFA, logging = false): string | string[] {
+export function stepOnce(symbol: string, from: string | string[], fsa: Automaton, logging = false): string | string[] {
   if (logging) console.log("Input Processing Started");
   const machine = numbersOf(fsa);
   const previous = typeof from === "string" ? stateNumber(machine, from) : stateNumbers(machine, from);

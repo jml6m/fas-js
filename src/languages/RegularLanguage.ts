@@ -12,9 +12,9 @@ import { concatDefinitions, kleeneStarDefinition, unionDefinitions } from "./Lan
 import { subsetConstruction } from "./NFAtoDFA";
 
 export class RegularLanguage extends Language {
-  readonly #automaton: DFA;
+  readonly #automaton: DFA | NFA;
 
-  constructor(automaton: DFA) {
+  constructor(automaton: DFA | NFA) {
     super();
     this.#automaton = automaton;
   }
@@ -23,7 +23,7 @@ export class RegularLanguage extends Language {
     return "regular";
   }
 
-  static fromAutomaton(automaton: DFA): RegularLanguage {
+  static fromAutomaton(automaton: DFA | NFA): RegularLanguage {
     return new RegularLanguage(automaton);
   }
 
@@ -38,7 +38,7 @@ export class RegularLanguage extends Language {
     }
   }
 
-  getAutomaton(): DFA {
+  getAutomaton(): DFA | NFA {
     return this.#automaton;
   }
 
