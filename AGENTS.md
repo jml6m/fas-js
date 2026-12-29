@@ -15,8 +15,7 @@ npm run docs:lint    # markdownlint
 npm run docs:agent-length  # AGENTS/CLAUDE char cap
 npm run build        # tsup → lib/
 npm test             # the library gate, below
-npm run health:dead  # knip (unused files, exports, types and dependencies)
-npm run health:dead:strict  # the same without the uses in tests: code in src/ that only tests use
+npm run health:dead  # knip: nothing is unused, and nothing in src/ is used by tests only
 npm run audit:ci     # known high and critical advisories
 ```
 

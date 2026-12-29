@@ -1,12 +1,6 @@
 /** Test-only: apply textbook set definitions to explicit witness word lists. */
 import { assert } from "chai";
 
-export function assertSameMembership(left, right, words) {
-  for (const word of words) {
-    assert.equal(left.contains(word), right.contains(word), `membership for "${word}"`);
-  }
-}
-
 export function assertUnionMembership(left, right, union, words) {
   for (const word of words) {
     const expected = left.contains(word) || right.contains(word);

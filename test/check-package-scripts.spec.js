@@ -130,7 +130,7 @@ describe("check-package-scripts", function () {
     });
   }
 
-  for (const name of ["typecheck", "health:dead", "health:dead:strict", "format:check", "audit:ci", "docs:lint", "docs:agent-length", "prebuild", "postbuild"]) {
+  for (const name of ["typecheck", "health:dead", "format:check", "audit:ci", "docs:lint", "docs:agent-length", "prebuild", "postbuild"]) {
     it(`detects "|| true" in ${name}, which could then not fail`, function () {
       const scripts = { ...REAL_PKG.scripts, [name]: `${REAL_PKG.scripts[name]} || true` };
       assert.deepEqual(
