@@ -2,7 +2,6 @@ import { NFA } from "../automata";
 import { tableOf } from "../automata/DFA";
 import type { State } from "../components/State";
 import { SUBSET_STATE_SEPARATOR } from "../constants/symbols";
-import { instanceOf } from "../globals/globals";
 import type { TransitionInput } from "../utils/DFAUtils";
 import { epsilonClosure, move, workspaceFor } from "../utils/TransitionLookup";
 import { languageAlphabetSymbols } from "./fsaHelpers";
@@ -40,7 +39,7 @@ function subsetWitness(members: State[]): readonly string[] {
 
 /** Powerset (subset) construction with ε-closure. Requires an NFA: a DFA has the same shape, so the class is checked. */
 export function subsetConstruction(nfa: NFA): SubsetConstructionResult {
-  if (!instanceOf(NFA, nfa)) {
+  if (!(nfa instanceof NFA)) {
     throw new TypeError("subsetConstruction requires an NFA");
   }
 

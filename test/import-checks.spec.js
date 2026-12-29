@@ -94,6 +94,34 @@ describe("import checks", function () {
       });
     }
 
+    describe("the way in from outside", function () {
+      const layers = {
+        "src/modules.ts": 'export { run } from "./public/run";\n',
+        "src/public/run.ts": 'import { inner } from "../engine/inner";\nexport const run = inner;\n',
+        "src/engine/inner.ts": "export const inner = 1;\n",
+      };
+
+      it("passes when modules.ts exports a public function, and that one uses the code behind it", function () {
+        const { failed, output } = check(layers);
+        assert.isFalse(failed, output);
+      });
+
+      it("fails when other code in src/ uses a public function", function () {
+        const files = { ...layers, "src/languages/l.ts": 'import { run } from "../public/run";\nexport const l = run;\n' };
+        assertFails(check(files), "public-functions-are-for-callers");
+      });
+
+      it("fails when other code in src/ goes through modules.ts", function () {
+        const files = { ...layers, "src/languages/l.ts": 'import { run } from "../modules";\nexport const l = run;\n' };
+        assertFails(check(files), "public-functions-are-for-callers");
+      });
+
+      it("fails when modules.ts exports code that is not in src/public/", function () {
+        const files = { ...layers, "src/modules.ts": 'export { inner } from "./engine/inner";\n' };
+        assertFails(check(files), "modules-exports-only-public");
+      });
+    });
+
     it("fails on a file of this repository outside src/", function () {
       assertFails(check({ "src/a.ts": 'import { t } from "../test/t";\nexport const a = t;\n', "test/t.ts": "export const t = 1;\n" }), "src-imports-only-src");
     });

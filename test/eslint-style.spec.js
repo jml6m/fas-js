@@ -153,6 +153,11 @@ const REPORTED = [
     code: "export function size(list: string[]): number {\n  if (list == null) return 0;\n  return list.length;\n}\n",
     rules: [UNNECESSARY_CONDITION],
   },
+  {
+    name: "Array.isArray on a value that is always an array",
+    code: "export function size(list: string[]): number {\n  if (!Array.isArray(list)) return 0;\n  return list.length;\n}\n",
+    rules: [UNNECESSARY_CONDITION],
+  },
   // The style rules that need no types
   {
     name: "type arguments on the annotation instead of the constructor",
@@ -240,6 +245,10 @@ const ALLOWED = [
   {
     name: "Array<T> for an element type that is not simple",
     code: "export function first(list: Array<string | number>): string | number | undefined {\n  return list[0];\n}\n",
+  },
+  {
+    name: "Array.isArray that tells two types apart",
+    code: "export function size(list: string | string[]): number {\n  return Array.isArray(list) ? list.length : 1;\n}\n",
   },
   {
     name: "a check on a value read by index, which may not be there",

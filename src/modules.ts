@@ -1,2 +1,3 @@
-export { simulateFSA, stepOnceFSA } from "./engine/Simulators";
-export { createFSA } from "./utils/FSAUtils";
+export { createFSA } from "./public/createFSA";
+export { simulateFSA } from "./public/simulateFSA";
+export { stepOnceFSA } from "./public/stepOnceFSA";

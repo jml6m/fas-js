@@ -24,6 +24,21 @@ module.exports = {
       from: { path: "^src/" },
       to: { pathNot: "^src/.+\\.ts$" },
     },
+    {
+      name: "public-functions-are-for-callers",
+      comment:
+        "src/public/ is where a call from outside enters: it checks what a caller passes in, and then calls the code behind it. Code in src/ calls that code directly, so a public function always means a call from outside.",
+      severity: "error",
+      from: { path: "^src/", pathNot: "^src/(public/|modules\\.ts$)" },
+      to: { path: "^src/(public/|modules\\.ts$)" },
+    },
+    {
+      name: "modules-exports-only-public",
+      comment: "What the package exports has to check what it is given, so it comes from src/public/.",
+      severity: "error",
+      from: { path: "^src/modules\\.ts$" },
+      to: { pathNot: "^src/public/" },
+    },
   ],
   options: {
     doNotFollow: { path: "node_modules" },

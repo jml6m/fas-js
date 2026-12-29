@@ -87,8 +87,13 @@ Constants in `src/` have [their own rules](style-guide.md#constants).
 
 - Public API: `createFSA`, `simulateFSA`, `stepOnceFSA` from [`src/modules.ts`](src/modules.ts).
   No type is exported.
+- `src/public/` is where a call from outside enters. A public function checks what the caller passes
+  in, then calls the code behind it, which trusts its types. Code in `src/` never calls a public
+  function (`health:circular`).
 - Regular core: `src/automata/`, `src/components/`, `src/engine/` (`Simulators.ts` indexes
   `DFASimulators` and `NFASimulators`), `src/languages/`, `src/utils/`.
+- No public function uses `src/languages/` yet, so it isn't in the published package. The regular
+  expressions of v2 build on it.
 - **Do not** change the public API surface. That is a major-version decision for the maintainer.
 
 ## Locked files

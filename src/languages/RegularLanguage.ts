@@ -1,19 +1,20 @@
+import type { DFA } from "../automata";
 import { NFA } from "../automata";
 import { ErrorCode } from "../constants/errors";
-import { simulateFSA } from "../engine/Simulators";
-import { instanceOf, toSymbols } from "../globals/globals";
-import type { FSA } from "../interfaces/FSA";
-import type { FSADefinition } from "./fsaHelpers";
-import { buildFromDefinition, exportFSADefinition, languageAlphabetSymbols } from "./fsaHelpers";
+import { simulate } from "../engine/Simulators";
+import { toSymbols } from "../globals/globals";
+import type { FSADefinition } from "../utils/FSAUtils";
+import { buildFSA } from "../utils/FSAUtils";
+import { exportFSADefinition, languageAlphabetSymbols } from "./fsaHelpers";
 import type { AlphabetSymbol, LanguageClassification, Word } from "./Language";
 import { Language } from "./Language";
 import { concatDefinitions, kleeneStarDefinition, unionDefinitions } from "./LanguageOperations";
 import { subsetConstruction } from "./NFAtoDFA";
 
 export class RegularLanguage extends Language {
-  readonly #automaton: FSA;
+  readonly #automaton: DFA;
 
-  constructor(automaton: FSA) {
+  constructor(automaton: DFA) {
     super();
     this.#automaton = automaton;
   }
@@ -22,22 +23,22 @@ export class RegularLanguage extends Language {
     return "regular";
   }
 
-  static fromAutomaton(automaton: FSA): RegularLanguage {
+  static fromAutomaton(automaton: DFA): RegularLanguage {
     return new RegularLanguage(automaton);
   }
 
   contains(word: Word): boolean {
     try {
-      return Boolean(simulateFSA(toSymbols(word), this.#automaton));
+      return Boolean(simulate(toSymbols(word), this.#automaton));
     } catch (error) {
-      if (instanceOf(Error, error) && error.message === ErrorCode.INVALID_INPUT_CHAR) {
+      if (error instanceof Error && error.message === ErrorCode.INVALID_INPUT_CHAR) {
         return false;
       }
       throw error;
     }
   }
 
-  getAutomaton(): FSA {
+  getAutomaton(): DFA {
     return this.#automaton;
   }
 
@@ -51,25 +52,25 @@ export class RegularLanguage extends Language {
 
   union(other: RegularLanguage): RegularLanguage {
     const definition = unionDefinitions(this.toDefinition(), other.toDefinition());
-    return RegularLanguage.fromAutomaton(buildFromDefinition(definition));
+    return RegularLanguage.fromAutomaton(buildFSA(definition));
   }
 
   concat(other: RegularLanguage): RegularLanguage {
     const definition = concatDefinitions(this.toDefinition(), other.toDefinition());
-    return RegularLanguage.fromAutomaton(buildFromDefinition(definition));
+    return RegularLanguage.fromAutomaton(buildFSA(definition));
   }
 
   kleeneStar(): RegularLanguage {
     const definition = kleeneStarDefinition(this.toDefinition());
-    return RegularLanguage.fromAutomaton(buildFromDefinition(definition));
+    return RegularLanguage.fromAutomaton(buildFSA(definition));
   }
 
   toDFA(): RegularLanguage {
-    if (!instanceOf(NFA, this.#automaton)) {
+    if (!(this.#automaton instanceof NFA)) {
       return this;
     }
 
     const { definition } = subsetConstruction(this.#automaton);
-    return RegularLanguage.fromAutomaton(buildFromDefinition(definition));
+    return RegularLanguage.fromAutomaton(buildFSA(definition));
   }
 }

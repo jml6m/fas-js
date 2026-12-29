@@ -92,17 +92,15 @@ describe("a machine made by another copy of the library", function () {
     built = await import("../lib/index.js");
   });
 
-  it("simulates and steps with the same results", function () {
+  it("is refused", function () {
     for (const [maker, runner] of [
       [source, built],
       [built, source],
     ]) {
-      const dfa = build(DFA, maker);
-      const nfa = build(NFA, maker);
-      assert.strictEqual(runner.simulateFSA("aba", dfa, false, true), "q1");
-      assert.strictEqual(runner.stepOnceFSA("b", "q1", dfa), "q0");
-      assert.sameMembers(runner.simulateFSA("ab", nfa, false, true), ["q1"]);
-      assert.sameMembers(runner.stepOnceFSA("a", ["q1"], nfa), ["q0", "q1", "q2"]);
+      for (const machine of [build(DFA, maker), build(NFA, maker)]) {
+        assert.throws(() => runner.simulateFSA("ab", machine), TypeError);
+        assert.throws(() => runner.stepOnceFSA("a", "q1", machine), TypeError);
+      }
     }
   });
 });

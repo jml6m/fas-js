@@ -1,8 +1,6 @@
 import { tableOf } from "../src/automata/DFA";
-import { Alphabet, State, Transition } from "../src/components";
-import { ErrorCode } from "../src/constants/errors";
 import { createFSA, simulateFSA, stepOnceFSA } from "../src/modules";
-import { dfaDestination, epsilonClosure, move, workspaceFor } from "../src/utils/TransitionLookup";
+import { epsilonClosure, move, workspaceFor } from "../src/utils/TransitionLookup";
 
 import { assert, expect } from "chai";
 
@@ -112,40 +110,6 @@ describe("transition lookup", function () {
     nfa.getTFunc().clear();
     assert.deepEqual(stepOnceFSA("a", "q0", nfa), first);
     assert.deepEqual(first, ["q1"]);
-  });
-
-  it("reads a machine this copy did not build from its getters, again on each call", function () {
-    const q0 = new State("q0");
-    const q1 = new State("q1");
-    const q2 = new State("q2");
-    const outsider = new State("out");
-    const edges = new Set([new Transition(q0, q1, "a"), new Transition(q0, q2, "a"), new Transition(outsider, q1, "a"), new Transition(q0, q1, "b")]);
-    const dfa = {
-      getType: () => "DFA",
-      getStates: () => new Set([q0, q1, q2]),
-      getAlphabet: () => new Alphabet(["a"]),
-      getTFunc: () => edges,
-    };
-    assert.strictEqual(dfaDestination(tableOf(dfa), q0, "a"), q1);
-    edges.clear();
-    edges.add(new Transition(q0, q2, "a"));
-    assert.strictEqual(dfaDestination(tableOf(dfa), q0, "a"), q2);
-    expect(() => dfaDestination(tableOf(dfa), q0, "b")).to.throw(ErrorCode.INVALID_INPUT_CHAR);
-    expect(() => dfaDestination(tableOf(dfa), outsider, "a")).to.throw(ErrorCode.INPUT_STATE_NOT_FOUND);
-
-    const nfaEdges = new Set([new Transition(q0, q1, "a"), new Transition(outsider, q0, "a"), new Transition(q0, q1, "z"), new Transition(q0, q2, "")]);
-    const nfa = {
-      getType: () => "NFA",
-      getStates: () => new Set([q0, q2, q1]),
-      getAlphabet: () => new Alphabet(["a", ""]),
-      getTFunc: () => nfaEdges,
-    };
-    assert.deepEqual(moveFrom(nfa, [q0], "a"), ["q1"]);
-    assert.deepEqual(moveFrom(nfa, [q0], ""), ["q2"]);
-    expect(() => moveFrom(nfa, [q0], "z")).to.throw(ErrorCode.INVALID_INPUT_CHAR);
-    nfaEdges.clear();
-    nfaEdges.add(new Transition(q0, q0, "a"));
-    assert.deepEqual(moveFrom(nfa, [q0], "a"), ["q0"]);
   });
 
   it("exposes closure and one move for subset construction", function () {

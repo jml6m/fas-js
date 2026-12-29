@@ -6,8 +6,7 @@ import type { FSA } from "../interfaces/FSA";
 /**
  * Q and δ of one machine, with every state and symbol as a number: its place in the declaration.
  *
- * A DFA has one cell per state q and symbol a, next[q * symbolCount + a], which holds the number of the
- * destination plus one, so 0 means "no edge".
+ * A DFA has one cell per state q and symbol a, next[q * symbolCount + a], with the number of the destination.
  *
  * An NFA has a run of groups per state, one group per symbol that leaves it, sorted by symbol, and a run
  * of destinations per group. The ε-edges are a second run of destinations per state.
@@ -49,6 +48,13 @@ export function at(table: Uint32Array, index: number): number {
   return value;
 }
 
+// The constructor validates every transition before the table is built, so its states and symbol have a number
+function numberOf<K>(numbers: ReadonlyMap<K, number>, key: K): number {
+  const found = numbers.get(key);
+  if (found === undefined) throw new RangeError("transition table");
+  return found;
+}
+
 // A DFA has no groups and no ε-edges. Every DFA shares these empty arrays, which nothing writes to.
 const NO_EDGES = packGroups([], []);
 
@@ -66,19 +72,13 @@ export function buildTable(machine: Pick<FSA, "getType">, ownStates: ReadonlySet
 
 type Numbering = Pick<TransitionTable, "states" | "idOf" | "symbols" | "symbolCount">;
 
-// A transition with a state or a symbol the machine does not have is left out. Only a machine this copy did not build has one.
 function dfaCells({ states, idOf, symbols, symbolCount }: Numbering, tfunc: ReadonlySet<Transition>): Pick<TransitionTable, "next" | "order"> {
   const next = new Uint32Array(states.length * symbolCount);
   const order = new Uint32Array(next.length);
   let place = 0;
   for (const transition of tfunc) {
-    const origin = idOf.get(transition.origin);
-    const dest = idOf.get(transition.dest);
-    const symbol = symbols.get(transition.input);
-    if (origin === undefined || dest === undefined || symbol === undefined) continue;
-    const cell = origin * symbolCount + symbol;
-    if (at(next, cell) !== 0) continue;
-    next[cell] = dest + 1;
+    const cell = numberOf(idOf, transition.origin) * symbolCount + numberOf(symbols, transition.input);
+    next[cell] = numberOf(idOf, transition.dest);
     order[cell] = place++;
   }
   return { next, order };
@@ -89,12 +89,9 @@ function nfaEdges({ states, idOf, symbols }: Numbering, tfunc: ReadonlySet<Trans
   const epsilon = states.map((): NumberedEdge[] => []);
   let place = 0;
   for (const transition of tfunc) {
-    const origin = idOf.get(transition.origin);
-    const dest = idOf.get(transition.dest);
-    const symbol = symbols.get(transition.input);
-    if (origin === undefined || dest === undefined || symbol === undefined) continue;
-    const edges = transition.input === EMPTY_SYMBOL ? epsilon[origin] : groupFor(groups[origin], symbol);
-    edges?.push({ dest, place: place++ });
+    const origin = numberOf(idOf, transition.origin);
+    const edges = transition.input === EMPTY_SYMBOL ? epsilon[origin] : groupFor(groups[origin], numberOf(symbols, transition.input));
+    edges?.push({ dest: numberOf(idOf, transition.dest), place: place++ });
   }
   for (const row of groups) row.sort((left, right) => left.symbol - right.symbol);
   return packGroups(groups, epsilon);
@@ -166,7 +163,7 @@ export function transitionsOf(table: TransitionTable): Set<Transition> {
     if (!nfa) {
       for (let symbol = 0; symbol < symbolCount; symbol++) {
         const cell = state * symbolCount + symbol;
-        put(cell, origin, at(next, cell) - 1, inputs[symbol]);
+        put(cell, origin, at(next, cell), inputs[symbol]);
       }
       return;
     }

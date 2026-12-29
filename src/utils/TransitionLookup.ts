@@ -133,9 +133,7 @@ export function dfaDestination(table: TransitionTable, state: State, symbol: str
   if (symbol === EMPTY_SYMBOL) return state;
   const symbolId = table.symbols.get(symbol);
   if (symbolId === undefined) throw new Error(ErrorCode.INVALID_INPUT_CHAR);
-  const stored = at(table.next, id * table.symbolCount + symbolId);
-  if (stored === 0) throw new Error(ErrorCode.INVALID_TRANSITION_OBJECT);
-  const found = table.states[stored - 1];
+  const found = table.states[at(table.next, id * table.symbolCount + symbolId)];
   if (found === undefined) throw new Error(ErrorCode.INVALID_TRANSITION_OBJECT);
   return found;
 }

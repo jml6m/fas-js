@@ -118,7 +118,8 @@ export default defineConfig(
       eqeqeq: ["error", "always", { null: "ignore" }],
       "@typescript-eslint/explicit-module-boundary-types": "error",
       "@typescript-eslint/array-type": ["error", { default: "array-simple" }],
-      "@typescript-eslint/no-unnecessary-condition": "error",
+      // The option adds type guards, such as Array.isArray on a value that is always an array
+      "@typescript-eslint/no-unnecessary-condition": ["error", { checkTypePredicates: true }],
       "@typescript-eslint/prefer-readonly": "error",
       "@typescript-eslint/no-extraneous-class": "error",
       "@typescript-eslint/triple-slash-reference": ["error", { lib: "never", path: "never", types: "never" }],

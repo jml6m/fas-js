@@ -30,5 +30,6 @@ component_management:
         - src/components/**
         - src/engine/**
         - src/globals/**
+        - src/public/**
         - src/utils/**
         - src/modules.ts

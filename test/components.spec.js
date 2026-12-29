@@ -37,13 +37,6 @@ describe("Alphabet Creation", function () {
       expect(() => new Alphabet("abb")).to.throw(Error, ErrorCode.DUPLICATE_ALPHABET_VALS);
       expect(() => new Alphabet("bbb")).to.throw(Error, ErrorCode.DUPLICATE_ALPHABET_VALS);
     });
-
-    it("Should fail because invalid input type", function () {
-      expect(() => new Alphabet(null)).to.throw(TypeError);
-      expect(() => new Alphabet(undefined)).to.throw(TypeError);
-      expect(() => new Alphabet(0)).to.throw(TypeError);
-      expect(() => new Alphabet(() => {})).to.throw(TypeError);
-    });
   });
 });
 

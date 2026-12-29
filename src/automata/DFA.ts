@@ -8,9 +8,8 @@ import { toDot } from "../utils/Digraph";
 import type { TransitionTable } from "../utils/TransitionTable";
 import { buildTable, transitionsOf } from "../utils/TransitionTable";
 
-// Set inside the class, the only place that can read the private field. It returns undefined for a machine
-// that another loaded copy of fas-js made, for example when a program has two versions installed.
-let ownTable: (machine: FSA) => TransitionTable | undefined;
+// Set inside the class, the only place that can read the private field
+let ownTable: (machine: DFA) => TransitionTable;
 
 export class DFA implements FSA {
   // Primary FSA attributes
@@ -20,7 +19,7 @@ export class DFA implements FSA {
   readonly #accepts: Set<State>;
 
   static {
-    ownTable = (machine): TransitionTable | undefined => (#delta in machine ? machine.#delta : undefined);
+    ownTable = (machine): TransitionTable => machine.#delta;
   }
 
   constructor(
@@ -88,10 +87,7 @@ export class DFA implements FSA {
   }
 }
 
-/**
- * The table of a machine, for the library's own code: a caller could change the arrays. For a machine
- * that another loaded copy of fas-js made, each call builds the table from the getters.
- */
-export function tableOf(machine: FSA): TransitionTable {
-  return ownTable(machine) ?? buildTable(machine, machine.getStates(), machine.getAlphabet(), machine.getTFunc());
+/** The table of a machine, for the library's own code only: a caller could change the arrays. */
+export function tableOf(machine: DFA): TransitionTable {
+  return ownTable(machine);
 }
