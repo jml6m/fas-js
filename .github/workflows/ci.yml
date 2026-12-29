@@ -39,6 +39,8 @@ jobs:
         run: npm run audit:ci
       - name: Dead-code check
         run: npm run health:dead
+      - name: Dead-code check, without the uses in tests
+        run: npm run health:dead:strict
 
   # npm test, the same command a release runs, on two Node versions: the one in .nvmrc, and the lowest
   # one that `engines` in package.json allows. tests-passed below is the check to require.

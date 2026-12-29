@@ -16,6 +16,7 @@ npm run docs:agent-length  # AGENTS/CLAUDE char cap
 npm run build        # tsup → lib/
 npm test             # the library gate, below
 npm run health:dead  # knip (unused files, exports, types and dependencies)
+npm run health:dead:strict  # the same without the uses in tests: code in src/ that only tests use
 npm run audit:ci     # known high and critical advisories
 ```
 
@@ -103,7 +104,8 @@ Constants in `src/` have [their own rules](style-guide.md#constants).
   - `fsa: FSA`, whichever kind it is. `DFA` or `NFA` only where it has to be that kind, as in
     `subsetConstruction(nfa: NFA)`.
   - `machine: NumberedMachine` in the code that runs one kind, such as `simulateDFA` and `stepOnceDFA`.
-- No public function uses `src/languages/` yet, so it isn't in the published package. The regular
+- No public function uses `src/languages/` yet, so it isn't in the published package,
+  and [`knip.json`](knip.json) names it as an entry. The regular
   expressions of v2 build on it.
 - **Do not** change the public API surface. That is a major-version decision for the maintainer.
 

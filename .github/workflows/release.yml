@@ -114,7 +114,7 @@ jobs:
       - run: npm run audit:ci
 
       # Unused files, exports, types and dependencies fail this job.
-      # health:dead:strict stays, because production mode does not see an unused export in src.
+      # health:dead counts a use in a test. health:dead:strict does not, so it finds code in src that only tests use.
       - run: npm run health:dead
       - run: npm run health:dead:strict
 
