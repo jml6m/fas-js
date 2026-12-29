@@ -122,6 +122,38 @@ describe("import checks", function () {
       });
     });
 
+    describe("names and numbers", function () {
+      const layers = {
+        "src/automata/machine.ts": 'import { numbers } from "../utils/NumberedMachine";\nexport const machine = numbers;\n',
+        "src/engine/run.ts": 'import { table } from "../core/table";\nexport const run = table;\n',
+        "src/languages/subsets.ts": 'import { table } from "../core/table";\nexport const subsets = table;\n',
+        "src/utils/NumberedMachine.ts": 'import { table } from "../core/table";\nexport const numbers = table;\n',
+        "src/core/table.ts": 'import { at } from "./at";\nexport const table = at;\n',
+        "src/core/at.ts": "export const at = 1;\n",
+      };
+
+      it("passes when the core imports only itself, and the code that runs machines uses it", function () {
+        const { failed, output } = check(layers);
+        assert.isFalse(failed, output);
+      });
+
+      it("fails when the core imports anything else, types included", function () {
+        const files = {
+          ...layers,
+          "src/components/State.ts": "export interface State { name: string }\n",
+          "src/core/at.ts": 'import type { State } from "../components/State";\nexport const at = (state: State) => state.name;\n',
+        };
+        assertFails(check(files), "core-knows-only-numbers");
+      });
+
+      for (const path of ["src/automata/machine.ts", "src/public/run.ts", "src/utils/Other.ts", "src/new-folder/new.ts"]) {
+        it(`fails when ${path} uses the core directly`, function () {
+          const files = { ...layers, [path]: 'import { table } from "../core/table";\nexport const direct = table;\n' };
+          assertFails(check(files), "callers-get-names");
+        });
+      }
+    });
+
     it("fails on a file of this repository outside src/", function () {
       assertFails(check({ "src/a.ts": 'import { t } from "../test/t";\nexport const a = t;\n', "test/t.ts": "export const t = 1;\n" }), "src-imports-only-src");
     });

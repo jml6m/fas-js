@@ -42,7 +42,7 @@ describe("DFA Creation", function () {
       assert(isSubsetOf(dfa.getStates(), states) && isSubsetOf(states, dfa.getStates()));
       assert(dfa.getAlphabet() !== alphabet);
       assert.deepEqual(dfa.getAlphabet().sigma, alphabet.sigma);
-      assert(isSubsetOf(dfa.getTFunc(), transitions)); // tfunc can be reduced
+      assert.sameDeepMembers([...dfa.getTFunc()], [...transitions]);
       assert(dfa.getStartState() === q1);
       assert(dfa.getAcceptStates() !== accepts);
       assert(isSubsetOf(dfa.getAcceptStates(), accepts) && isSubsetOf(accepts, dfa.getAcceptStates()));
@@ -118,7 +118,7 @@ describe("DFA Creation", function () {
       assert(isSubsetOf(dfa.getStates(), states));
       assert(dfa.getAlphabet() !== alphabet);
       assert.deepEqual(dfa.getAlphabet().sigma, alphabet.sigma);
-      assert(isSubsetOf(dfa.getTFunc(), transitions)); // tfunc can be reduced
+      assert.sameDeepMembers([...dfa.getTFunc()], [...transitions]);
       assert(dfa.getStartState() === q1);
       assert(isSubsetOf(dfa.getAcceptStates(), accepts));
     });

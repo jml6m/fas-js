@@ -61,6 +61,46 @@ describe("subset construction on ε-transitions that reach another state", funct
     assert.isAbove(subsetConstruction(lang.getAutomaton()).subsetOf.get("d0").length, 1);
   });
 
+  it("names each state, and the sorted states of the NFA it stands for", function () {
+    const nfa = createFSA(
+      ["s", "m", "acc"],
+      ["1", "0"],
+      [
+        { from: "s", to: "s,acc", input: "0" },
+        { from: "acc", to: "m", input: "" },
+        { from: "m", to: "acc", input: "1" },
+      ],
+      "s",
+      ["acc"]
+    );
+    const { definition, subsetOf } = subsetConstruction(nfa);
+    assert.deepEqual(
+      [...subsetOf],
+      [
+        ["d0", ["s"]],
+        ["d1", ["acc", "m", "s"]],
+        ["dead", []],
+        ["d2", ["acc", "m"]],
+      ]
+    );
+    assert.deepEqual(definition, {
+      states: ["d0", "d1", "dead", "d2"],
+      alphabet: ["0", "1"],
+      transitions: [
+        { from: "d0", to: "d1", input: "0" },
+        { from: "dead", to: "dead", input: "0" },
+        { from: "dead", to: "dead", input: "1" },
+        { from: "d0", to: "dead", input: "1" },
+        { from: "d1", to: "d1", input: "0" },
+        { from: "d1", to: "d2", input: "1" },
+        { from: "d2", to: "dead", input: "0" },
+        { from: "d2", to: "d2", input: "1" },
+      ],
+      start: "d0",
+      accepts: ["d1", "d2"],
+    });
+  });
+
   it("agrees after union", function () {
     agreesOnEveryWord(singleton("a").union(singleton("b")), ["a", "b"], 7);
   });

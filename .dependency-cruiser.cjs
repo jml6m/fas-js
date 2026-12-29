@@ -39,6 +39,21 @@ module.exports = {
       from: { path: "^src/modules\\.ts$" },
       to: { pathNot: "^src/public/" },
     },
+    {
+      name: "core-knows-only-numbers",
+      comment: "In src/core/ a state and a symbol are numbers. Names, states and transitions stay outside it.",
+      severity: "error",
+      from: { path: "^src/core/" },
+      to: { pathNot: "^src/core/" },
+    },
+    {
+      name: "callers-get-names",
+      comment:
+        "What a caller sees has names, so numbers stay with the code that runs machines. NumberedMachine.ts translates between the two: a new algorithm goes into src/engine/ or src/languages/ and uses it.",
+      severity: "error",
+      from: { path: "^src/", pathNot: "^src/(core/|engine/|languages/|utils/NumberedMachine\\.ts$)" },
+      to: { path: "^src/core/" },
+    },
   ],
   options: {
     doNotFollow: { path: "node_modules" },

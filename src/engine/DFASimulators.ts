@@ -1,28 +1,23 @@
 import type { DFA } from "../automata";
-import type { State } from "../components/State";
-import { dfaDestination } from "../utils/TransitionLookup";
+import { numbersOf } from "../automata/DFA";
+import { nextState } from "../core/Runs";
+import { stateAt, symbolNumber } from "../utils/NumberedMachine";
 
-export function simulateDFA(w: string[], dfa: InstanceType<typeof DFA>, logging: boolean, returnEndState: boolean): boolean | string {
+export function simulateDFA(w: string[], dfa: DFA, logging: boolean, returnEndState: boolean): boolean | string {
   if (logging) console.log("Beginning DFA Simulation");
 
   // Step through the DFA. On the empty word the loop does not run, so the start state decides.
   if (logging) console.log("Input Processing Started");
-  let currentState: State = dfa.getStartState();
+  const machine = numbersOf(dfa);
+  let current = machine.start;
   for (const char of w) {
-    const prevState: State = currentState;
-    currentState = dfaDestination(dfa, prevState, char);
-    if (logging) console.log("%o x '%s' -> %o", JSON.stringify(prevState), char, JSON.stringify(currentState));
+    const previous = current;
+    current = nextState(machine.edges, previous, symbolNumber(machine, char));
+    if (logging) console.log("%o x '%s' -> %o", JSON.stringify(stateAt(machine, previous)), char, JSON.stringify(stateAt(machine, current)));
   }
   if (logging) console.log("Input Processing Ended");
 
-  // Check for acceptance
-  if (dfa.getAcceptStates().has(currentState)) {
-    if (logging) console.log("Input Accepted!");
-    if (returnEndState) return currentState.name;
-    else return true;
-  } else {
-    if (logging) console.log("Input Rejected!");
-    if (returnEndState) return currentState.name;
-    else return false;
-  }
+  const accepted = machine.accepts.has(current);
+  if (logging) console.log(accepted ? "Input Accepted!" : "Input Rejected!");
+  return returnEndState ? stateAt(machine, current).name : accepted;
 }

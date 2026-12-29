@@ -92,6 +92,10 @@ Constants in `src/` have [their own rules](style-guide.md#constants).
   function (`health:circular`).
 - Regular core: `src/automata/`, `src/components/`, `src/engine/` (`Simulators.ts` indexes
   `DFASimulators` and `NFASimulators`), `src/languages/`, `src/utils/`.
+- A machine is stored and run as numbers. `src/core/` knows only those: how the transitions are
+  stored, and how a machine reads a symbol. [`NumberedMachine.ts`](src/utils/NumberedMachine.ts)
+  is the only place that translates between names and numbers. Two import rules keep it that way
+  (`health:circular`).
 - No public function uses `src/languages/` yet, so it isn't in the published package. The regular
   expressions of v2 build on it.
 - **Do not** change the public API surface. That is a major-version decision for the maintainer.
