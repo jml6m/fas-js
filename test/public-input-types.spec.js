@@ -20,6 +20,12 @@ describe("public input types (#543)", function () {
       });
     }
 
+    it("rejects an alphabet that is neither a string nor an array, and names it", function () {
+      for (const value of [null, undefined, 0, () => {}]) {
+        expect(() => createFSA(["a"], value, [transition], "a", [])).to.throw(TypeError, String(value));
+      }
+    });
+
     it("rejects null transitions before reading a field", function () {
       expect(() => createFSA(["a"], "0", null, "a", ["a"])).to.throw(TypeError, "null");
     });
