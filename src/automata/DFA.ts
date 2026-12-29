@@ -5,21 +5,19 @@ import { checkStateDuplicates, isSubsetOf } from "../globals/globals";
 import type { FSA } from "../interfaces/FSA";
 import { validateDFATransitions } from "../utils/DFAUtils";
 import { toDot } from "../utils/Digraph";
-import type { TransitionTable } from "../utils/TransitionTable";
-import { buildTable, transitionsOf } from "../utils/TransitionTable";
+import type { NumberedMachine } from "../utils/NumberedMachine";
+import { numberMachine, stateAt, statesAt, transitionsOf } from "../utils/NumberedMachine";
 
 // Set inside the class, the only place that can read the private field
-let ownTable: (machine: DFA) => TransitionTable;
+let ownNumbers: (machine: DFA) => NumberedMachine;
 
 export class DFA implements FSA {
   // Primary FSA attributes
   readonly #alphabet: Alphabet;
-  readonly #delta: TransitionTable; // Q and δ
-  readonly #start: State;
-  readonly #accepts: Set<State>;
+  readonly #numbers: NumberedMachine; // Q, δ, q0 and F
 
   static {
-    ownTable = (machine): TransitionTable => machine.#delta;
+    ownNumbers = (machine): NumberedMachine => machine.#numbers;
   }
 
   constructor(
@@ -38,22 +36,19 @@ export class DFA implements FSA {
 
     // Start/Accept validations
     if (!ownStateSet.has(start)) throw new Error(ErrorCode.START_STATE_NOT_FOUND);
-    // The start state is one of the objects in the state set, so #seal() freezes it with them, and
-    // getAcceptStates().has(getStartState()) finds a start state that is also an accept state.
-    this.#start = start;
     if (!isSubsetOf(accepts, ownStateSet)) throw new Error(ErrorCode.ACCEPTS_NOT_SUBSET);
-    this.#accepts = new Set(accepts);
 
     // TFunc validations
     // This is complete for an NFA too: it adds ε to the alphabet and splits its transitions before it
     // calls super(), and getType() already answers "NFA" here.
-    this.#delta = buildTable(this, ownStateSet, this.#alphabet, validateTransitions(ownStateSet, tfunc, this.#alphabet));
+    const ownTfunc = validateTransitions(ownStateSet, tfunc, this.#alphabet);
+    this.#numbers = numberMachine({ states: ownStateSet, alphabet: this.#alphabet, tfunc: ownTfunc, start, accepts }, this.getType() === "NFA");
     this.#seal();
   }
 
   // The parts a caller can reach are frozen. Assigning to one cannot change the machine.
   #seal(): void {
-    for (const state of this.#delta.states) Object.freeze(state);
+    for (const state of this.#numbers.states) Object.freeze(state);
     Object.freeze(this.#alphabet.sigma);
     Object.freeze(this.#alphabet);
     // The instance too, so a caller cannot replace a method with an own property.
@@ -64,30 +59,30 @@ export class DFA implements FSA {
    * Getters
    */
   getStates(): Set<State> {
-    return new Set(this.#delta.states);
+    return new Set(this.#numbers.states);
   }
   getAlphabet(): Alphabet {
     return this.#alphabet;
   }
   getTFunc(): Set<Transition> {
-    return transitionsOf(this.#delta);
+    return transitionsOf(this.#numbers);
   }
   getStartState(): State {
-    return this.#start;
+    return stateAt(this.#numbers, this.#numbers.start);
   }
   getAcceptStates(): Set<State> {
-    return new Set(this.#accepts);
+    return new Set(statesAt(this.#numbers, this.#numbers.accepts));
   }
   getType(): string {
     return "DFA";
   }
 
   generateDigraph(): string {
-    return toDot(this.getStates(), this.getTFunc(), this.#start, this.#accepts);
+    return toDot(this.getStates(), this.getTFunc(), this.getStartState(), this.getAcceptStates());
   }
 }
 
-/** The table of a machine, for the library's own code only: a caller could change the arrays. */
-export function tableOf(machine: DFA): TransitionTable {
-  return ownTable(machine);
+/** A machine as numbers, for the library's own code only: a caller could change the arrays. */
+export function numbersOf(machine: DFA): NumberedMachine {
+  return ownNumbers(machine);
 }

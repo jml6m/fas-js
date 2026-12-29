@@ -1,6 +1,4 @@
-import { tableOf } from "../src/automata/DFA";
 import { createFSA, simulateFSA, stepOnceFSA } from "../src/modules";
-import { epsilonClosure, move, workspaceFor } from "../src/utils/TransitionLookup";
 
 import { assert, expect } from "chai";
 
@@ -32,15 +30,6 @@ function sameResult(actual, expected) {
   }
   assert.isArray(actual);
   assert.sameMembers(actual, expected);
-}
-
-function names(states) {
-  return states.map((state) => state.name);
-}
-
-function moveFrom(machine, states, symbol) {
-  const table = tableOf(machine);
-  return names(move(table, states, symbol, workspaceFor(table)));
 }
 
 describe("transition lookup", function () {
@@ -110,26 +99,6 @@ describe("transition lookup", function () {
     nfa.getTFunc().clear();
     assert.deepEqual(stepOnceFSA("a", "q0", nfa), first);
     assert.deepEqual(first, ["q1"]);
-  });
-
-  it("exposes closure and one move for subset construction", function () {
-    const nfa = createFSA(
-      ["q0", "q1", "q2"],
-      ["a"],
-      [
-        { from: "q0", to: "q1", input: "" },
-        { from: "q1", to: "q2", input: "" },
-        { from: "q2", to: "q2", input: "a" },
-      ],
-      "q0",
-      ["q2"]
-    );
-    const start = nfa.getStartState();
-    const table = tableOf(nfa);
-    assert.deepEqual(names(epsilonClosure(table, [start], workspaceFor(table))), ["q0", "q1", "q2"]);
-    const q1 = [...nfa.getStates()].find((state) => state.name === "q1");
-    assert.deepEqual(moveFrom(nfa, [q1], ""), ["q2"]);
-    assert.deepEqual(moveFrom(nfa, [start], "a"), []);
   });
 
   it("creates and runs a 1,024-state NFA in seconds, not minutes", function () {

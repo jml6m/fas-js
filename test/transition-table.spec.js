@@ -1,5 +1,6 @@
 import { assert } from "chai";
 
+import { numbersOf } from "../src/automata/DFA";
 import * as source from "../src/modules";
 
 // Declared in an order that is neither by state nor by symbol
@@ -74,6 +75,12 @@ describe("the transitions of a machine", function () {
       });
     });
   }
+
+  it("take no memory for what the place of an edge already says in a DFA", function () {
+    const { edgeStart, edgeSymbol } = numbersOf(build(DFA)).edges;
+    assert.isEmpty(edgeStart);
+    assert.isEmpty(edgeSymbol);
+  });
 
   it("cannot be reached as a table: nothing on the machine or its class gives it out", function () {
     const machine = build(NFA);

@@ -3,11 +3,9 @@
  * Closes #237.
  */
 import { DFA } from "../src/automata";
-import { tableOf } from "../src/automata/DFA";
 import { Alphabet, State, Transition } from "../src/components";
 import { ErrorCode } from "../src/constants/errors";
 import { createFSA, simulateFSA, stepOnceFSA } from "../src/modules";
-import { dfaDestination } from "../src/utils/TransitionLookup";
 
 import { assert, expect } from "chai";
 
@@ -132,14 +130,8 @@ describe("Error catalog (#237)", function () {
 
   describe("E-010 INPUT_STATE_NOT_FOUND", function () {
     it("throws the catalog message", function () {
-      const q1 = new State("q1");
-      const q2 = new State("q2");
-      const q3 = new State("q3");
-      const alphabet = new Alphabet("a");
-      const transitions = new Set([new Transition(q1, q2, "a"), new Transition(q2, q2, "a")]);
-      const dfa = new DFA(new Set([q1, q2]), alphabet, transitions, q1, new Set([q2]));
-
-      expectCode(() => dfaDestination(tableOf(dfa), q3, "a"), ErrorCode.INPUT_STATE_NOT_FOUND);
+      const dfa = createFSA(["q1"], "a", [{ from: "q1", to: "q1", input: "a" }], "q1", []);
+      expectCode(() => stepOnceFSA("a", [], dfa), ErrorCode.INPUT_STATE_NOT_FOUND);
     });
   });
 

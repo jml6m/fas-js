@@ -1,10 +1,12 @@
 import type { DFA } from "../automata";
 import { NFA } from "../automata";
-import { tableOf } from "../automata/DFA";
+import { numbersOf } from "../automata/DFA";
 import type { State } from "../components/State";
 import { ErrorCode } from "../constants/errors";
+import { nextState, NfaRun } from "../core/Runs";
 import { toArray } from "../globals/globals";
-import { dfaDestination, nfaDestinations, resolveState, resolveStates, workspaceFor } from "../utils/TransitionLookup";
+import type { NumberedMachine } from "../utils/NumberedMachine";
+import { stateAt, stateNumber, stateNumbers, statesAt, symbolNumber } from "../utils/NumberedMachine";
 import { simulateDFA } from "./DFASimulators";
 import { simulateNFA } from "./NFASimulators";
 
@@ -14,7 +16,7 @@ import { simulateNFA } from "./NFASimulators";
  */
 
 // A DFA is in one state at a time, so a list has to hold exactly one
-function onlyState(states: State | State[]): State {
+function onlyState(states: number | number[]): number {
   if (!Array.isArray(states)) return states;
   if (states.length > 1) {
     console.error("State array can only contain one state for DFAs");
@@ -25,6 +27,13 @@ function onlyState(states: State | State[]): State {
   return only;
 }
 
+function nfaStep(machine: NumberedMachine, from: number[], symbol: string): number[] {
+  const run = new NfaRun(machine.edges);
+  run.enter(from);
+  run.read(symbolNumber(machine, symbol));
+  return run.states();
+}
+
 /** Runs a whole word, given as its symbols. */
 export function simulate(word: string[], machine: DFA, logging = false, returnEndState = false): boolean | string | string[] {
   if (machine instanceof NFA) return simulateNFA(word, machine, logging, returnEndState);
@@ -32,17 +41,20 @@ export function simulate(word: string[], machine: DFA, logging = false, returnEn
 }
 
 /** Reads one symbol, from the state or states with these names. */
-export function stepOnce(symbol: string, from: string | string[], machine: DFA, logging = false): string | string[] {
+export function stepOnce(symbol: string, from: string | string[], fsa: DFA, logging = false): string | string[] {
   if (logging) console.log("Input Processing Started");
-  const table = tableOf(machine);
-  const prevState = typeof from === "string" ? resolveState(table, from) : resolveStates(table, from);
+  const machine = numbersOf(fsa);
+  const previous = typeof from === "string" ? stateNumber(machine, from) : stateNumbers(machine, from);
 
-  let newState: State | State[];
-  if (machine instanceof NFA) newState = [...nfaDestinations(table, toArray(prevState), symbol, workspaceFor(table))];
-  else newState = dfaDestination(table, onlyState(prevState), symbol);
+  const current = fsa instanceof NFA ? nfaStep(machine, toArray(previous), symbol) : nextState(machine.edges, onlyState(previous), symbolNumber(machine, symbol));
 
-  if (logging) console.log("%o x '%s' -> %o", JSON.stringify(prevState), symbol, JSON.stringify(newState));
+  // One state for one number, and a list for a list
+  function translate(numbers: number | number[]): State | State[] {
+    return Array.isArray(numbers) ? statesAt(machine, numbers) : stateAt(machine, numbers);
+  }
+  const reached = translate(current);
+  if (logging) console.log("%o x '%s' -> %o", JSON.stringify(translate(previous)), symbol, JSON.stringify(reached));
   if (logging) console.log("Input Processing Ended");
 
-  return Array.isArray(newState) ? newState.map((state) => state.name) : newState.name;
+  return Array.isArray(reached) ? reached.map((state) => state.name) : reached.name;
 }
