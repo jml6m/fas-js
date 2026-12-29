@@ -1,0 +1,21 @@
+{
+  "about": "words that start and end with the same symbol",
+  "definition": {
+    "states": ["s", "q1", "q2", "r1", "r2"],
+    "alphabet": ["a", "b"],
+    "transitions": [
+      { "from": "s", "to": "q1", "input": "a" },
+      { "from": "s", "to": "r1", "input": "b" },
+      { "from": "q1", "to": "q1", "input": "a" },
+      { "from": "q1", "to": "q2", "input": "b" },
+      { "from": "q2", "to": "q1", "input": "a" },
+      { "from": "q2", "to": "q2", "input": "b" },
+      { "from": "r1", "to": "r2", "input": "a" },
+      { "from": "r1", "to": "r1", "input": "b" },
+      { "from": "r2", "to": "r2", "input": "a" },
+      { "from": "r2", "to": "r1", "input": "b" }
+    ],
+    "start": "s",
+    "accepts": ["r1", "q1"]
+  }
+}

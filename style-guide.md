@@ -20,7 +20,7 @@ which read the types the compiler works out. On top of them:
   them or are its public interface (reviewed, not linted). Everything else is a function
   declaration, exported only when another module calls it.
 - **No class with only static methods**, and no function at module scope that runs at once to return
-  a class. A static method that creates an instance is fine (`RegularLanguage.fromAutomaton`).
+  a class. A static method that creates an instance is fine.
 - **No exported object that only collects a file's functions**, such as
   `export const Circle = { area, volume }`: if `volume` is never used, nothing reports it. Write
   `export function area` and `export function volume` instead. Reviewed, not linted.
@@ -84,9 +84,8 @@ Reviewed, not linted.
 
 1. **A constant names a decision, not a value.** The test: if the value changed, would every use
    have to change with it? If two uses could change separately they are two constants, even when
-   they share a value today. `","` is three constants here: the separator between the destination
-   states of an NFA transition, the one in the name of a subset-construction state, and the one
-   between the symbols of an edge label.
+   they share a value today. `","` is two constants here: the separator between the destination
+   states of an NFA transition, and the one between the symbols of an edge label.
 2. **Constants live only in [`src/constants/`](src/constants/symbols.ts)**, one file per topic,
    imported from their own file (there is no index file). Each has a comment on the line above
    saying what it is for; one comment may cover an unbroken run of related constants.

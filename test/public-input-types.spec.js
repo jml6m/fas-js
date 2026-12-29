@@ -40,7 +40,10 @@ describe("public input types (#543)", function () {
 
     it("still reports a missing transition field as E-011", function () {
       expect(() => createFSA(["a"], "0", {}, "a", ["a"])).to.throw(ErrorCode.INVALID_TRANSITION_OBJECT);
-      expect(() => createFSA(["a"], "0", [{ from: "a", to: "a" }], "a", ["a"])).to.throw(ErrorCode.INVALID_TRANSITION_OBJECT);
+      for (const field of ["from", "to", "input"]) {
+        const { [field]: _missing, ...rest } = transition;
+        expect(() => createFSA(["a"], "0", [rest], "a", ["a"]), field).to.throw(ErrorCode.INVALID_TRANSITION_OBJECT);
+      }
     });
 
     it("still accepts a string, including the empty symbol on an NFA", function () {
@@ -63,9 +66,9 @@ describe("public input types (#543)", function () {
 
     it("rejects a value that is not an automaton before reading it", function () {
       expect(() => simulateFSA("0", null)).to.throw(TypeError, "null");
-      expect(() => simulateFSA("0", {})).to.throw(TypeError);
+      expect(() => simulateFSA("0", {})).to.throw(TypeError, "[object Object]");
       expect(() => stepOnceFSA("0", "a", null)).to.throw(TypeError, "null");
-      expect(() => stepOnceFSA("0", "a", {})).to.throw(TypeError);
+      expect(() => stepOnceFSA("0", "a", {})).to.throw(TypeError, "[object Object]");
     });
 
     for (const kind of ["DFA", "NFA"]) {

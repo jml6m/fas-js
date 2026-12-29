@@ -1,0 +1,13 @@
+{
+  "type": "DFA",
+  "words": [
+    { "word": "", "accepted": false, "ends": "q1", "reached": ["q1"] },
+    { "word": "0", "accepted": false, "ends": "q1", "reached": ["q1", "q1"] },
+    { "word": "10", "accepted": false, "ends": "q1", "reached": ["q1", "q2", "q1"] },
+    { "word": "0110", "accepted": false, "ends": "q1", "reached": ["q1", "q1", "q2", "q2", "q1"] },
+    { "word": "1", "accepted": true, "ends": "q2", "reached": ["q1", "q2"] },
+    { "word": "101", "accepted": true, "ends": "q2", "reached": ["q1", "q2", "q1", "q2"] },
+    { "word": "111", "accepted": true, "ends": "q2", "reached": ["q1", "q2", "q2", "q2"] },
+    { "word": "10101", "accepted": true, "ends": "q2", "reached": ["q1", "q2", "q1", "q2", "q1", "q2"] }
+  ]
+}

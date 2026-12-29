@@ -1,14 +1,4 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "entry": ["scripts/*.{mjs,js}", "test/**/*.spec.js"],
-  "project": ["src/**/*.ts", "scripts/**/*.{mjs,js}", "eslint-rules/**/*.js"],
-  "rules": {
-    "files": "error",
-    "dependencies": "error",
-    "devDependencies": "error",
-    "exports": "error",
-    "types": "error",
-    "enumMembers": "warn",
-    "duplicates": "warn"
-  }
+  "project": ["src/**/*.ts!", "{eslint-rules,scripts,test}/**/*.{js,mjs}"]
 }

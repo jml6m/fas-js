@@ -35,8 +35,8 @@ const EXPECTED_SCRIPTS = {
   "check:security": "node scripts/check-guard-tests.mjs && node scripts/check-public-api.mjs && node scripts/check-npm-pack.mjs && npm run check:published-imports",
   "check:published-imports": "depcruise --config .dependency-cruiser.lib.cjs lib/index.js lib/bundle.js lib/index.d.ts",
   "health:circular": "depcruise src",
-  "health:dead": "knip",
-  "health:dead:strict": "knip --production --strict",
+  // The second run leaves out the tests, so it finds code in src/ that only they use
+  "health:dead": "knip && knip --strict",
   "format:check": "prettier --check .",
   "audit:ci": "npm audit --audit-level=high",
   "docs:lint": 'markdownlint-cli2 "**/*.md"',

@@ -10,7 +10,6 @@ const root = resolve(import.meta.dirname, "..");
 const { options } = ts.parseJsonConfigFileContent(ts.readConfigFile(join(root, "tsconfig.json"), ts.sys.readFile).config, ts.sys, root);
 
 const NEEDS = `import type { DFA, FSA, NFA } from "./automata";
-import { subsetConstruction } from "./languages/NFAtoDFA";
 declare const dfa: DFA;
 declare const nfa: NFA;
 declare const either: FSA;
@@ -28,17 +27,8 @@ const handWritten = {
 };
 `;
 
-const ACCEPTED = ["needsDFA(dfa)", "needsNFA(nfa)", "needsFSA(dfa)", "needsFSA(nfa)", "needsFSA(either)", "subsetConstruction(nfa)"];
-const REFUSED = [
-  "needsNFA(dfa)",
-  "needsDFA(nfa)",
-  "needsNFA(either)",
-  "needsDFA(either)",
-  "needsFSA(handWritten)",
-  "needsDFA(handWritten)",
-  "subsetConstruction(dfa)",
-  "subsetConstruction(null)",
-];
+const ACCEPTED = ["needsDFA(dfa)", "needsNFA(nfa)", "needsFSA(dfa)", "needsFSA(nfa)", "needsFSA(either)"];
+const REFUSED = ["needsNFA(dfa)", "needsDFA(nfa)", "needsNFA(either)", "needsDFA(either)", "needsFSA(handWritten)", "needsDFA(handWritten)"];
 
 /** The error codes for each call, compiled as a file of its own in `src/` that is never written. */
 function errorsByCall(calls) {

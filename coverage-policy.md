@@ -10,7 +10,7 @@ Coverage is a **sanity check**, not the definition of done. Tests must prove **w
 
 Aspire toward higher coverage when it falls out naturally from meaningful tests. There is no reward for 100% line hits without behavioral assertions.
 
-High coverage on language algorithms means fixture instances were exercised, not full input-space verification. TypeScript catches structural mistakes; tests catch behavior.
+High coverage on an algorithm means fixture instances were exercised, not full input-space verification. TypeScript catches structural mistakes; tests catch behavior.
 
 ## CI config
 
@@ -35,6 +35,5 @@ No line or branch is excused with a comment (`/* c8 ignore next */`): the lint r
 
 ## Related work
 
-- #238 — prune coverage-driven tests; align docs with enforced thresholds
 - #235 — validate `lib/` artifacts, not only `src/` via tsx
 - #240 — property-based / generated DFA checks

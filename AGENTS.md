@@ -15,7 +15,7 @@ npm run docs:lint    # markdownlint
 npm run docs:agent-length  # AGENTS/CLAUDE char cap
 npm run build        # tsup → lib/
 npm test             # the library gate, below
-npm run health:dead  # knip (unused files, exports, types and dependencies)
+npm run health:dead  # knip: nothing is unused, and nothing in src/ is used by tests only
 npm run audit:ci     # known high and critical advisories
 ```
 
@@ -91,7 +91,7 @@ Constants in `src/` have [their own rules](style-guide.md#constants).
   in, then calls the code behind it, which trusts its types. Code in `src/` never calls a public
   function (`health:circular`).
 - Regular core: `src/automata/`, `src/components/`, `src/engine/` (`Simulators.ts` indexes
-  `DFASimulators` and `NFASimulators`), `src/languages/`, `src/utils/`.
+  `DFASimulators` and `NFASimulators`), `src/utils/`.
 - A machine is stored and run as numbers. `src/core/` knows only those: how the transitions are
   stored, and how a machine reads a symbol. [`NumberedMachine.ts`](src/automata/NumberedMachine.ts)
   is the only place that translates between names and numbers. Two import rules keep it that way
@@ -100,11 +100,10 @@ Constants in `src/` have [their own rules](style-guide.md#constants).
   the names in a definition, `DFA` and `NFA` apply their own rule for transitions and build a
   `NumberedMachine`, and `FSA` holds it. Each rule is checked in one place, so the constructors trust their input.
 - Two types stand for a machine, and a parameter of each has the same name everywhere:
-  - `fsa: FSA`, whichever kind it is. `DFA` or `NFA` only where it has to be that kind, as in
-    `subsetConstruction(nfa: NFA)`.
+  - `fsa: FSA`, whichever kind it is. `DFA` or `NFA` only where it has to be that kind.
   - `machine: NumberedMachine` in the code that runs one kind, such as `simulateDFA` and `stepOnceDFA`.
-- No public function uses `src/languages/` yet, so it isn't in the published package. The regular
-  expressions of v2 build on it.
+- Code in `src/` is there because a public function uses it. What a later version needs arrives with
+  that version (`health:dead`).
 - **Do not** change the public API surface. That is a major-version decision for the maintainer.
 
 ## Locked files

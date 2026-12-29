@@ -1,0 +1,49 @@
+{
+  "type": "NFA",
+  "words": [
+    { "word": "", "accepted": false, "ends": ["q1"], "reached": [["q1"]] },
+    { "word": "a", "accepted": false, "ends": ["q2", "q3"], "reached": [["q1"], ["q2", "q3"]] },
+    { "word": "b", "accepted": false, "ends": [], "reached": [["q1"], []] },
+    { "word": "baaa", "accepted": false, "ends": [], "reached": [["q1"], [], [], [], []] },
+    { "word": "aa", "accepted": true, "ends": ["q5"], "reached": [["q1"], ["q2", "q3"], ["q2", "q3", "q4", "q5"]] },
+    { "word": "aaa", "accepted": true, "ends": ["q5"], "reached": [["q1"], ["q2", "q3"], ["q2", "q3", "q4", "q5"], ["q2", "q3", "q4", "q5"]] },
+    { "word": "aab", "accepted": true, "ends": ["q5"], "reached": [["q1"], ["q2", "q3"], ["q2", "q3", "q4", "q5"], ["q2", "q3", "q4", "q5"]] },
+    {
+      "word": "abbabbabbba",
+      "accepted": true,
+      "ends": ["q5"],
+      "reached": [
+        ["q1"],
+        ["q2", "q3"],
+        ["q3", "q4", "q5"],
+        ["q2", "q3", "q4", "q5"],
+        ["q2", "q3", "q4", "q5"],
+        ["q2", "q3", "q4", "q5"],
+        ["q2", "q3", "q4", "q5"],
+        ["q2", "q3", "q4", "q5"],
+        ["q2", "q3", "q4", "q5"],
+        ["q2", "q3", "q4", "q5"],
+        ["q2", "q3", "q4", "q5"],
+        ["q2", "q3", "q4", "q5"]
+      ]
+    },
+    {
+      "word": "abbabbaaab",
+      "accepted": true,
+      "ends": ["q5"],
+      "reached": [
+        ["q1"],
+        ["q2", "q3"],
+        ["q3", "q4", "q5"],
+        ["q2", "q3", "q4", "q5"],
+        ["q2", "q3", "q4", "q5"],
+        ["q2", "q3", "q4", "q5"],
+        ["q2", "q3", "q4", "q5"],
+        ["q2", "q3", "q4", "q5"],
+        ["q2", "q3", "q4", "q5"],
+        ["q2", "q3", "q4", "q5"],
+        ["q2", "q3", "q4", "q5"]
+      ]
+    }
+  ]
+}

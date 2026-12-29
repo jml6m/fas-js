@@ -47,9 +47,6 @@ jobs:
     env:
       LANG: C.UTF-8
       LC_ALL: C.UTF-8
-    permissions:
-      contents: read
-      id-token: write
     strategy:
       fail-fast: false
       matrix:
@@ -76,13 +73,6 @@ jobs:
       - run: npm ci
       - name: The library gate
         run: npm test
-      - name: Upload coverage to Codecov
-        if: matrix.node == 'development'
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
-        with:
-          token: ${{ secrets.CODECOV_TOKEN }}
-          files: ./coverage/lcov.info
-          fail_ci_if_error: false
 
   # Matrix-independent summary of every test leg; this is the check to require.
   # always() so a failed leg reports as a failure here instead of skipping it.
