@@ -57,34 +57,6 @@ export function checkStateDuplicates(states: Set<State>): boolean {
   return false;
 }
 
-function getConstructorName(obj: object): string | undefined {
-  try {
-    const ctor: unknown = Reflect.getPrototypeOf(obj)?.constructor;
-    return typeof ctor === "function" && typeof ctor.name === "string" && ctor.name.length > 0 ? ctor.name : undefined;
-  } catch {
-    return undefined;
-  }
-}
-
-export function instanceOf<T extends object, A extends unknown[]>(ctor: abstract new (...args: A) => T, obj: unknown): obj is T {
-  if (obj == null || (typeof obj !== "object" && typeof obj !== "function")) return false;
-
-  try {
-    if (obj instanceof ctor) return true;
-  } catch {
-    return false;
-  }
-
-  let ctorName: string | undefined;
-  try {
-    ctorName = typeof ctor.name === "string" && ctor.name.length > 0 ? ctor.name : undefined;
-  } catch {
-    return false;
-  }
-
-  return Boolean(ctorName) && ctorName === getConstructorName(obj);
-}
-
 export function isSubsetOf<T>(subset: Set<T>, superset: Set<T>): boolean {
   for (const item of subset) {
     if (!superset.has(item)) return false;

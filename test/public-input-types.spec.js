@@ -20,8 +20,22 @@ describe("public input types (#543)", function () {
       });
     }
 
+    it("rejects an alphabet that is neither a string nor an array, and names it", function () {
+      for (const value of [null, undefined, 0, () => {}]) {
+        expect(() => createFSA(["a"], value, [transition], "a", [])).to.throw(TypeError, String(value));
+      }
+    });
+
     it("rejects null transitions before reading a field", function () {
       expect(() => createFSA(["a"], "0", null, "a", ["a"])).to.throw(TypeError, "null");
+    });
+
+    it("reports a wrong type or a missing transition field before a broken rule", function () {
+      const twice = ["a", "a"];
+      expect(() => createFSA(["a"], ["0"], [transition], "a", twice)).to.throw(ErrorCode.DUPLICATE_STATE_NAMES);
+      expect(() => createFSA(twice, ["0"], [transition], 1, ["a"])).to.throw(TypeError, "1");
+      expect(() => createFSA(twice, ["0"], [transition], "a", [null])).to.throw(TypeError, "null");
+      expect(() => createFSA(twice, ["0"], [{ from: "a", to: "a" }], "a", ["a"])).to.throw(ErrorCode.INVALID_TRANSITION_OBJECT);
     });
 
     it("still reports a missing transition field as E-011", function () {
@@ -53,6 +67,19 @@ describe("public input types (#543)", function () {
       expect(() => stepOnceFSA("0", "a", null)).to.throw(TypeError, "null");
       expect(() => stepOnceFSA("0", "a", {})).to.throw(TypeError);
     });
+
+    for (const kind of ["DFA", "NFA"]) {
+      it(`rejects an object that createFSA did not make, also when its class is called ${kind} and has every method`, function () {
+        const real = machine();
+        const lookAlike = new { [kind]: class {} }[kind]();
+        for (const method of ["getStates", "getAlphabet", "getTFunc", "getStartState", "getAcceptStates", "getType"]) {
+          lookAlike[method] = () => real[method]();
+        }
+        assert.equal(lookAlike.constructor.name, kind);
+        expect(() => simulateFSA("0", lookAlike)).to.throw(TypeError);
+        expect(() => stepOnceFSA("0", "a", lookAlike)).to.throw(TypeError);
+      });
+    }
 
     it("still accepts a string word and a one-symbol step", function () {
       const dfa = machine();
