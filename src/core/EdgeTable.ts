@@ -16,7 +16,7 @@ export interface EdgeTable {
 }
 
 /** Edges in the order they were declared: edge i goes from origins[i] to destinations[i] and reads symbols[i]. */
-interface DeclaredEdges {
+export interface DeclaredEdges {
   readonly origins: Uint32Array;
   readonly symbols: Uint32Array;
   readonly destinations: Uint32Array;

@@ -51,7 +51,7 @@ module.exports = {
       comment:
         "What a caller sees has names, so numbers stay with the code that runs machines. NumberedMachine.ts translates between the two: a new algorithm goes into src/engine/ or src/languages/ and uses it.",
       severity: "error",
-      from: { path: "^src/", pathNot: "^src/(core/|engine/|languages/|utils/NumberedMachine\\.ts$)" },
+      from: { path: "^src/", pathNot: "^src/(core/|engine/|languages/|automata/NumberedMachine\\.ts$)" },
       to: { path: "^src/core/" },
     },
   ],

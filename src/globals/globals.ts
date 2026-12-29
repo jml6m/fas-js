@@ -1,5 +1,3 @@
-import type { State } from "../components/State";
-
 // Array.isArray alone does not narrow a readonly array, so it is wrapped in a type guard
 function isList<T>(value: T | readonly T[]): value is readonly T[] {
   return Array.isArray(value);
@@ -45,16 +43,6 @@ export function compare(a1: Array<string | number | boolean>, a2: Array<string |
   const s1 = new Set(a1);
   const s2 = new Set(a2);
   return s1.size === s2.size && [...s1].every((v) => s2.has(v));
-}
-
-// Check for duplicate keys in a Set<State> input
-export function checkStateDuplicates(states: Set<State>): boolean {
-  const check = new Set<string>();
-  for (const item of states) {
-    if (check.has(item.name)) return true;
-    check.add(item.name);
-  }
-  return false;
 }
 
 export function isSubsetOf<T>(subset: Set<T>, superset: Set<T>): boolean {

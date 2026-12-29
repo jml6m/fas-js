@@ -1,8 +1,7 @@
+import type { NumberedMachine } from "../automata";
 import { EMPTY_SYMBOL } from "../constants/symbols";
 import { NfaRun } from "../core/Runs";
 import { toArray } from "../globals/globals";
-import type { NumberedMachine } from "../utils/NumberedMachine";
-import { stateNumber, stateNumbers, statesAt, symbolNumber } from "../utils/NumberedMachine";
 import { logStep } from "./logStep";
 
 export function simulateNFA(w: string[], machine: NumberedMachine, logging: boolean, returnEndState: boolean): boolean | string[] {
@@ -16,7 +15,7 @@ export function simulateNFA(w: string[], machine: NumberedMachine, logging: bool
   let previous = [machine.start];
   run.enter(previous);
   for (const char of w) {
-    run.read(symbolNumber(machine, char));
+    run.read(machine.symbolNumber(char));
     if (logging) {
       const current = run.states();
       logStep(machine, previous, char, current);
@@ -31,17 +30,17 @@ export function simulateNFA(w: string[], machine: NumberedMachine, logging: bool
   if (!returnEndState) return accepted;
   // An accepted word ends in the accept states it reached, in the order the machine declares them
   const ends = accepted ? [...machine.accepts].filter((state) => run.has(state)) : reached;
-  return statesAt(machine, ends).map((state) => state.name);
+  return machine.statesAt(ends).map((state) => state.name);
 }
 
 export function stepOnceNFA(symbol: string, from: string | string[], machine: NumberedMachine, logging: boolean): string[] {
   if (logging) console.log("Input Processing Started");
-  const previous = typeof from === "string" ? stateNumber(machine, from) : stateNumbers(machine, from);
+  const previous = typeof from === "string" ? machine.stateNumber(from) : machine.stateNumbers(from);
   const run = new NfaRun(machine.edges);
   run.enter(toArray(previous));
-  run.read(symbolNumber(machine, symbol));
+  run.read(machine.symbolNumber(symbol));
   const current = run.states();
   if (logging) logStep(machine, previous, symbol, current);
   if (logging) console.log("Input Processing Ended");
-  return statesAt(machine, current).map((state) => state.name);
+  return machine.statesAt(current).map((state) => state.name);
 }

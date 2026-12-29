@@ -1,9 +1,8 @@
 import type { NFA } from "../automata";
-import { numbersOf } from "../automata";
+import { machineOf } from "../automata";
 import { SUBSET_STATE_SEPARATOR } from "../constants/symbols";
 import { NfaRun } from "../core/Runs";
-import type { TransitionInput } from "../utils/DFAUtils";
-import { statesAt, symbolNumber } from "../utils/NumberedMachine";
+import type { TransitionInput } from "../utils/FSAUtils";
 import { languageAlphabetSymbols } from "./fsaHelpers";
 
 interface SubsetConstructionDefinition {
@@ -23,7 +22,7 @@ interface SubsetConstructionResult {
 /** Powerset (subset) construction with ε-closure. */
 export function subsetConstruction(nfa: NFA): SubsetConstructionResult {
   const alphabet = languageAlphabetSymbols(nfa);
-  const machine = numbersOf(nfa);
+  const machine = machineOf(nfa);
   const run = new NfaRun(machine.edges);
 
   const transitions: TransitionInput[] = [];
@@ -52,7 +51,7 @@ export function subsetConstruction(nfa: NFA): SubsetConstructionResult {
     for (const input of alphabet) {
       // E(⋃_{r∈R} δ(r, a))
       run.enter(origins);
-      run.read(symbolNumber(machine, input));
+      run.read(machine.symbolNumber(input));
       const subset = run.states();
 
       if (subset.length === 0 && !members.has(dead)) {
@@ -67,7 +66,7 @@ export function subsetConstruction(nfa: NFA): SubsetConstructionResult {
   const subsetOf = new Map<string, readonly string[]>();
   for (const [name, subset] of members) {
     if (subset.some((state) => machine.accepts.has(state))) accepts.push(name);
-    const names = statesAt(machine, subset).map((state) => state.name);
+    const names = machine.statesAt(subset).map((state) => state.name);
     subsetOf.set(name, names.sort());
   }
   return { definition: { states: [...members.keys()], alphabet, transitions, start, accepts }, subsetOf };

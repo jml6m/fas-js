@@ -1,9 +1,15 @@
 import type { FSA } from "../automata";
 import { DFA, NFA } from "../automata";
-import { Alphabet, NFATransition, State, Transition } from "../components";
+import { Alphabet, State, Transition } from "../components";
 import { ErrorCode } from "../constants/errors";
 import { DESTINATION_SEPARATOR, EMPTY_SYMBOL } from "../constants/symbols";
-import type { TransitionInput } from "./DFAUtils";
+
+/** One transition as plain data. For an NFA, `to` may name several states. */
+export interface TransitionInput {
+  from: string;
+  to: string;
+  input: string;
+}
 
 /** A machine as plain data. Every name in it may still be wrong: buildFSA checks them. */
 export interface FSADefinition {
@@ -23,7 +29,6 @@ function findState(states: ReadonlyMap<string, State>, name: string, missing: st
 
 // Creates a DFA from the inputs buildFSA has converted
 function createDFA(states: Map<string, State>, alphabet: Alphabet, transitions: TransitionInput[], start: State, accepts: Set<State>): DFA {
-  // Convert transition array to Set<Transition>
   const _tfunc = new Set<Transition>();
   for (const tr of transitions) {
     const origin = findState(states, tr.from, ErrorCode.ORIGIN_STATE_NOT_FOUND);
@@ -33,14 +38,13 @@ function createDFA(states: Map<string, State>, alphabet: Alphabet, transitions: 
   return new DFA(new Set(states.values()), alphabet, _tfunc, start, accepts);
 }
 
-// Creates an NFA from the inputs buildFSA has converted
+// Creates an NFA from the inputs buildFSA has converted. A transition with several destinations becomes one for each.
 function createNFA(states: Map<string, State>, alphabet: Alphabet, transitions: TransitionInput[], start: State, accepts: Set<State>): NFA {
-  // Convert transition array to Set<NFATransition>
-  const _tfunc = new Set<NFATransition>();
+  const _tfunc = new Set<Transition>();
   for (const tr of transitions) {
     const origin = findState(states, tr.from, ErrorCode.ORIGIN_STATE_NOT_FOUND);
     const dests = tr.to.split(DESTINATION_SEPARATOR).map((name) => findState(states, name, ErrorCode.DEST_STATE_NOT_FOUND));
-    _tfunc.add(new NFATransition(origin, dests, tr.input));
+    for (const dest of dests) _tfunc.add(new Transition(origin, dest, tr.input));
   }
   return new NFA(new Set(states.values()), alphabet, _tfunc, start, accepts);
 }

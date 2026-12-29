@@ -1,5 +1,5 @@
 import { DFA, NFA } from "../src/automata";
-import { Alphabet, NFATransition, State, Transition } from "../src/components";
+import { Alphabet, State, Transition } from "../src/components";
 import { ErrorCode } from "../src/constants/errors";
 import { compare } from "../src/globals/globals";
 import { simulateFSA, stepOnceFSA } from "../src/modules";
@@ -55,7 +55,7 @@ describe("DFA Simulations", function () {
       });
 
       it("Should only accept DFAs", function () {
-        const test_nfa = new NFA(states, new Alphabet("01"), new Set([new NFATransition(q1, [q1], "0")]), q1, accepts);
+        const test_nfa = new NFA(states, new Alphabet("01"), new Set([new Transition(q1, q1, "0")]), q1, accepts);
         expect(() => simulateFSA(null, test_nfa)).to.throw(TypeError);
       });
 
@@ -164,7 +164,7 @@ describe("NFA Simulations", function () {
   describe("Simulators#simulateFSA()", function () {
     describe("w contains 1 in third or second position from the end", function () {
       let q1, q2, q3, q4;
-      let t1, t2, t3, t4, t5, t6, t7;
+      let t1, t2, t3, t4, t5, t6, t7, t8;
       let states, alphabet, accepts, acceptsNames, transitions, nfa;
 
       before(function () {
@@ -173,17 +173,18 @@ describe("NFA Simulations", function () {
         q3 = new State("q3");
         q4 = new State("q4");
 
-        t1 = new NFATransition(q1, [q1], "0");
-        t2 = new NFATransition(q1, [q1, q2], "1");
-        t3 = new NFATransition(q2, [q3], "0");
-        t4 = new NFATransition(q2, [q3], "1");
-        t5 = new NFATransition(q3, [q4], "0");
-        t6 = new NFATransition(q3, [q4], "1");
-        t7 = new NFATransition(q2, [q3], "");
+        t1 = new Transition(q1, q1, "0");
+        t2 = new Transition(q1, q1, "1");
+        t3 = new Transition(q2, q3, "0");
+        t4 = new Transition(q2, q3, "1");
+        t5 = new Transition(q3, q4, "0");
+        t6 = new Transition(q3, q4, "1");
+        t7 = new Transition(q2, q3, "");
+        t8 = new Transition(q1, q2, "1");
 
         states = new Set([q1, q2, q3, q4]);
         alphabet = new Alphabet("01");
-        transitions = new Set([t1, t2, t3, t4, t5, t6, t7]);
+        transitions = new Set([t1, t2, t3, t4, t5, t6, t7, t8]);
         accepts = new Set([q4]);
         acceptsNames = [q4.name];
         nfa = new NFA(states, alphabet, transitions, q1, accepts);
@@ -230,15 +231,15 @@ describe("NFA Simulations", function () {
         q4 = new State("q4");
         q5 = new State("q5");
 
-        t1 = new NFATransition(q1, [q2], "a");
-        t2 = new NFATransition(q2, [q2], "a");
-        t3 = new NFATransition(q2, [q3], "");
-        t4 = new NFATransition(q3, [q3], "b");
-        t5 = new NFATransition(q3, [q4], "a");
-        t6 = new NFATransition(q3, [q4], "b");
-        t7 = new NFATransition(q4, [q4], "a");
-        t8 = new NFATransition(q4, [q2], "b");
-        t9 = new NFATransition(q4, [q5], "");
+        t1 = new Transition(q1, q2, "a");
+        t2 = new Transition(q2, q2, "a");
+        t3 = new Transition(q2, q3, "");
+        t4 = new Transition(q3, q3, "b");
+        t5 = new Transition(q3, q4, "a");
+        t6 = new Transition(q3, q4, "b");
+        t7 = new Transition(q4, q4, "a");
+        t8 = new Transition(q4, q2, "b");
+        t9 = new Transition(q4, q5, "");
 
         states = new Set([q1, q2, q3, q4, q5]);
         alphabet = new Alphabet("ab");
@@ -274,11 +275,11 @@ describe("NFA Simulations", function () {
         q3 = new State("q3");
         q4 = new State("q4");
 
-        t1 = new NFATransition(q1, [q4], "1");
-        t2 = new NFATransition(q1, [q2], "");
-        t3 = new NFATransition(q2, [q1], "");
-        t4 = new NFATransition(q2, [q3], "0");
-        t5 = new NFATransition(q3, [q4], "1");
+        t1 = new Transition(q1, q4, "1");
+        t2 = new Transition(q1, q2, "");
+        t3 = new Transition(q2, q1, "");
+        t4 = new Transition(q2, q3, "0");
+        t5 = new Transition(q3, q4, "1");
 
         states = new Set([q1, q2, q3, q4]);
         alphabet = new Alphabet("01");
@@ -306,7 +307,7 @@ describe("NFA Simulations", function () {
   describe("Simulators#stepOnceFSA()", function () {
     describe("w ends in a 1", function () {
       let q1, q2, q3, q4;
-      let t1, t2, t3, t4;
+      let t1, t2, t3, t4, t5, t6;
       let states, alphabet, accepts, transitions, nfa;
 
       before(function () {
@@ -315,14 +316,16 @@ describe("NFA Simulations", function () {
         q3 = new State("q3");
         q4 = new State("q4");
 
-        t1 = new NFATransition(q1, [q1], "1");
-        t2 = new NFATransition(q2, [q1, q3], "");
-        t3 = new NFATransition(q3, [q3, q4], "0");
-        t4 = new NFATransition(q3, [q3], "1");
+        t1 = new Transition(q1, q1, "1");
+        t2 = new Transition(q2, q1, "");
+        t3 = new Transition(q3, q3, "0");
+        t4 = new Transition(q3, q3, "1");
+        t5 = new Transition(q2, q3, "");
+        t6 = new Transition(q3, q4, "0");
 
         states = new Set([q1, q2, q3, q4]);
         alphabet = new Alphabet("01");
-        transitions = new Set([t1, t2, t3, t4]);
+        transitions = new Set([t1, t2, t3, t4, t5, t6]);
         accepts = new Set([q1, q4]);
         nfa = new NFA(states, alphabet, transitions, q2, accepts);
       });
@@ -357,7 +360,7 @@ describe("Simulators logging + reject end-state paths", function () {
     nfa = new NFA(
       new Set([q1, q2]),
       new Alphabet("01"),
-      new Set([new NFATransition(q1, [q1], "0"), new NFATransition(q1, [q1, q2], "1"), new NFATransition(q2, [q2], "0"), new NFATransition(q2, [q2], "1")]),
+      new Set([new Transition(q1, q1, "0"), new Transition(q1, q1, "1"), new Transition(q1, q2, "1"), new Transition(q2, q2, "0"), new Transition(q2, q2, "1")]),
       q1,
       new Set([q2])
     );

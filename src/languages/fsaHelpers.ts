@@ -1,7 +1,6 @@
 import type { FSA } from "../automata";
 import { DESTINATION_SEPARATOR, EMPTY_SYMBOL } from "../constants/symbols";
-import type { TransitionInput } from "../utils/DFAUtils";
-import type { FSADefinition } from "../utils/FSAUtils";
+import type { FSADefinition, TransitionInput } from "../utils/FSAUtils";
 
 export function languageAlphabetSymbols(fsa: FSA): string[] {
   return fsa

@@ -6,6 +6,14 @@ import { createFSA } from "../src/modules";
 
 import { assert, expect } from "chai";
 
+// Transitions of a valid DFA with the states q1 and q2
+const MOVES = [
+  { from: "q1", to: "q1", input: "a" },
+  { from: "q1", to: "q2", input: "b" },
+  { from: "q2", to: "q1", input: "a" },
+  { from: "q2", to: "q2", input: "b" },
+];
+
 describe("DFA Creation", function () {
   describe("DFA#constructor()", function () {
     let q1, q2;
@@ -76,16 +84,16 @@ describe("DFA Creation", function () {
     });
 
     it("Should fail because states contains duplicates", function () {
-      expect(() => new DFA(new Set([new State("q1"), new State("q1")]), alphabet, transitions, q1, accepts)).to.throw(ErrorCode.DUPLICATE_STATE_NAMES);
+      expect(() => createFSA(["q1", "q1"], "ab", MOVES, "q1", "q2")).to.throw(ErrorCode.DUPLICATE_STATE_NAMES);
     });
 
     it("Should fail because start state not in states", function () {
-      expect(() => new DFA(states, alphabet, transitions, new State("q1"), accepts)).to.throw(ErrorCode.START_STATE_NOT_FOUND);
+      expect(() => createFSA(["q1", "q2"], "ab", MOVES, "q9", "q2")).to.throw(ErrorCode.START_STATE_NOT_FOUND);
     });
 
     it("Should fail because accept states are not subset of states", function () {
-      expect(() => new DFA(states, alphabet, transitions, q1, new Set([new State("q1")]))).to.throw(ErrorCode.ACCEPTS_NOT_SUBSET);
-      expect(() => new DFA(new Set([q1]), alphabet, transitions, q1, new Set([q1, q2]))).to.throw(ErrorCode.ACCEPTS_NOT_SUBSET);
+      expect(() => createFSA(["q1", "q2"], "ab", MOVES, "q1", "q9")).to.throw(ErrorCode.ACCEPTS_NOT_SUBSET);
+      expect(() => createFSA("q1", "ab", MOVES, "q1", ["q1", "q2"])).to.throw(ErrorCode.ACCEPTS_NOT_SUBSET);
     });
   });
 
@@ -149,15 +157,11 @@ describe("DFA Creation", function () {
     });
 
     it("Should not allow invalid Transition origin state", function () {
-      const t1 = new Transition(new State("q1"), q1, "a");
-      const transitions = new Set([t1]);
-      expect(() => new DFA(states, alphabet, transitions, q1, accepts)).to.throw(ErrorCode.ORIGIN_STATE_NOT_FOUND);
+      expect(() => createFSA(["q1", "q2"], "ab", { from: "q9", to: "q1", input: "a" }, "q1", "q2")).to.throw(ErrorCode.ORIGIN_STATE_NOT_FOUND);
     });
 
     it("Should not allow invalid Transition dest state", function () {
-      const t1 = new Transition(q1, new State("q1"), "a");
-      const transitions = new Set([t1]);
-      expect(() => new DFA(states, alphabet, transitions, q1, accepts)).to.throw(ErrorCode.DEST_STATE_NOT_FOUND);
+      expect(() => createFSA(["q1", "q2"], "ab", { from: "q1", to: "q9", input: "a" }, "q1", "q2")).to.throw(ErrorCode.DEST_STATE_NOT_FOUND);
     });
 
     it("Should not allow invalid Transition input char", function () {

@@ -1,5 +1,5 @@
 import type { FSA } from "../automata";
-import { NFA, numbersOf } from "../automata";
+import { NFA, machineOf } from "../automata";
 import { simulateDFA, stepOnceDFA } from "./DFASimulators";
 import { simulateNFA, stepOnceNFA } from "./NFASimulators";
 
@@ -10,14 +10,14 @@ import { simulateNFA, stepOnceNFA } from "./NFASimulators";
 
 /** Runs a whole word, given as its symbols. */
 export function simulate(word: string[], fsa: FSA, logging = false, returnEndState = false): boolean | string | string[] {
-  const machine = numbersOf(fsa);
+  const machine = machineOf(fsa);
   if (fsa instanceof NFA) return simulateNFA(word, machine, logging, returnEndState);
   return simulateDFA(word, machine, logging, returnEndState);
 }
 
 /** Reads one symbol, from the state or states with these names. */
 export function stepOnce(symbol: string, from: string | string[], fsa: FSA, logging = false): string | string[] {
-  const machine = numbersOf(fsa);
+  const machine = machineOf(fsa);
   if (fsa instanceof NFA) return stepOnceNFA(symbol, from, machine, logging);
   return stepOnceDFA(symbol, from, machine, logging);
 }
