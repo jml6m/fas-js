@@ -1,8 +1,8 @@
 import { NFA } from "../src/automata";
 import { Alphabet, NFATransition, State, Transition } from "../src/components";
 import { ErrorCode } from "../src/constants/errors";
-import { compare, instanceOf } from "../src/globals/globals";
-import { createFSA } from "../src/utils";
+import { compare } from "../src/globals/globals";
+import { createFSA } from "../src/modules";
 
 import { assert, expect } from "chai";
 
@@ -198,10 +198,10 @@ describe("NFA Creation", function () {
     });
 
     it("Should successfully create the NFA", function () {
-      assert(instanceOf(NFA, createFSA(states, aph, tr, "q1", states)));
-      assert(instanceOf(NFA, createFSA(states, aph, tr, "q1", "q1")));
-      assert(instanceOf(NFA, createFSA(states, aph, tr3, "q1", "q1")));
-      assert(instanceOf(NFA, createFSA("q1", "0", tr2, "q1", "q1")));
+      assert.instanceOf(createFSA(states, aph, tr, "q1", states), NFA);
+      assert.instanceOf(createFSA(states, aph, tr, "q1", "q1"), NFA);
+      assert.instanceOf(createFSA(states, aph, tr3, "q1", "q1"), NFA);
+      assert.instanceOf(createFSA("q1", "0", tr2, "q1", "q1"), NFA);
     });
   });
 });

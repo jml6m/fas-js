@@ -1,17 +1,16 @@
-import { DFA, NFA } from "../automata";
-import { State } from "../components/State";
+import type { DFA } from "../automata";
+import { NFA } from "../automata";
+import type { State } from "../components/State";
 import { ErrorCode } from "../constants/errors";
-import { instanceOf, toArray, toSymbols } from "../globals/globals";
-import type { FSA } from "../interfaces/FSA";
-import { requireString } from "../utils/requireString";
+import { toArray } from "../globals/globals";
 import { dfaDestination, nfaDestinations, resolveState, resolveStates } from "../utils/TransitionLookup";
 import { simulateDFA } from "./DFASimulators";
 import { simulateNFA } from "./NFASimulators";
 
-function requireAutomaton(fsa: unknown): InstanceType<typeof DFA> {
-  if (instanceOf(NFA, fsa) || instanceOf(DFA, fsa)) return fsa;
-  throw new TypeError(String(fsa));
-}
+/*
+ * Running a machine, whichever kind it is. The simulators of each kind are in `DFASimulators.ts` and
+ * `NFASimulators.ts`, and a new kind is wired in here.
+ */
 
 // A DFA is in one state at a time, so a list has to hold exactly one
 function onlyState(states: State | State[]): State {
@@ -25,59 +24,23 @@ function onlyState(states: State | State[]): State {
   return only;
 }
 
-/**
- * Public simulation entrypoints. Kind-specific `simulate*` implementations live in
- * `DFASimulators.ts` / `NFASimulators.ts` (locked). This file is an open dispatch
- * index for `simulateFSA` / `stepOnceFSA` — new automaton kinds wire in here.
- */
-export function simulateFSA(w: string | string[], fsa: FSA, logging = false, returnEndState = false): boolean | string | string[] {
-  const machine = requireAutomaton(fsa);
-  if (typeof w !== "string" && !Array.isArray(w)) {
-    if (logging) console.error("Input w was invalid type: %O", w);
-    throw new TypeError(String(w));
-  }
-  if (Array.isArray(w)) {
-    for (const symbol of w) requireString(symbol);
-  }
-  // A string is split into its symbols here, so the simulators only ever see an array
-  const symbols = toSymbols(w);
-
-  if (instanceOf(NFA, machine)) {
-    return simulateNFA(symbols, machine, logging, returnEndState);
-  } else {
-    return simulateDFA(symbols, machine, logging, returnEndState);
-  }
+/** Runs a whole word, given as its symbols. */
+export function simulate(word: string[], machine: DFA, logging = false, returnEndState = false): boolean | string | string[] {
+  if (machine instanceof NFA) return simulateNFA(word, machine, logging, returnEndState);
+  return simulateDFA(word, machine, logging, returnEndState);
 }
 
-export function stepOnceFSA(w: string, qin: string | string[], fsa: FSA, logging = false): string | string[] {
-  if (typeof w !== "string") {
-    if (logging) console.error("Input w was invalid type: %O", w);
-    throw new TypeError(String(w));
-  }
-  const machine = requireAutomaton(fsa);
-  if (typeof qin !== "string" && !Array.isArray(qin)) {
-    if (logging) console.error("Input state was invalid type: %O", qin);
-    throw new TypeError(String(qin));
-  }
-  const names = Array.isArray(qin) ? qin.map(requireString) : qin;
-
-  // Step once
+/** Reads one symbol, from the state or states with these names. */
+export function stepOnce(symbol: string, from: string | string[], machine: DFA, logging = false): string | string[] {
   if (logging) console.log("Input Processing Started");
-  const prevState = typeof names === "string" ? resolveState(machine, names) : resolveStates(machine, names);
+  const prevState = typeof from === "string" ? resolveState(machine, from) : resolveStates(machine, from);
 
   let newState: State | State[];
-  if (instanceOf(NFA, machine)) newState = [...nfaDestinations(machine, toArray(prevState), w)];
-  else newState = dfaDestination(machine, onlyState(prevState), w);
+  if (machine instanceof NFA) newState = [...nfaDestinations(machine, toArray(prevState), symbol)];
+  else newState = dfaDestination(machine, onlyState(prevState), symbol);
 
-  if (logging) console.log("%o x '%s' -> %o", JSON.stringify(prevState), w, JSON.stringify(newState));
+  if (logging) console.log("%o x '%s' -> %o", JSON.stringify(prevState), symbol, JSON.stringify(newState));
   if (logging) console.log("Input Processing Ended");
 
-  if (instanceOf(State, newState)) return newState.name;
-  else {
-    const retArray: string[] = [];
-    for (const _s of newState) {
-      retArray.push(_s.name);
-    }
-    return retArray;
-  }
+  return Array.isArray(newState) ? newState.map((state) => state.name) : newState.name;
 }

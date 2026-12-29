@@ -307,9 +307,9 @@ describe("Regular languages", function () {
       assert.isFalse(lang.contains("ab"));
     });
 
-    it("rethrows unexpected errors from simulateFSA", function () {
-      const lang = singleton("a");
-      expect(() => lang.contains(null)).to.throw(TypeError);
+    it("passes on an error that is not about a symbol outside the alphabet", function () {
+      const withoutMachine = RegularLanguage.fromAutomaton(undefined);
+      expect(() => withoutMachine.contains("a")).to.throw(TypeError);
     });
 
     it("exports automata for inspection", function () {

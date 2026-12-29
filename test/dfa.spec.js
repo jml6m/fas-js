@@ -1,8 +1,8 @@
 import { DFA } from "../src/automata";
 import { Alphabet, State, Transition } from "../src/components";
 import { ErrorCode } from "../src/constants/errors";
-import { instanceOf, isSubsetOf } from "../src/globals/globals";
-import { createFSA } from "../src/utils";
+import { isSubsetOf } from "../src/globals/globals";
+import { createFSA } from "../src/modules";
 
 import { assert, expect } from "chai";
 
@@ -264,9 +264,9 @@ describe("DFA Creation", function () {
     });
 
     it("Should successfully create the DFA", function () {
-      assert(instanceOf(DFA, createFSA(states, aph, tr, "q1", states)));
-      assert(instanceOf(DFA, createFSA(states, aph, tr, "q1", "q1")));
-      assert(instanceOf(DFA, createFSA("q1", "0", tr2, "q1", "q1")));
+      assert.instanceOf(createFSA(states, aph, tr, "q1", states), DFA);
+      assert.instanceOf(createFSA(states, aph, tr, "q1", "q1"), DFA);
+      assert.instanceOf(createFSA("q1", "0", tr2, "q1", "q1"), DFA);
     });
   });
 });
