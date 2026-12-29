@@ -18,6 +18,7 @@ import { fileURLToPath } from "node:url";
 import { createFSA } from "../src/modules";
 import { fixtureNames } from "./helpers/fixtureNames.js";
 import { readDot } from "./helpers/readDot.js";
+import { assertSameMachine } from "./helpers/sameMachine.js";
 
 const FIXTURES = join(dirname(fileURLToPath(import.meta.url)), "fixtures", "digraph");
 
@@ -61,14 +62,7 @@ describe("generateDigraph()", function () {
   for (const { name, about, definition, drawn, dot } of cases) {
     describe(`${name}: ${about}`, function () {
       it("has a drawing file that shows the machine in its machine file, as Graphviz reads it", function () {
-        const read = readDot(graphviz, dot);
-
-        assert.sameMembers(read.states, drawn.states);
-        assert.equal(read.states.length, drawn.states.length, "a state is drawn twice");
-        assert.equal(read.start, drawn.start);
-        assert.sameMembers(read.accepts, drawn.accepts);
-        assert.sameDeepMembers(read.transitions, drawn.transitions);
-        assert.equal(read.transitions.length, drawn.transitions.length, "a transition is drawn twice");
+        assertSameMachine(readDot(graphviz, dot), drawn);
       });
 
       it("returns the text of the drawing file, byte for byte", function () {
@@ -108,15 +102,24 @@ describe("generateDigraph()", function () {
     );
   });
 
+  it("draws every state and transition of a machine with 1,000 states and crossing transitions", function () {
+    this.timeout(30000);
+    const states = Array.from({ length: 1000 }, (_, i) => `s${i}`);
+    const transitions = states.flatMap((from, i) => [
+      { from, to: states[(i + 1) % 1000], input: "a" },
+      { from, to: states[(i * 7 + 3) % 1000], input: "b" },
+    ]);
+    const definition = { states, alphabet: ["a", "b"], transitions, start: "s0", accepts: ["s1", "s500", "s999"] };
+
+    assertSameMachine(readDot(graphviz, build(definition).generateDigraph()), definition);
+  });
+
   it("draws a chain of 20,000 states without overflowing the call stack", function () {
     this.timeout(30000);
-    const count = 20000;
-    const states = Array.from({ length: count }, (_, i) => `s${i}`);
-    const transitions = states.map((from, i) => ({ from, to: states[Math.min(i + 1, count - 1)], input: "a" }));
-    const dot = createFSA(states, ["a"], transitions, "s0", [states[count - 1]]).generateDigraph();
+    const states = Array.from({ length: 20000 }, (_, i) => `s${i}`);
+    const transitions = states.map((from, i) => ({ from, to: states[Math.min(i + 1, 19999)], input: "a" }));
+    const definition = { states, alphabet: ["a"], transitions, start: "s0", accepts: ["s19999"] };
 
-    assert.include(dot, `s${count - 2} -> s${count - 1} [ label = "a" ];`);
-    assert.include(dot, `s${count - 1} [shape = doublecircle];`);
-    assert.equal(dot.split("\n").length, 2 * count + 7);
+    assertSameMachine(readDot(graphviz, build(definition).generateDigraph()), definition);
   });
 });

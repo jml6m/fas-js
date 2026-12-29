@@ -35,7 +35,7 @@ export function readLabel(label) {
 }
 
 /**
- * @param graph the object Graphviz writes for a DOT text in its "json" format
+ * @param graph the object Graphviz writes for a DOT text in its "dot_json" format
  * @returns {{ states: string[], start: string, accepts: string[], transitions: { from: string, to: string, input: string }[] }}
  * Throws unless the graph has one start marker with one edge.
  */
@@ -69,10 +69,13 @@ export function readGraph(graph) {
 
 /**
  * @param graphviz a loaded Graphviz from @hpcc-js/wasm-graphviz
- * @returns the object Graphviz writes for the text in its "json" format. Throws when Graphviz rejects the text.
+ * @returns the object Graphviz writes for the text in its "dot_json" format. Throws when Graphviz rejects the text.
+ *
+ * The "nop2" layout places nothing, so Graphviz only reads the text. Placing the states of a large
+ * machine can take minutes, and the tests don't use the positions.
  */
 export function parseDot(graphviz, dot) {
-  return JSON.parse(graphviz.dot(dot, "json"));
+  return JSON.parse(graphviz.layout(dot, "dot_json", "nop2"));
 }
 
 /** The machine a DOT text shows, as Graphviz reads it. */
