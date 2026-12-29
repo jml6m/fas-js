@@ -1,0 +1,9 @@
+{
+  "type": "NFA",
+  "words": [
+    { "word": "", "accepted": true, "ends": ["c"], "reached": [["a", "b", "c"]] },
+    { "word": "0", "accepted": true, "ends": ["d"], "reached": [["a", "b", "c"], ["d"]] },
+    { "word": "00", "accepted": false, "ends": [], "reached": [["a", "b", "c"], ["d"], []] },
+    { "word": "000", "accepted": false, "ends": [], "reached": [["a", "b", "c"], ["d"], [], []] }
+  ]
+}

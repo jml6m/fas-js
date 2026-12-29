@@ -1,0 +1,14 @@
+{
+  "about": "the empty word is accepted through two ε-transitions, one after the other",
+  "definition": {
+    "states": ["a", "b", "c", "d"],
+    "alphabet": ["0"],
+    "transitions": [
+      { "from": "a", "to": "b", "input": "" },
+      { "from": "b", "to": "c", "input": "" },
+      { "from": "b", "to": "d", "input": "0" }
+    ],
+    "start": "a",
+    "accepts": ["c", "d"]
+  }
+}

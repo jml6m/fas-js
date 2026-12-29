@@ -1,0 +1,8 @@
+{
+  "type": "NFA",
+  "words": [
+    { "word": "0", "accepted": false, "ends": ["q1"], "reached": [["q1"], ["q1"]] },
+    { "word": "0100", "accepted": false, "ends": ["q1"], "reached": [["q1"], ["q1"], ["q1", "q2", "q3"], ["q1", "q3"], ["q1"]] },
+    { "word": "011", "accepted": true, "ends": ["q3", "q4"], "reached": [["q1"], ["q1"], ["q1", "q2", "q3"], ["q1", "q2", "q3", "q4"]] }
+  ]
+}

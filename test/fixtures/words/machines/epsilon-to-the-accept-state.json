@@ -1,0 +1,19 @@
+{
+  "about": "an accept state that only an ε-transition leads to",
+  "definition": {
+    "states": ["q1", "q2", "q3", "q4", "q5"],
+    "alphabet": ["a", "b"],
+    "transitions": [
+      { "from": "q1", "to": "q2", "input": "a" },
+      { "from": "q2", "to": "q2", "input": "a" },
+      { "from": "q2", "to": "q3", "input": "" },
+      { "from": "q3", "to": "q3,q4", "input": "b" },
+      { "from": "q3", "to": "q4", "input": "a" },
+      { "from": "q4", "to": "q4", "input": "a" },
+      { "from": "q4", "to": "q2", "input": "b" },
+      { "from": "q4", "to": "q5", "input": "" }
+    ],
+    "start": "q1",
+    "accepts": ["q5"]
+  }
+}

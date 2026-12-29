@@ -12,14 +12,6 @@ const WORKFLOWS = ".github/workflows";
 const read = (path) => readFileSync(resolve(ROOT, path), "utf8");
 const packageJson = JSON.parse(read("package.json"));
 
-describe("the coverage floor", function () {
-  it("is the target in codecov.yml, which can't read .c8rc.json", function () {
-    const target = Number(/^ *target: (\d+)%$/m.exec(read("codecov.yml"))[1]);
-    const { lines, statements, functions, branches } = JSON.parse(read(".c8rc.json"));
-    assert.deepEqual([lines, statements, functions, branches], [target, target, target, target]);
-  });
-});
-
 describe("the Node versions", function () {
   it("are the same in engines, for users, and in devEngines, for work on fas-js", function () {
     // npm ignores engines for the project itself once there is a devEngines

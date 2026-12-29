@@ -1,0 +1,12 @@
+{
+  "type": "NFA",
+  "words": [
+    { "word": "", "accepted": false, "ends": ["q1", "q2"], "reached": [["q1", "q2"]] },
+    { "word": "0", "accepted": false, "ends": ["q3"], "reached": [["q1", "q2"], ["q3"]] },
+    { "word": "00", "accepted": false, "ends": [], "reached": [["q1", "q2"], ["q3"], []] },
+    { "word": "10", "accepted": false, "ends": [], "reached": [["q1", "q2"], ["q4"], []] },
+    { "word": "010", "accepted": false, "ends": [], "reached": [["q1", "q2"], ["q3"], ["q4"], []] },
+    { "word": "1", "accepted": true, "ends": ["q4"], "reached": [["q1", "q2"], ["q4"]] },
+    { "word": "01", "accepted": true, "ends": ["q4"], "reached": [["q1", "q2"], ["q3"], ["q4"]] }
+  ]
+}

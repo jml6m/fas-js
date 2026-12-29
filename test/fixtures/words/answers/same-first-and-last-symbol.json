@@ -1,0 +1,14 @@
+{
+  "type": "DFA",
+  "words": [
+    { "word": "", "accepted": false, "ends": "s", "reached": ["s"] },
+    { "word": "ab", "accepted": false, "ends": "q2", "reached": ["s", "q1", "q2"] },
+    { "word": "aab", "accepted": false, "ends": "q2", "reached": ["s", "q1", "q1", "q2"] },
+    { "word": "baba", "accepted": false, "ends": "r2", "reached": ["s", "r1", "r2", "r1", "r2"] },
+    { "word": "a", "accepted": true, "ends": "q1", "reached": ["s", "q1"] },
+    { "word": "b", "accepted": true, "ends": "r1", "reached": ["s", "r1"] },
+    { "word": "aa", "accepted": true, "ends": "q1", "reached": ["s", "q1", "q1"] },
+    { "word": "bab", "accepted": true, "ends": "r1", "reached": ["s", "r1", "r2", "r1"] },
+    { "word": "ababba", "accepted": true, "ends": "q1", "reached": ["s", "q1", "q2", "q1", "q2", "q2", "q1"] }
+  ]
+}

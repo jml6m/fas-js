@@ -37,21 +37,3 @@ export function duplicates(dict: Record<string, number>): string[] {
   }
   return repeated;
 }
-
-// Equality function for Arrays containing primitive typed values
-export function compare(a1: Array<string | number | boolean>, a2: Array<string | number | boolean>): boolean {
-  const s1 = new Set(a1);
-  const s2 = new Set(a2);
-  return s1.size === s2.size && [...s1].every((v) => s2.has(v));
-}
-
-export function isSubsetOf<T>(subset: Set<T>, superset: Set<T>): boolean {
-  for (const item of subset) {
-    if (!superset.has(item)) return false;
-  }
-  return true;
-}
-
-export function isSupersetOf<T>(superset: Set<T>, subset: Set<T>): boolean {
-  return isSubsetOf(subset, superset);
-}

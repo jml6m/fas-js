@@ -35,6 +35,5 @@ No line or branch is excused with a comment (`/* c8 ignore next */`): the lint r
 
 ## Related work
 
-- #238 — prune coverage-driven tests; align docs with enforced thresholds
 - #235 — validate `lib/` artifacts, not only `src/` via tsx
 - #240 — property-based / generated DFA checks

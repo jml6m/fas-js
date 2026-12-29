@@ -89,6 +89,14 @@ for (const [kind, moves] of [
       });
     });
 
+    describe("a transition with an empty state name", function () {
+      it("is rejected with E-011", function () {
+        for (const empty of [{ from: "" }, { to: "" }]) {
+          assertThrowsCode(() => createFSA(["a", "b"], "0", [{ ...moves[0], ...empty }, moves[1]], "a", ["b"]), ErrorCode.INVALID_TRANSITION_OBJECT);
+        }
+      });
+    });
+
     describe("no states", function () {
       it("is rejected, because the start state is not one of them", function () {
         assertThrowsCode(() => createFSA([], "0", [], "a", []), ErrorCode.START_STATE_NOT_FOUND);
@@ -146,6 +154,19 @@ for (const [kind, moves] of [
     });
   });
 }
+
+describe("createFSA input rules, on the transitions of a DFA", function () {
+  it("one that is missing is rejected with E-008, also when there are none at all", function () {
+    assertThrowsCode(() => createFSA(["a", "b"], "0", DFA_MOVES.slice(1), "a", ["b"]), ErrorCode.MISSING_REQUIRED_TRANSITION);
+    assertThrowsCode(() => createFSA(["a", "b"], "0", [], "a", ["b"]), ErrorCode.MISSING_REQUIRED_TRANSITION);
+  });
+
+  it("a second one for the same state and symbol is rejected with E-012, wherever it leads", function () {
+    for (const to of ["a", "b"]) {
+      assertThrowsCode(() => createFSA(["a", "b"], "0", [...DFA_MOVES, { from: "a", to, input: "0" }], "a", ["b"]), ErrorCode.DUPLICATE_TRANSITION_OBJECT);
+    }
+  });
+});
 
 describe("createFSA input rules, on a list of destinations", function () {
   it("one that is not in Q, or an empty one, is rejected with E-007", function () {

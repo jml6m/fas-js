@@ -16,7 +16,7 @@ export function simulate(word: string[], fsa: FSA, logging = false, returnEndSta
 }
 
 /** Reads one symbol, from the state or states with these names. */
-export function stepOnce(symbol: string, from: string | string[], fsa: FSA, logging = false): string | string[] {
+export function stepOnce(symbol: string, from: string | string[], fsa: FSA, logging: boolean): string | string[] {
   const machine = machineOf(fsa);
   if (fsa instanceof NFA) return stepOnceNFA(symbol, from, machine, logging);
   return stepOnceDFA(symbol, from, machine, logging);

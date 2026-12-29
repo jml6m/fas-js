@@ -105,11 +105,16 @@ describe("a built automaton", function () {
       "use strict";
       symbols.push(symbol);
     }
+    function setSigma(alphabet, symbols) {
+      "use strict";
+      alphabet.sigma = symbols;
+    }
     expect(() => setName(start, "z")).to.throw(TypeError);
     expect(() => setOrigin(transition, start)).to.throw(TypeError);
     expect(() => setDest(transition, start)).to.throw(TypeError);
     expect(() => setInput(transition, "1")).to.throw(TypeError);
     expect(() => pushSymbol(machine.getAlphabet().sigma, "1")).to.throw(TypeError);
+    expect(() => setSigma(machine.getAlphabet(), ["1"])).to.throw(TypeError);
     assert.strictEqual(machine.getStartState().name, "a");
     assert.deepEqual(machine.getAlphabet().sigma, ["0"]);
     assert.strictEqual(simulateFSA("0", machine), true);

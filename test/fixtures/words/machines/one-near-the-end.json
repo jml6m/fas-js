@@ -1,0 +1,18 @@
+{
+  "about": "words with a 1 in the second or third place from the end",
+  "definition": {
+    "states": ["q1", "q2", "q3", "q4"],
+    "alphabet": ["0", "1"],
+    "transitions": [
+      { "from": "q1", "to": "q1", "input": "0" },
+      { "from": "q1", "to": "q1,q2", "input": "1" },
+      { "from": "q2", "to": "q3", "input": "0" },
+      { "from": "q2", "to": "q3", "input": "1" },
+      { "from": "q2", "to": "q3", "input": "" },
+      { "from": "q3", "to": "q4", "input": "0" },
+      { "from": "q3", "to": "q4", "input": "1" }
+    ],
+    "start": "q1",
+    "accepts": ["q4"]
+  }
+}

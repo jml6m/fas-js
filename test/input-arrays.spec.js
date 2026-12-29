@@ -278,7 +278,7 @@ describe("createFSA() reads its states and transitions through toArray()", funct
   });
 
   it("still throws TypeError for transitions that are not objects", function () {
-    for (const transitions of [undefined, "a", 5, true]) {
+    for (const transitions of [undefined, "a", 5, true, () => {}, [[]]]) {
       expect(() => createFSA(["a"], "0", transitions, "a", ["a"]), String(transitions)).to.throw(TypeError);
     }
   });
