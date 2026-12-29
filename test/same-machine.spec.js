@@ -17,6 +17,20 @@ const machine = {
 const [first, second] = machine.transitions;
 
 describe("assertSameMachine()", function () {
+  /*
+   * Two definitions are the same when all of these hold:
+   *
+   * - States: the same names, each listed the same number of times.
+   * - Start state: the same name.
+   * - Accept states: the same names, each listed the same number of times.
+   * - Transitions: the same combinations of `from`, `to` and `input`, each listed the same number of
+   *   times. An `input` of "" is an ε-transition and is compared like any other symbol.
+   *
+   * The order makes no difference, neither in the lists nor of the three keys of a transition.
+   *
+   * Everything is compared as text. A machine with renamed states is a different machine here, even
+   * when it accepts the same words. The alphabet isn't compared, because a drawing doesn't show it.
+   */
   it("passes for the same parts in another order", function () {
     assertSameMachine({ transitions: [{ input: "", to: "p", from: "q" }, first], accepts: ["q", "p"], start: "p", states: ["q", "p"] }, machine);
   });
