@@ -1,6 +1,5 @@
 /** What the `logging` argument prints: the states before and after each symbol. */
 import { ErrorCode } from "../src/constants/errors";
-import { RegularLanguage } from "../src/languages/RegularLanguage";
 import { createFSA, simulateFSA, stepOnceFSA } from "../src/modules";
 
 import { assert } from "chai";
@@ -56,7 +55,6 @@ describe("logging", function () {
     assert.isEmpty(printed(() => simulateFSA("ab", dfa)));
     assert.isEmpty(printed(() => simulateFSA("ab", nfa)));
     assert.isEmpty(printed(() => stepOnceFSA("a", "q0", nfa)));
-    assert.isEmpty(printed(() => RegularLanguage.fromAutomaton(nfa).contains("ab")));
   });
 
   for (const [name, machine, word, steps, end] of [

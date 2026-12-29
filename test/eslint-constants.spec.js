@@ -219,7 +219,7 @@ describe("ESLint: constant values live in src/constants/", function () {
       '"" has a named constant: use EMPTY_SYMBOL (src/constants/symbols.ts). If this is another thing that happens to have the same value, give it its own constant there.',
     ]);
     assert.deepEqual(await messageFor('export function parts(s: string): string[] {\n  return s.split(",");\n}\n'), [
-      '"," has a named constant: use DOT_LABEL_SEPARATOR (src/constants/dot.ts), DESTINATION_SEPARATOR (src/constants/symbols.ts) or SUBSET_STATE_SEPARATOR (src/constants/symbols.ts), whichever this is. If this is another thing that happens to have the same value, give it its own constant there.',
+      '"," has a named constant: use DOT_LABEL_SEPARATOR (src/constants/dot.ts) or DESTINATION_SEPARATOR (src/constants/symbols.ts), whichever this is. If this is another thing that happens to have the same value, give it its own constant there.',
     ]);
     assert.deepEqual(await messageFor('export const GREETING = "hello";\n'), [
       "'GREETING' is a constant value. Declare it in src/constants/ with a comment saying what it is for, and import it here.",

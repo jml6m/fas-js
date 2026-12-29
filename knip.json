@@ -1,5 +1,4 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "entry": ["src/languages/RegularLanguage.ts!"],
   "project": ["src/**/*.ts!", "{eslint-rules,scripts,test}/**/*.{js,mjs}"]
 }

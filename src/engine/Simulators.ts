@@ -9,7 +9,7 @@ import { simulateNFA, stepOnceNFA } from "./NFASimulators";
  */
 
 /** Runs a whole word, given as its symbols. */
-export function simulate(word: string[], fsa: FSA, logging = false, returnEndState = false): boolean | string | string[] {
+export function simulate(word: string[], fsa: FSA, logging: boolean, returnEndState: boolean): boolean | string | string[] {
   const machine = machineOf(fsa);
   if (fsa instanceof NFA) return simulateNFA(word, machine, logging, returnEndState);
   return simulateDFA(word, machine, logging, returnEndState);

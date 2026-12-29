@@ -107,12 +107,12 @@ describe("import checks", function () {
       });
 
       it("fails when other code in src/ uses a public function", function () {
-        const files = { ...layers, "src/languages/l.ts": 'import { run } from "../public/run";\nexport const l = run;\n' };
+        const files = { ...layers, "src/utils/l.ts": 'import { run } from "../public/run";\nexport const l = run;\n' };
         assertFails(check(files), "public-functions-are-for-callers");
       });
 
       it("fails when other code in src/ goes through modules.ts", function () {
-        const files = { ...layers, "src/languages/l.ts": 'import { run } from "../modules";\nexport const l = run;\n' };
+        const files = { ...layers, "src/utils/l.ts": 'import { run } from "../modules";\nexport const l = run;\n' };
         assertFails(check(files), "public-functions-are-for-callers");
       });
 
@@ -126,7 +126,6 @@ describe("import checks", function () {
       const layers = {
         "src/automata/machine.ts": 'import { numbers } from "./NumberedMachine";\nexport const machine = numbers;\n',
         "src/engine/run.ts": 'import { table } from "../core/table";\nexport const run = table;\n',
-        "src/languages/subsets.ts": 'import { table } from "../core/table";\nexport const subsets = table;\n',
         "src/automata/NumberedMachine.ts": 'import { table } from "../core/table";\nexport const numbers = table;\n',
         "src/core/table.ts": 'import { at } from "./at";\nexport const table = at;\n',
         "src/core/at.ts": "export const at = 1;\n",
