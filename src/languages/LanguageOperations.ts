@@ -1,6 +1,5 @@
 import { EMPTY_SYMBOL } from "../constants/symbols";
-import type { TransitionInput } from "../utils/DFAUtils";
-import type { FSADefinition } from "../utils/FSAUtils";
+import type { FSADefinition, TransitionInput } from "../utils/FSAUtils";
 import { cloneDefinitionWithPrefix, mergeAlphabets } from "./fsaHelpers";
 
 export function unionDefinitions(left: FSADefinition, right: FSADefinition): FSADefinition {

@@ -33,10 +33,7 @@ describe("Error catalog (#237)", function () {
 
   describe("E-002 DUPLICATE_STATE_NAMES", function () {
     it("throws the catalog message", function () {
-      const q1 = new State("q1");
-      const alphabet = new Alphabet("a");
-      const transitions = new Set([new Transition(q1, q1, "a")]);
-      expectCode(() => new DFA(new Set([q1, new State("q1")]), alphabet, transitions, q1, new Set()), ErrorCode.DUPLICATE_STATE_NAMES);
+      expectCode(() => createFSA(["q1", "q1"], "a", [{ from: "q1", to: "q1", input: "a" }], "q1", []), ErrorCode.DUPLICATE_STATE_NAMES);
     });
   });
 
@@ -62,41 +59,25 @@ describe("Error catalog (#237)", function () {
 
   describe("E-004 START_STATE_NOT_FOUND", function () {
     it("throws the catalog message", function () {
-      const q1 = new State("q1");
-      const q2 = new State("q2");
-      const alphabet = new Alphabet("a");
-      const transitions = new Set([new Transition(q1, q1, "a"), new Transition(q2, q2, "a")]);
-      expectCode(() => new DFA(new Set([q1, q2]), alphabet, transitions, new State("q9"), new Set([q2])), ErrorCode.START_STATE_NOT_FOUND);
+      expectCode(() => createFSA(["q1"], "a", [{ from: "q1", to: "q1", input: "a" }], "q9", ["q1"]), ErrorCode.START_STATE_NOT_FOUND);
     });
   });
 
   describe("E-005 ACCEPTS_NOT_SUBSET", function () {
     it("throws the catalog message", function () {
-      const q1 = new State("q1");
-      const q2 = new State("q2");
-      const alphabet = new Alphabet("a");
-      const transitions = new Set([new Transition(q1, q1, "a"), new Transition(q2, q2, "a")]);
-      expectCode(() => new DFA(new Set([q1]), alphabet, transitions, q1, new Set([q1, q2])), ErrorCode.ACCEPTS_NOT_SUBSET);
+      expectCode(() => createFSA(["q1"], "a", [{ from: "q1", to: "q1", input: "a" }], "q1", ["q1", "q2"]), ErrorCode.ACCEPTS_NOT_SUBSET);
     });
   });
 
   describe("E-006 ORIGIN_STATE_NOT_FOUND", function () {
     it("throws the catalog message", function () {
-      const q1 = new State("q1");
-      const q2 = new State("q2");
-      const alphabet = new Alphabet("a");
-      const transitions = new Set([new Transition(new State("q9"), q1, "a")]);
-      expectCode(() => new DFA(new Set([q1, q2]), alphabet, transitions, q1, new Set([q2])), ErrorCode.ORIGIN_STATE_NOT_FOUND);
+      expectCode(() => createFSA(["q1"], "a", [{ from: "q9", to: "q1", input: "a" }], "q1", ["q1"]), ErrorCode.ORIGIN_STATE_NOT_FOUND);
     });
   });
 
   describe("E-007 DEST_STATE_NOT_FOUND", function () {
     it("throws the catalog message", function () {
-      const q1 = new State("q1");
-      const q2 = new State("q2");
-      const alphabet = new Alphabet("a");
-      const transitions = new Set([new Transition(q1, new State("q9"), "a")]);
-      expectCode(() => new DFA(new Set([q1, q2]), alphabet, transitions, q1, new Set([q2])), ErrorCode.DEST_STATE_NOT_FOUND);
+      expectCode(() => createFSA(["q1"], "a", [{ from: "q1", to: "q9", input: "a" }], "q1", ["q1"]), ErrorCode.DEST_STATE_NOT_FOUND);
     });
   });
 

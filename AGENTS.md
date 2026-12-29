@@ -93,9 +93,16 @@ Constants in `src/` have [their own rules](style-guide.md#constants).
 - Regular core: `src/automata/`, `src/components/`, `src/engine/` (`Simulators.ts` indexes
   `DFASimulators` and `NFASimulators`), `src/languages/`, `src/utils/`.
 - A machine is stored and run as numbers. `src/core/` knows only those: how the transitions are
-  stored, and how a machine reads a symbol. [`NumberedMachine.ts`](src/utils/NumberedMachine.ts)
+  stored, and how a machine reads a symbol. [`NumberedMachine.ts`](src/automata/NumberedMachine.ts)
   is the only place that translates between names and numbers. Two import rules keep it that way
   (`health:circular`).
+- `FSA` is the abstract base class of `DFA` and `NFA`, and neither extends the other. `buildFSA` checks
+  the names in a definition, `DFA` and `NFA` apply their own rule for transitions and build a
+  `NumberedMachine`, and `FSA` holds it. Each rule is checked in one place, so the constructors trust their input.
+- Two types stand for a machine, and a parameter of each has the same name everywhere:
+  - `fsa: FSA`, whichever kind it is. `DFA` or `NFA` only where it has to be that kind, as in
+    `subsetConstruction(nfa: NFA)`.
+  - `machine: NumberedMachine` in the code that runs one kind, such as `simulateDFA` and `stepOnceDFA`.
 - No public function uses `src/languages/` yet, so it isn't in the published package. The regular
   expressions of v2 build on it.
 - **Do not** change the public API surface. That is a major-version decision for the maintainer.

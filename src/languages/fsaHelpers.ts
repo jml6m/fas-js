@@ -1,9 +1,8 @@
-import type { DFA } from "../automata";
+import type { FSA } from "../automata";
 import { DESTINATION_SEPARATOR, EMPTY_SYMBOL } from "../constants/symbols";
-import type { TransitionInput } from "../utils/DFAUtils";
-import type { FSADefinition } from "../utils/FSAUtils";
+import type { FSADefinition, TransitionInput } from "../utils/FSAUtils";
 
-export function languageAlphabetSymbols(fsa: DFA): string[] {
+export function languageAlphabetSymbols(fsa: FSA): string[] {
   return fsa
     .getAlphabet()
     .sigma.filter((symbol) => symbol !== EMPTY_SYMBOL)
@@ -15,7 +14,7 @@ export function mergeAlphabets(a: string[], b: string[]): string[] {
   return [...merged].sort();
 }
 
-export function exportFSADefinition(fsa: DFA): FSADefinition {
+export function exportFSADefinition(fsa: FSA): FSADefinition {
   const states = [...fsa.getStates()].map((state) => state.name).sort();
   const alphabet = languageAlphabetSymbols(fsa);
   const accepts = [...fsa.getAcceptStates()].map((state) => state.name).sort();

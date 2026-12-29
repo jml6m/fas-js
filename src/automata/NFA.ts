@@ -1,28 +1,40 @@
-import type { NFATransition, State } from "../components";
-import { Alphabet, Transition } from "../components";
+import type { State, Transition } from "../components";
+import { Alphabet } from "../components";
 import { EMPTY_SYMBOL } from "../constants/symbols";
-import { validateNFATransitions } from "../utils/NFAUtils";
-import { DFA } from "./DFA";
+import { FSA } from "./FSA";
+import { NumberedMachine } from "./NumberedMachine";
 
-export class NFA extends DFA {
-  constructor(states: Set<State>, alphabet: Alphabet, tfunc: Set<NFATransition>, start: State, accepts: Set<State>) {
-    // ε is added to this automaton's own alphabet, not the caller's.
-    const symbols = [...alphabet.sigma];
-    if (!symbols.includes(EMPTY_SYMBOL)) symbols.push(EMPTY_SYMBOL);
-    const ownAlphabet = new Alphabet(symbols);
-
-    // If NFATransition has multiple dest states, break them up into separate Transitions
-    const expandedTfunc = new Set<Transition>();
-    for (const _t of tfunc) {
-      _t.dest.forEach((_dest) => {
-        expandedTfunc.add(new Transition(_t.origin, _dest, _t.input));
-      });
-    }
-
-    super(states, ownAlphabet, expandedTfunc, start, accepts, validateNFATransitions);
+export class NFA extends FSA {
+  constructor(states: Set<State>, alphabet: Alphabet, tfunc: Set<Transition>, start: State, accepts: Set<State>) {
+    const withEpsilon = new Alphabet([...new Set([...alphabet.sigma, EMPTY_SYMBOL])]);
+    super(new NumberedMachine({ states, alphabet: withEpsilon, tfunc: withoutRepeats(tfunc), start, accepts }, "NFA"));
   }
 
-  getType(): string {
+  getType(): "NFA" {
     return "NFA";
   }
+}
+
+/** An NFA may have any number of transitions for a state and a symbol, also none. Of a repeated one, the first is kept. */
+function withoutRepeats(tfunc: Set<Transition>): Set<Transition> {
+  const kept = new Set<Transition>();
+  // A map makes the search for a repeat linear in the number of transitions
+  const seen = new Map<State, Map<string, Set<State>>>();
+  for (const transition of tfunc) {
+    const { origin, input, dest } = transition;
+    let byInput = seen.get(origin);
+    if (byInput === undefined) {
+      byInput = new Map();
+      seen.set(origin, byInput);
+    }
+    let dests = byInput.get(input);
+    if (dests === undefined) {
+      dests = new Set();
+      byInput.set(input, dests);
+    }
+    if (dests.has(dest)) continue;
+    dests.add(dest);
+    kept.add(transition);
+  }
+  return kept;
 }

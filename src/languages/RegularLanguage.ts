@@ -1,4 +1,4 @@
-import type { DFA } from "../automata";
+import type { FSA } from "../automata";
 import { NFA } from "../automata";
 import { ErrorCode } from "../constants/errors";
 import { simulate } from "../engine/Simulators";
@@ -12,24 +12,24 @@ import { concatDefinitions, kleeneStarDefinition, unionDefinitions } from "./Lan
 import { subsetConstruction } from "./NFAtoDFA";
 
 export class RegularLanguage extends Language {
-  readonly #automaton: DFA;
+  readonly #fsa: FSA;
 
-  constructor(automaton: DFA) {
+  constructor(fsa: FSA) {
     super();
-    this.#automaton = automaton;
+    this.#fsa = fsa;
   }
 
   getClassification(): LanguageClassification {
     return "regular";
   }
 
-  static fromAutomaton(automaton: DFA): RegularLanguage {
-    return new RegularLanguage(automaton);
+  static fromAutomaton(fsa: FSA): RegularLanguage {
+    return new RegularLanguage(fsa);
   }
 
   contains(word: Word): boolean {
     try {
-      return Boolean(simulate(toSymbols(word), this.#automaton));
+      return Boolean(simulate(toSymbols(word), this.#fsa));
     } catch (error) {
       if (error instanceof Error && error.message === ErrorCode.INVALID_INPUT_CHAR) {
         return false;
@@ -38,16 +38,16 @@ export class RegularLanguage extends Language {
     }
   }
 
-  getAutomaton(): DFA {
-    return this.#automaton;
+  getAutomaton(): FSA {
+    return this.#fsa;
   }
 
   getAlphabetSymbols(): readonly AlphabetSymbol[] {
-    return languageAlphabetSymbols(this.#automaton);
+    return languageAlphabetSymbols(this.#fsa);
   }
 
   toDefinition(): FSADefinition {
-    return exportFSADefinition(this.#automaton);
+    return exportFSADefinition(this.#fsa);
   }
 
   union(other: RegularLanguage): RegularLanguage {
@@ -66,11 +66,11 @@ export class RegularLanguage extends Language {
   }
 
   toDFA(): RegularLanguage {
-    if (!(this.#automaton instanceof NFA)) {
+    if (!(this.#fsa instanceof NFA)) {
       return this;
     }
 
-    const { definition } = subsetConstruction(this.#automaton);
+    const { definition } = subsetConstruction(this.#fsa);
     return RegularLanguage.fromAutomaton(buildFSA(definition));
   }
 }

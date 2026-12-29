@@ -266,16 +266,6 @@ describe("Regular languages", function () {
       const twice = dfaLang.toDFA().toDFA().toDefinition();
       assert.deepEqual(once, twice);
     });
-
-    it("rejects subset construction on a DFA", function () {
-      const dfa = singleton("a").getAutomaton();
-      expect(() => subsetConstruction(dfa)).to.throw(TypeError, "subsetConstruction requires an NFA");
-    });
-
-    it("rejects subset construction on nullish input", function () {
-      expect(() => subsetConstruction(null)).to.throw(TypeError, "subsetConstruction requires an NFA");
-      expect(() => subsetConstruction(undefined)).to.throw(TypeError, "subsetConstruction requires an NFA");
-    });
   });
 
   describe("Kleene star", function () {

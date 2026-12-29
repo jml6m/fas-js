@@ -1,5 +1,5 @@
 import { NFA } from "../src/automata";
-import { Alphabet, NFATransition, State } from "../src/components";
+import { Alphabet, State, Transition } from "../src/components";
 import { createFSA, simulateFSA, stepOnceFSA } from "../src/modules";
 
 import { assert, expect } from "chai";
@@ -160,7 +160,7 @@ describe("a built automaton", function () {
   it("leaves the alphabet passed to an NFA constructor without ε", function () {
     const q = new State("q");
     const given = new Alphabet("0");
-    const nfa = new NFA(new Set([q]), given, new Set([new NFATransition(q, [q], "0")]), q, new Set([q]));
+    const nfa = new NFA(new Set([q]), given, new Set([new Transition(q, q, "0")]), q, new Set([q]));
     assert.deepEqual(given.sigma, ["0"]);
     assert.deepEqual(nfa.getAlphabet().sigma, ["0", ""]);
     assert.notStrictEqual(nfa.getAlphabet(), given);

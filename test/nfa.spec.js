@@ -1,5 +1,5 @@
 import { NFA } from "../src/automata";
-import { Alphabet, NFATransition, State, Transition } from "../src/components";
+import { Alphabet, State, Transition } from "../src/components";
 import { ErrorCode } from "../src/constants/errors";
 import { compare } from "../src/globals/globals";
 import { createFSA } from "../src/modules";
@@ -9,7 +9,7 @@ import { assert, expect } from "chai";
 describe("NFA Creation", function () {
   describe("NFA#constructor()", function () {
     let q1, q2, q3, q4;
-    let t1, t2, t3, t4, t5, t6, t7;
+    let t1, t2, t3, t4, t5, t6, t7, t8;
     let c1, c2, c3, c4, c5, c6, c7, c8; // TFunc acceptance
     let states, alphabet, accepts, transitions, checkTfunc;
 
@@ -23,14 +23,15 @@ describe("NFA Creation", function () {
       alphabet = new Alphabet(["0", "1", ""]);
       accepts = new Set([q4]);
 
-      t1 = new NFATransition(q1, [q1], "0");
-      t2 = new NFATransition(q1, [q1, q2], "1");
-      t3 = new NFATransition(q2, [q3], "0");
-      t4 = new NFATransition(q2, [q3], "");
-      t5 = new NFATransition(q3, [q4], "1");
-      t6 = new NFATransition(q4, [q4], "0");
-      t7 = new NFATransition(q4, [q4], "1");
-      transitions = new Set([t1, t2, t3, t4, t5, t6, t7]);
+      t1 = new Transition(q1, q1, "0");
+      t2 = new Transition(q1, q1, "1");
+      t3 = new Transition(q2, q3, "0");
+      t4 = new Transition(q2, q3, "");
+      t5 = new Transition(q3, q4, "1");
+      t6 = new Transition(q4, q4, "0");
+      t7 = new Transition(q4, q4, "1");
+      t8 = new Transition(q1, q2, "1");
+      transitions = new Set([t1, t2, t3, t4, t5, t6, t7, t8]);
 
       c1 = new Transition(q1, q1, "0");
       c2 = new Transition(q1, q1, "1");
@@ -80,26 +81,24 @@ describe("NFA Creation", function () {
     });
 
     it("Should fail because tfunc contains invalid origin state", function () {
-      const ftfunc = new Set([t1, new NFATransition(new State("q99"), [q4], "1")]);
-      expect(() => new NFA(states, alphabet, ftfunc, q1, accepts)).to.throw(ErrorCode.ORIGIN_STATE_NOT_FOUND);
+      expect(() => createFSA(["q1", "q4"], "01", { from: "q99", to: "q1,q4", input: "1" }, "q1", "q4")).to.throw(ErrorCode.ORIGIN_STATE_NOT_FOUND);
     });
 
     it("Should fail because tfunc contains invalid dest state", function () {
-      const ftfunc = new Set([t1, new NFATransition(q4, [new State("q99")], "1")]);
-      expect(() => new NFA(states, alphabet, ftfunc, q1, accepts)).to.throw(ErrorCode.DEST_STATE_NOT_FOUND);
+      expect(() => createFSA(["q1", "q4"], "01", { from: "q4", to: "q1,q99", input: "1" }, "q1", "q4")).to.throw(ErrorCode.DEST_STATE_NOT_FOUND);
     });
 
     it("Should fail because tfunc contains invalid input char", function () {
-      const ftfunc = new Set([t1, new NFATransition(q4, [q4], "9")]);
+      const ftfunc = new Set([t1, new Transition(q4, q4, "9")]);
       expect(() => new NFA(states, alphabet, ftfunc, q1, accepts)).to.throw(ErrorCode.INVALID_INPUT_CHAR);
     });
 
     it("Should reduce tfunc if additional transitions found or invalid transition", function () {
-      const tt2 = new NFATransition(q1, [q2], "1");
-      const tt3 = new NFATransition(q2, [q2], "0");
-      const tt4 = new NFATransition(q2, [q1], "1");
-      const tt5 = new NFATransition(q2, [q2], "0"); // Should be ignored - duplicate origin/dest/input
-      const tt6 = new NFATransition(q1, [q1], "0");
+      const tt2 = new Transition(q1, q2, "1");
+      const tt3 = new Transition(q2, q2, "0");
+      const tt4 = new Transition(q2, q1, "1");
+      const tt5 = new Transition(q2, q2, "0"); // Should be ignored - duplicate origin/dest/input
+      const tt6 = new Transition(q1, q1, "0");
       const transitions2 = new Set([tt2, tt3, tt4, tt5, tt6]);
 
       const nfa = new NFA(states, alphabet, transitions2, q1, accepts);
@@ -109,7 +108,7 @@ describe("NFA Creation", function () {
 
   describe("NFA#generateDigraph()", function () {
     let q1, q2, q3, q4;
-    let t1, t2, t3, t4, t5, t6, t7, t8;
+    let t1, t2, t3, t4, t5, t6, t7, t8, t9;
     let states, alphabet, accepts, transitions, nfa;
 
     before(function () {
@@ -122,15 +121,16 @@ describe("NFA Creation", function () {
       alphabet = new Alphabet(["0", "1", "label", "a", "b"]);
       accepts = new Set([q4]);
 
-      t1 = new NFATransition(q1, [q1], "0");
-      t2 = new NFATransition(q1, [q1, q2], "label");
-      t3 = new NFATransition(q2, [q3], "0");
-      t4 = new NFATransition(q2, [q3], "");
-      t5 = new NFATransition(q3, [q4], "1");
-      t6 = new NFATransition(q4, [q4], "0");
-      t7 = new NFATransition(q4, [q4], "a");
-      t8 = new NFATransition(q4, [q4], "b");
-      transitions = new Set([t1, t2, t3, t4, t5, t6, t7, t8]);
+      t1 = new Transition(q1, q1, "0");
+      t2 = new Transition(q1, q1, "label");
+      t3 = new Transition(q2, q3, "0");
+      t4 = new Transition(q2, q3, "");
+      t5 = new Transition(q3, q4, "1");
+      t6 = new Transition(q4, q4, "0");
+      t7 = new Transition(q4, q4, "a");
+      t8 = new Transition(q4, q4, "b");
+      t9 = new Transition(q1, q2, "label");
+      transitions = new Set([t1, t2, t3, t4, t5, t6, t7, t8, t9]);
       nfa = new NFA(states, alphabet, transitions, q1, accepts);
     });
 
