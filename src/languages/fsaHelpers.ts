@@ -1,10 +1,10 @@
-import type { Automaton } from "../automata";
+import type { FSA } from "../automata";
 import { DESTINATION_SEPARATOR, EMPTY_SYMBOL } from "../constants/symbols";
 import type { TransitionInput } from "../utils/DFAUtils";
 import type { FSADefinition } from "../utils/FSAUtils";
 
-export function languageAlphabetSymbols(automaton: Automaton): string[] {
-  return automaton
+export function languageAlphabetSymbols(fsa: FSA): string[] {
+  return fsa
     .getAlphabet()
     .sigma.filter((symbol) => symbol !== EMPTY_SYMBOL)
     .sort();
@@ -15,15 +15,15 @@ export function mergeAlphabets(a: string[], b: string[]): string[] {
   return [...merged].sort();
 }
 
-export function exportFSADefinition(automaton: Automaton): FSADefinition {
-  const states = [...automaton.getStates()].map((state) => state.name).sort();
-  const alphabet = languageAlphabetSymbols(automaton);
-  const accepts = [...automaton.getAcceptStates()].map((state) => state.name).sort();
-  const start = automaton.getStartState().name;
+export function exportFSADefinition(fsa: FSA): FSADefinition {
+  const states = [...fsa.getStates()].map((state) => state.name).sort();
+  const alphabet = languageAlphabetSymbols(fsa);
+  const accepts = [...fsa.getAcceptStates()].map((state) => state.name).sort();
+  const start = fsa.getStartState().name;
 
   // Destinations by origin state, then by input symbol
   const grouped = new Map<string, Map<string, Set<string>>>();
-  for (const transition of automaton.getTFunc()) {
+  for (const transition of fsa.getTFunc()) {
     const byInput = grouped.get(transition.origin.name) ?? new Map<string, Set<string>>();
     const destinations = byInput.get(transition.input) ?? new Set<string>();
     destinations.add(transition.dest.name);

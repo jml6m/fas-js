@@ -4,19 +4,19 @@ import { join, resolve } from "node:path";
 import { assert } from "chai";
 import ts from "typescript";
 
-import { Automaton, DFA, NFA } from "../src/automata";
+import { DFA, FSA, NFA } from "../src/automata";
 
 const root = resolve(import.meta.dirname, "..");
 const { options } = ts.parseJsonConfigFileContent(ts.readConfigFile(join(root, "tsconfig.json"), ts.sys.readFile).config, ts.sys, root);
 
-const NEEDS = `import type { Automaton, DFA, NFA } from "./automata";
+const NEEDS = `import type { DFA, FSA, NFA } from "./automata";
 import { subsetConstruction } from "./languages/NFAtoDFA";
 declare const dfa: DFA;
 declare const nfa: NFA;
-declare const either: DFA | NFA;
+declare const either: FSA;
 declare function needsDFA(machine: DFA): void;
 declare function needsNFA(machine: NFA): void;
-declare function needsAutomaton(machine: Automaton): void;
+declare function needsFSA(machine: FSA): void;
 const handWritten = {
   getStates: () => dfa.getStates(),
   getAlphabet: () => dfa.getAlphabet(),
@@ -28,13 +28,13 @@ const handWritten = {
 };
 `;
 
-const ACCEPTED = ["needsDFA(dfa)", "needsNFA(nfa)", "needsAutomaton(dfa)", "needsAutomaton(nfa)", "needsAutomaton(either)", "subsetConstruction(nfa)"];
+const ACCEPTED = ["needsDFA(dfa)", "needsNFA(nfa)", "needsFSA(dfa)", "needsFSA(nfa)", "needsFSA(either)", "subsetConstruction(nfa)"];
 const REFUSED = [
   "needsNFA(dfa)",
   "needsDFA(nfa)",
   "needsNFA(either)",
   "needsDFA(either)",
-  "needsAutomaton(handWritten)",
+  "needsFSA(handWritten)",
   "needsDFA(handWritten)",
   "subsetConstruction(dfa)",
   "subsetConstruction(null)",
@@ -73,8 +73,8 @@ describe("the types of the automata", function () {
     });
   }
 
-  it("put both kinds directly below the shared class", function () {
-    assert.strictEqual(Object.getPrototypeOf(DFA), Automaton);
-    assert.strictEqual(Object.getPrototypeOf(NFA), Automaton);
+  it("put both kinds directly below FSA", function () {
+    assert.strictEqual(Object.getPrototypeOf(DFA), FSA);
+    assert.strictEqual(Object.getPrototypeOf(NFA), FSA);
   });
 });

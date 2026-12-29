@@ -96,10 +96,10 @@ Constants in `src/` have [their own rules](style-guide.md#constants).
   stored, and how a machine reads a symbol. [`NumberedMachine.ts`](src/utils/NumberedMachine.ts)
   is the only place that translates between names and numbers. Two import rules keep it that way
   (`health:circular`).
-- Each layer takes a machine as one type, and the parameter has the same name everywhere:
-  - `fsa: FSA` in `src/public/`: what a caller passes in.
-  - `automaton: Automaton` in the code behind it: either kind. `DFA` or `NFA` only where it has to be
-    that kind, as in `subsetConstruction(nfa: NFA)`.
+- `FSA` is the abstract base class of `DFA` and `NFA`, and neither extends the other. Two types stand
+  for a machine, and a parameter of each has the same name everywhere:
+  - `fsa: FSA`, whichever kind it is. `DFA` or `NFA` only where it has to be that kind, as in
+    `subsetConstruction(nfa: NFA)`.
   - `machine: NumberedMachine` in the code that runs one kind, such as `simulateDFA` and `stepOnceDFA`.
 - No public function uses `src/languages/` yet, so it isn't in the published package. The regular
   expressions of v2 build on it.

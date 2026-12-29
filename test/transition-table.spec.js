@@ -1,6 +1,6 @@
 import { assert } from "chai";
 
-import { numbersOf } from "../src/automata/Automaton";
+import { numbersOf } from "../src/automata";
 import * as source from "../src/modules";
 
 // Declared in an order that is neither by state nor by symbol

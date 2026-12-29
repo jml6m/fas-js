@@ -1,6 +1,6 @@
+import type { FSA } from "../automata";
 import { ErrorCode } from "../constants/errors";
 import { toArray, toSymbols } from "../globals/globals";
-import type { FSA } from "../interfaces/FSA";
 import type { TransitionInput } from "../utils/DFAUtils";
 import { buildFSA } from "../utils/FSAUtils";
 import { requireString, requireStrings } from "./checks";

@@ -2,24 +2,23 @@ import type { State, Transition } from "../components";
 import { Alphabet } from "../components";
 import { ErrorCode } from "../constants/errors";
 import { checkStateDuplicates, isSubsetOf } from "../globals/globals";
-import type { FSA } from "../interfaces/FSA";
 import { toDot } from "../utils/Digraph";
 import type { NumberedMachine } from "../utils/NumberedMachine";
 import { numberMachine, stateAt, statesAt, transitionsOf } from "../utils/NumberedMachine";
 
 // Set inside the class, the only place that can read the private field
-let ownNumbers: (automaton: Automaton) => NumberedMachine;
+let ownNumbers: (fsa: FSA) => NumberedMachine;
 
-/** What every kind of automaton shares: the parts it holds and the getters. A kind adds the rules for its transitions. */
-export abstract class Automaton implements FSA {
+/** A finite state automaton: the 5-tuple, and what every kind shares. A kind adds the rules for its transitions. */
+export abstract class FSA {
   readonly #alphabet: Alphabet;
   readonly #numbers: NumberedMachine; // Q, δ, q0 and F
 
   static {
-    ownNumbers = (automaton): NumberedMachine => automaton.#numbers;
+    ownNumbers = (fsa): NumberedMachine => fsa.#numbers;
   }
 
-  constructor(
+  protected constructor(
     states: Set<State>,
     alphabet: Alphabet,
     tfunc: Set<Transition>,
@@ -55,30 +54,36 @@ export abstract class Automaton implements FSA {
   /*
    * Getters
    */
+  /** Q */
   getStates(): Set<State> {
     return new Set(this.#numbers.states);
   }
+  /** Σ */
   getAlphabet(): Alphabet {
     return this.#alphabet;
   }
+  /** δ */
   getTFunc(): Set<Transition> {
     return transitionsOf(this.#numbers);
   }
+  /** q0 */
   getStartState(): State {
     return stateAt(this.#numbers, this.#numbers.start);
   }
+  /** F */
   getAcceptStates(): Set<State> {
     return new Set(statesAt(this.#numbers, this.#numbers.accepts));
   }
+
   // The constructor calls this too, so it can't depend on a field of the subclass
-  abstract getType(): "DFA" | "NFA";
+  abstract getType(): string;
 
   generateDigraph(): string {
     return toDot(this.getStates(), this.getTFunc(), this.getStartState(), this.getAcceptStates());
   }
 }
 
-/** An automaton as numbers, for the library's own code only: a caller could change the arrays. */
-export function numbersOf(automaton: Automaton): NumberedMachine {
-  return ownNumbers(automaton);
+/** An FSA as numbers, for the library's own code only: a caller could change the arrays. */
+export function numbersOf(fsa: FSA): NumberedMachine {
+  return ownNumbers(fsa);
 }

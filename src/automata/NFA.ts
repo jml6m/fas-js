@@ -2,9 +2,9 @@ import type { NFATransition, State } from "../components";
 import { Alphabet, Transition } from "../components";
 import { EMPTY_SYMBOL } from "../constants/symbols";
 import { validateNFATransitions } from "../utils/NFAUtils";
-import { Automaton } from "./Automaton";
+import { FSA } from "./FSA";
 
-export class NFA extends Automaton {
+export class NFA extends FSA {
   constructor(states: Set<State>, alphabet: Alphabet, tfunc: Set<NFATransition>, start: State, accepts: Set<State>) {
     // ε is added to this automaton's own alphabet, not the caller's.
     const symbols = [...alphabet.sigma];

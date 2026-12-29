@@ -1,4 +1,4 @@
-import type { Automaton } from "../automata";
+import type { FSA } from "../automata";
 import { DFA, NFA } from "../automata";
 import { Alphabet, NFATransition, State, Transition } from "../components";
 import { ErrorCode } from "../constants/errors";
@@ -45,8 +45,8 @@ function createNFA(states: Map<string, State>, alphabet: Alphabet, transitions: 
   return new NFA(new Set(states.values()), alphabet, _tfunc, start, accepts);
 }
 
-/** Builds the automaton that a definition describes, and refuses a definition that breaks a rule. */
-export function buildFSA({ states: names, alphabet: symbols, transitions, start, accepts }: FSADefinition): Automaton {
+/** Builds the FSA that a definition describes, and refuses a definition that breaks a rule. */
+export function buildFSA({ states: names, alphabet: symbols, transitions, start, accepts }: FSADefinition): FSA {
   const states = new Map<string, State>();
   for (const name of names) {
     if (states.has(name)) throw new Error(ErrorCode.DUPLICATE_STATE_NAMES);
