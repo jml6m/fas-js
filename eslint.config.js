@@ -1,4 +1,5 @@
 import eslint from "@eslint/js";
+import json from "@eslint/json";
 import { defineConfig, includeIgnoreFile } from "eslint/config";
 import globals from "globals";
 import { fileURLToPath } from "node:url";
@@ -75,15 +76,27 @@ const NEUTRAL_VALUES = ["Literal[value=' ']", "Literal[value='\\n']", "Literal[r
 
 export default defineConfig(
   includeIgnoreFile(fileURLToPath(new URL(".gitignore", import.meta.url)), { gitignoreResolution: true }),
-  eslint.configs.recommended,
-  tseslint.configs.recommended,
   {
-    // In every file
+    // Every file with code
+    files: ["**/*.{js,mjs,cjs,ts}"],
+    extends: [eslint.configs.recommended, tseslint.configs.recommended],
     rules: {
       "@typescript-eslint/no-unused-vars": ["error", { ignoreRestSiblings: true }],
       "@typescript-eslint/ban-ts-comment": ["error", { "ts-expect-error": true }],
       "no-warning-comments": ["error", { terms: OFF_SWITCHES, location: "anywhere" }],
     },
+  },
+  {
+    // JSON.parse keeps the last of two keys with the same name and says nothing. A comment is an error here too.
+    files: ["**/*.json"],
+    plugins: { json },
+    language: "json/json",
+    extends: ["json/recommended"],
+  },
+  {
+    // npm names the project itself "" there
+    files: ["package-lock.json"],
+    rules: { "json/no-empty-keys": "off" },
   },
   {
     // What runs on Node. The compiler decides which globals the TypeScript files may use.

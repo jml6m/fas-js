@@ -1,9 +1,9 @@
 import type { FSA } from "../automata";
 import { ErrorCode } from "../constants/errors";
 import { toArray, toSymbols } from "../globals/globals";
+import { requireString, requireStrings } from "../input/checks";
 import type { TransitionInput } from "../utils/FSAUtils";
 import { buildFSA } from "../utils/FSAUtils";
-import { requireString, requireStrings } from "./checks";
 
 // A missing field is an invalid transition. A field that is present and not a string is a type error.
 function requireTransition(value: unknown): TransitionInput {

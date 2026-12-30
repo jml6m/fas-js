@@ -27,10 +27,17 @@ module.exports = {
     {
       name: "public-functions-are-for-callers",
       comment:
-        "src/public/ is where a call from outside enters: it checks what a caller passes in, and then calls the code behind it. Code in src/ calls that code directly, so a public function always means a call from outside.",
+        "src/public/ holds the public functions, and only src/modules.ts uses them, to export them: a public function checks what a caller passes in, and then calls the code behind it. Code in src/ calls that code directly, also in src/public/, so a public function always means a call from outside.",
       severity: "error",
-      from: { path: "^src/", pathNot: "^src/(public/|modules\\.ts$)" },
+      from: { path: "^src/", pathNot: "^src/modules\\.ts$" },
       to: { path: "^src/(public/|modules\\.ts$)" },
+    },
+    {
+      name: "input-is-checked-once",
+      comment: "src/input/ checks what a caller passes in. Only a public function does that: the code behind it trusts its types.",
+      severity: "error",
+      from: { path: "^src/", pathNot: "^src/(public|input)/" },
+      to: { path: "^src/input/" },
     },
     {
       name: "modules-exports-only-public",

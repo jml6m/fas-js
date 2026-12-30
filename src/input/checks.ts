@@ -1,7 +1,8 @@
 import { FSA } from "../automata";
 
 /*
- * What a caller passes in is checked once, in this folder. The code behind it trusts the types.
+ * What a caller passes in is checked once, by the functions in src/public/ and with these checks. The
+ * code behind them trusts its types.
  */
 
 export function requireString(value: unknown): string {
