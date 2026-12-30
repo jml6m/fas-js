@@ -1,0 +1,13 @@
+{
+  "about": "a line break and a tab in the name of a state",
+  "definition": {
+    "states": ["first\nsecond", "a\tb"],
+    "alphabet": ["0"],
+    "transitions": [
+      { "from": "first\nsecond", "to": "a\tb", "input": "0" },
+      { "from": "a\tb", "to": "first\nsecond", "input": "0" }
+    ],
+    "start": "first\nsecond",
+    "accepts": ["a\tb"]
+  }
+}

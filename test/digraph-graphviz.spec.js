@@ -7,6 +7,7 @@ import { Graphviz } from "@hpcc-js/wasm-graphviz";
 import { assert } from "chai";
 
 import { parseDot } from "./helpers/readDot.js";
+import { readPicture } from "./helpers/readPicture.js";
 
 describe("Graphviz output the digraph tests rely on (#520)", function () {
   let graphviz;
@@ -35,6 +36,23 @@ describe("Graphviz output the digraph tests rely on (#520)", function () {
     }
   });
 
+  // The two kinds of name that a drawing gives a label of its own
+  describe("names it shows as something else", function () {
+    const shown = (dot) => readPicture(graphviz, dot).states;
+
+    it("replaces a name that starts with %, but not a label", function () {
+      assert.match(shown('digraph { "%a" [shape=circle]; }')[0], /^%\d+$/);
+      assert.deepEqual(shown('digraph { "%a" [shape=circle, label="%a"]; }'), ["%a"]);
+      assert.deepEqual(shown('digraph { "a%" [shape=circle]; }'), ["a%"]);
+    });
+
+    it("shows a character reference as its character, and &amp; as &", function () {
+      assert.deepEqual(shown('digraph { "&lt;" [shape=circle]; "&#60;" [shape=circle]; }'), ["<", "<"]);
+      assert.deepEqual(shown('digraph { a [shape=circle, label="&amp;lt;"]; }'), ["&lt;"]);
+      assert.deepEqual(shown('digraph { "&" [shape=circle]; "R&D" [shape=circle]; }'), ["&", "R&D"]);
+    });
+  });
+
   describe("labels", function () {
     for (const [kind, dot, expected] of [
       ["text with commas and ε", 'digraph { a -> b [ label = "x,ε" ]; }', ["x,ε"]],
@@ -53,6 +71,12 @@ describe("Graphviz output the digraph tests rely on (#520)", function () {
         assert.equal(parseDot(graphviz, `digraph { a [shape = ${shape}]; }`).objects[0].shape, shape);
       });
     }
+
+    it("returns no shape when nothing sets it, and draws an oval", function () {
+      const dot = "digraph { a; }";
+      assert.notProperty(parseDot(graphviz, dot).objects[0], "shape");
+      assert.throws(() => readPicture(graphviz, dot), "state a is drawn as an oval");
+    });
 
     it("returns the default that was set before the node, and leaves earlier nodes alone", function () {
       const { objects } = parseDot(graphviz, "digraph { a [shape = doublecircle]; node [shape = point]; qi; node [shape = circle]; b; }");

@@ -1,0 +1,4 @@
+{
+  "about": "the direction is missing, so Graphviz draws from top to bottom",
+  "error": "expected rankdir to be LR, found undefined"
+}

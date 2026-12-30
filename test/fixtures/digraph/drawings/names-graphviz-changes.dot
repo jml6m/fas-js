@@ -1,0 +1,23 @@
+digraph fsa {
+  rankdir=LR;
+  qi [shape=point];
+  "%" [shape=circle, label="%"];
+  "%1" [shape=doublecircle, label="%1"];
+  "&lt;" [shape=doublecircle, label="&amp;lt;"];
+  "<" [shape=circle];
+  "&#60;" [shape=circle, label="&amp;#60;"];
+  "&amp;" [shape=circle, label="&amp;amp;"];
+  "&" [shape=circle];
+  "R&D; 50%" [shape=circle, label="R&amp;D; 50%"];
+  "a&#;  b" [shape=circle, label="a&amp;#;  b"];
+  qi -> "%";
+  "%" -> "%1" [label="%,&,&a\\,b;,&amp;amp;,&amp;lt;,<"];
+  "%1" -> "&lt;" [label="&"];
+  "&lt;" -> "<" [label="&"];
+  "<" -> "&#60;" [label="&"];
+  "&#60;" -> "&amp;" [label="&"];
+  "&amp;" -> "&" [label="&"];
+  "&" -> "R&D; 50%" [label="&"];
+  "R&D; 50%" -> "a&#;  b" [label="&"];
+  "a&#;  b" -> "%" [label="ε"];
+}

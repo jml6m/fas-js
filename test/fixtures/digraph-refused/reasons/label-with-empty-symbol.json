@@ -1,0 +1,4 @@
+{
+  "about": "a label has nothing between two commas",
+  "error": "a label has nothing where a symbol should be: \"a,,b\""
+}

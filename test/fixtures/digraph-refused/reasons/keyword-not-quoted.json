@@ -1,0 +1,4 @@
+{
+  "about": "a state named node is not quoted, so the text is not DOT",
+  "error": "syntax error in line 6 near 'node'"
+}

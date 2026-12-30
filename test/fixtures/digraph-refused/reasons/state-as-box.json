@@ -1,0 +1,4 @@
+{
+  "about": "a normal state is a box",
+  "error": "state q1 is neither a circle nor a double circle: box"
+}

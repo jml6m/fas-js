@@ -1,16 +1,38 @@
 import type { State, Transition } from "../components";
-import { DOT_IDENTIFIER, DOT_INDENT, DOT_KEYWORDS, DOT_LABEL_SEPARATOR, DOT_NUMERAL, DOT_START_MARKER, EPSILON } from "../constants/dot";
+import {
+  DOT_ACCEPT_SHAPE,
+  DOT_AMPERSAND,
+  DOT_ENTITY,
+  DOT_IDENTIFIER,
+  DOT_INDENT,
+  DOT_KEYWORDS,
+  DOT_LABEL_SEPARATOR,
+  DOT_NUMERAL,
+  DOT_RESERVED_PREFIX,
+  DOT_START_MARKER,
+  DOT_START_SHAPE,
+  DOT_STATE_SHAPE,
+  EPSILON,
+} from "../constants/dot";
 import { EMPTY_SYMBOL } from "../constants/symbols";
 
 /*
- * DOT text for an automaton: the states that can be reached from the start state, a point that
- * marks the start state, and one edge for each pair of states, labelled with the symbols that
- * take it.
+ * The drawing of an automaton, as DOT text.
  *
- * A state name is written bare where DOT allows it and quoted otherwise. In a quoted name or a
- * label, `"` is written `\"` and `\` is written `\\`. In a label the symbols are sorted and
- * separated by commas: a comma or a backslash inside a symbol has a backslash before it, the
- * empty string is shown as ε, and a symbol that is itself "ε" is written `\ε`.
+ * What it shows:
+ * 1. The states that can be reached from the start state, and nothing of the others.
+ * 2. An accept state is a double circle, and any other state is a circle. Each names its own shape:
+ *    a default (`node [shape=circle]`) applies only to the nodes that come after it.
+ * 3. The start state is the one that the arrow from a point leads to. The point is not a state, and
+ *    that arrow is the only one without a label.
+ * 4. Two states have at most one arrow in each direction. Its label has all the symbols that take
+ *    it, sorted and separated by commas. A comma or a backslash inside a symbol has a backslash
+ *    before it, the empty string is shown as ε, and a symbol that is itself "ε" is written `\ε`.
+ * 5. A state is shown with exactly its own name.
+ *
+ * How it is written: `toDot` gives the statements, each without any layout around it, and only
+ * `formatDot` decides about lines and spaces. A name is bare where DOT allows it and quoted
+ * otherwise. In quotes, `"` is written `\"` and `\` is written `\\`.
  */
 
 function quote(text: string): string {
@@ -20,6 +42,19 @@ function quote(text: string): string {
 function id(name: string): string {
   const bare = DOT_NUMERAL.test(name) || (DOT_IDENTIFIER.test(name) && !DOT_KEYWORDS.has(name.toLowerCase()));
   return bare ? name : quote(name);
+}
+
+// Graphviz draws &lt; as <, so the & of such a text is written as &amp;
+function literal(text: string): string {
+  return text.replace(DOT_ENTITY, DOT_AMPERSAND);
+}
+
+function node(name: string, shape: string): string {
+  const attributes = [`shape=${shape}`];
+  // Without a label Graphviz shows the name, except for these two kinds of name
+  const shown = literal(name);
+  if (shown !== name || name.startsWith(DOT_RESERVED_PREFIX)) attributes.push(`label=${quote(shown)}`);
+  return `${id(name)} [${attributes.join(", ")}]`;
 }
 
 function symbolText(symbol: string): string {
@@ -97,25 +132,22 @@ function startMarker(states: Set<State>): string {
   return marker;
 }
 
-// Reads the automaton and changes nothing in it
-export function toDot(states: Set<State>, tfunc: Set<Transition>, start: State, accepts: Set<State>): string {
+/** The statements of the drawing, without layout. Reads the automaton and changes nothing in it. */
+export function toDot(states: Set<State>, tfunc: Set<Transition>, start: State, accepts: Set<State>): string[] {
   const order = reachableStates(tfunc, start);
   const marker = startMarker(states);
-
-  const nodeLines = order.map((state) => (accepts.has(state) ? `${id(state.name)} [shape = doublecircle];` : id(state.name)));
-  const edgeLines = mergeEdges(tfunc, new Set(order)).map(
-    (edge) => `${id(edge.origin.name)} -> ${id(edge.dest.name)} [ label = ${quote(edge.symbols.sort().join(DOT_LABEL_SEPARATOR))} ];`
-  );
-
   return [
-    "digraph fsa {",
-    DOT_INDENT + nodeLines.join("\n\t"),
-    DOT_INDENT + "rankdir=LR;",
-    DOT_INDENT + `node [shape = point ]; ${marker};`,
-    DOT_INDENT + "node [shape = circle];",
-    DOT_INDENT + `${marker} -> ${id(start.name)};`,
-    DOT_INDENT + edgeLines.join("\n\t"),
-    "      }",
-    "      ",
-  ].join("\n");
+    "rankdir=LR",
+    node(marker, DOT_START_SHAPE),
+    ...order.map((state) => node(state.name, accepts.has(state) ? DOT_ACCEPT_SHAPE : DOT_STATE_SHAPE)),
+    `${marker} -> ${id(start.name)}`,
+    ...mergeEdges(tfunc, new Set(order)).map(
+      ({ origin, dest, symbols }) => `${id(origin.name)} -> ${id(dest.name)} [label=${quote(literal(symbols.sort().join(DOT_LABEL_SEPARATOR)))}]`
+    ),
+  ];
+}
+
+/** The text for a reader: one statement on each line. */
+export function formatDot(statements: string[]): string {
+  return ["digraph fsa {", ...statements.map((statement) => `${DOT_INDENT}${statement};`), "}\n"].join("\n");
 }

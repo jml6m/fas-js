@@ -1,0 +1,4 @@
+{
+  "about": "a label ends in a backslash that belongs to no character",
+  "error": "a label ends in a backslash with nothing after it: a,b\\"
+}

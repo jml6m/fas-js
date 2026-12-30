@@ -1,0 +1,25 @@
+{
+  "about": "names and symbols that Graphviz would show as something else: a % in front, HTML character references",
+  "definition": {
+    "states": ["%", "%1", "&lt;", "<", "&#60;", "&amp;", "&", "R&D; 50%", "a&#;  b"],
+    "alphabet": ["%", "&lt;", "<", "&amp;", "&", "&a,b;"],
+    "transitions": [
+      { "from": "%", "to": "%1", "input": "%" },
+      { "from": "%", "to": "%1", "input": "&lt;" },
+      { "from": "%", "to": "%1", "input": "<" },
+      { "from": "%", "to": "%1", "input": "&amp;" },
+      { "from": "%", "to": "%1", "input": "&" },
+      { "from": "%", "to": "%1", "input": "&a,b;" },
+      { "from": "%1", "to": "&lt;", "input": "&" },
+      { "from": "&lt;", "to": "<", "input": "&" },
+      { "from": "<", "to": "&#60;", "input": "&" },
+      { "from": "&#60;", "to": "&amp;", "input": "&" },
+      { "from": "&amp;", "to": "&", "input": "&" },
+      { "from": "&", "to": "R&D; 50%", "input": "&" },
+      { "from": "R&D; 50%", "to": "a&#;  b", "input": "&" },
+      { "from": "a&#;  b", "to": "%", "input": "" }
+    ],
+    "start": "%",
+    "accepts": ["%1", "&lt;"]
+  }
+}
