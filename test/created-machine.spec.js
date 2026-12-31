@@ -8,6 +8,8 @@ import { resolve } from "node:path";
 
 import { createFSA } from "../src/modules";
 
+// JavaScript puts the class on every object. simulateFSA and stepOnceFSA refuse a machine that a caller makes with it.
+const CLASS = "constructor";
 const METHODS = ["generateDigraph", "getAcceptStates", "getAlphabet", "getStartState", "getStates", "getTFunc", "getType"];
 // What every class has
 const OF_A_CLASS = ["length", "name", "prototype"];
@@ -24,14 +26,14 @@ function reachable(object, end) {
   return [...names].sort();
 }
 
-const members = (object) => reachable(object, Object.prototype).filter((name) => name !== "constructor");
+const members = (object) => reachable(object, Object.prototype);
 const statics = (object) => reachable(object.constructor, Function.prototype);
 
 describe("what a caller can reach on a created machine", function () {
   for (const [type, machine] of Object.entries(MACHINES)) {
     describe(type, function () {
-      it("is its methods, and no field", function () {
-        assert.deepEqual(members(machine), METHODS);
+      it("is its methods and its class, and no field", function () {
+        assert.sameMembers(members(machine), [CLASS, ...METHODS]);
         assert.isEmpty(Reflect.ownKeys(machine));
       });
 
@@ -46,7 +48,7 @@ describe("what a caller can reach on a created machine", function () {
           [machine.getAlphabet(), ["sigma"]],
           [transition, ["dest", "input", "origin"]],
         ]) {
-          assert.deepEqual(members(part), fields);
+          assert.sameMembers(members(part), [CLASS, ...fields]);
           assert.deepEqual(statics(part), OF_A_CLASS);
         }
       });

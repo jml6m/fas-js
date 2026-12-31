@@ -140,11 +140,11 @@ describe("Error catalog (#237)", function () {
 
   describe("E-013 INVALID_STATE_ARRAY", function () {
     it("throws the catalog message", function () {
-      const q1 = new State("q1");
-      const q2 = new State("q2");
-      const alphabet = new Alphabet("a");
-      const transitions = new Set([new Transition(q1, q2, "a"), new Transition(q2, q2, "a")]);
-      const dfa = new DFA(new Set([q1, q2]), alphabet, transitions, q1, new Set([q2]));
+      const transitions = [
+        { from: "q1", to: "q2", input: "a" },
+        { from: "q2", to: "q2", input: "a" },
+      ];
+      const dfa = createFSA(["q1", "q2"], "a", transitions, "q1", ["q2"]);
 
       expectCode(() => stepOnceFSA("a", ["q1", "q2"], dfa), ErrorCode.INVALID_STATE_ARRAY);
     });
