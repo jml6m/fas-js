@@ -1,0 +1,4 @@
+{
+  "about": "a normal state has no shape, so it is drawn as an oval",
+  "error": "state q1 is neither a circle nor a double circle: no shape"
+}

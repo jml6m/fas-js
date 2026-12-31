@@ -1,0 +1,4 @@
+{
+  "about": "a strict graph, in which Graphviz merges arrows",
+  "error": "expected strict to be false, found true"
+}

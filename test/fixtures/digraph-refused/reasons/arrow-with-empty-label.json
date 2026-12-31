@@ -1,0 +1,4 @@
+{
+  "about": "an ε-transition has an empty label instead of ε",
+  "error": "the arrow from q1 to q2 has no label"
+}

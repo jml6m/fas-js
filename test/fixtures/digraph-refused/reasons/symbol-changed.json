@@ -1,0 +1,4 @@
+{
+  "about": "a symbol &lt; is written as it is, so Graphviz shows <",
+  "error": "Graphviz shows another character for a part of &lt;,b"
+}

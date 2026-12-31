@@ -1,13 +1,11 @@
 digraph fsa {
-          qi
-	qi_
-	b [shape = doublecircle];
-          rankdir=LR;
-          node [shape = point ]; qi__;
-          node [shape = circle];
-          qi__ -> qi;
-          qi -> qi_ [ label = "0" ];
-	qi_ -> b [ label = "0" ];
-	b -> qi [ label = "0" ];
-      }
-      
+  rankdir=LR;
+  qi__ [shape=point];
+  qi [shape=circle];
+  qi_ [shape=circle];
+  b [shape=doublecircle];
+  qi__ -> qi;
+  qi -> qi_ [label="0"];
+  qi_ -> b [label="0"];
+  b -> qi [label="0"];
+}

@@ -1,0 +1,13 @@
+digraph fsa {
+  rankdir=LR;
+  qi [shape=point];
+  "first
+second" [shape=circle];
+  "a	b" [shape=doublecircle];
+  qi -> "first
+second";
+  "first
+second" -> "a	b" [label="0"];
+  "a	b" -> "first
+second" [label="0"];
+}

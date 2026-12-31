@@ -1,0 +1,4 @@
+{
+  "about": "a label has a symbol twice",
+  "error": "the symbols of a label are not sorted, or one is there twice: \"a,a\""
+}

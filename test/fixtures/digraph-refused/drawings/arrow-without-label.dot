@@ -1,0 +1,10 @@
+digraph fsa {
+  rankdir=LR;
+  qi [shape=point];
+  q1 [shape=circle];
+  q2 [shape=doublecircle];
+  qi -> q1;
+  q1 -> q2;
+  q2 -> q1 [label="a"];
+  q2 -> q2 [label="b"];
+}

@@ -1,0 +1,4 @@
+{
+  "about": "a name that starts with % has no label, so Graphviz shows a number",
+  "error": "Graphviz replaced the name of a state with %1"
+}

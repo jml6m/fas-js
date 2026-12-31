@@ -1,5 +1,5 @@
 import type { Alphabet, State, Transition } from "../components";
-import { toDot } from "../utils/Digraph";
+import { formatDot, toDot } from "../utils/Digraph";
 import type { NumberedMachine } from "./NumberedMachine";
 
 // Set inside the class, the only place that can read the private field
@@ -45,7 +45,7 @@ export abstract class FSA {
   abstract getType(): string;
 
   generateDigraph(): string {
-    return toDot(this.getStates(), this.getTFunc(), this.getStartState(), this.getAcceptStates());
+    return formatDot(toDot(this.getStates(), this.getTFunc(), this.getStartState(), this.getAcceptStates()));
   }
 }
 
