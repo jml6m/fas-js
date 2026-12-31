@@ -81,14 +81,6 @@ describe("the transitions of a machine", function () {
     assert.isEmpty(edgeStart);
     assert.isEmpty(edgeSymbol);
   });
-
-  it("cannot be reached as a table: nothing on the machine or its class gives it out", function () {
-    const machine = build(NFA);
-    assert.isEmpty(Reflect.ownKeys(machine));
-    for (let type = Reflect.getPrototypeOf(machine).constructor; type !== Function.prototype; type = Reflect.getPrototypeOf(type)) {
-      assert.sameMembers(Reflect.ownKeys(type), ["length", "name", "prototype"]);
-    }
-  });
 });
 
 // As when a program has two versions of fas-js installed: here the source and the built package

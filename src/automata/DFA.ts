@@ -1,10 +1,15 @@
 import type { Alphabet, State, Transition } from "../components";
 import { ErrorCode } from "../constants/errors";
 import { EMPTY_SYMBOL } from "../constants/symbols";
+import { hideClass } from "../utils/hideClass";
 import { FSA } from "./FSA";
 import { NumberedMachine } from "./NumberedMachine";
 
 export class DFA extends FSA {
+  static {
+    hideClass(this);
+  }
+
   constructor(states: Set<State>, alphabet: Alphabet, tfunc: Set<Transition>, start: State, accepts: Set<State>) {
     checkTransitions(states, alphabet, tfunc);
     super(new NumberedMachine({ states, alphabet, tfunc, start, accepts }, "DFA"));

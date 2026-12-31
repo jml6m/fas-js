@@ -55,6 +55,9 @@ which read the types the compiler works out. On top of them:
   state. Some guides advise against `#` because of what it costs when it is compiled to an older
   version of the language. Here it is not: the version that `target` in
   [`tsconfig.json`](tsconfig.json) names has it built in.
+- **A class whose objects a caller gets hides itself:** `static { hideClass(this); }`. JavaScript puts a link
+  to the class on every object (`machine.constructor`), and the classes are internal.
+  [`test/created-machine.spec.js`](test/created-machine.spec.js) lists everything a machine leads to.
 - **A private field that is never assigned outside the constructor is `readonly`.** A field whose
   value does not depend on a constructor parameter is initialised where it is declared; one that
   does is declared with its type and assigned in the constructor.

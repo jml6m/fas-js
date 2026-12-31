@@ -1,5 +1,6 @@
 import type { Alphabet, State, Transition } from "../components";
 import { formatDot, toDot } from "../utils/Digraph";
+import { hideClass } from "../utils/hideClass";
 import type { NumberedMachine } from "./NumberedMachine";
 
 // Set inside the class, the only place that can read the private field
@@ -11,6 +12,7 @@ export abstract class FSA {
 
   static {
     ownMachine = (fsa): NumberedMachine => fsa.#machine;
+    hideClass(this);
   }
 
   protected constructor(machine: NumberedMachine) {
