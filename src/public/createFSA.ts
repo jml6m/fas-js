@@ -1,13 +1,13 @@
 import type { FSA } from "../automata";
 import { ErrorCode } from "../constants/errors";
 import { toArray, toSymbols } from "../globals/globals";
-import { requireString, requireStrings } from "../input/checks";
+import { requireString, requireStrings, wrongType } from "../input/checks";
 import type { TransitionInput } from "../utils/FSAUtils";
 import { buildFSA } from "../utils/FSAUtils";
 
 // A missing field is an invalid transition. A field that is present and not a string is a type error.
 function requireTransition(value: unknown): TransitionInput {
-  if (value === null || typeof value !== "object" || Array.isArray(value)) throw new TypeError(String(value));
+  if (value === null || typeof value !== "object" || Array.isArray(value)) throw wrongType(value);
   if (!("from" in value) || !("to" in value) || !("input" in value)) throw new Error(ErrorCode.INVALID_TRANSITION_OBJECT);
   return {
     from: requireString(Reflect.get(value, "from")),

@@ -1,4 +1,4 @@
-/** What test/helpers/noExit.js does to a test that ends the process. */
+/** What test/helpers/noExit.js does to a test that ends the process, or that loses a failure. */
 import { assert } from "chai";
 import { mochaHooks } from "./helpers/noExit.js";
 
@@ -12,5 +12,12 @@ describe("process.exit() in a test", function () {
     } finally {
       process.exit = exit;
     }
+  });
+});
+
+describe("a promise that fails while no test waits for it", function () {
+  it("fails the run", function () {
+    const failure = new Error("lost");
+    assert.throws(() => process.emit("unhandledRejection", failure, Promise.resolve()), failure);
   });
 });
