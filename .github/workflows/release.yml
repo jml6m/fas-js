@@ -116,6 +116,12 @@ jobs:
       # Unused files, exports, types and dependencies fail this job.
       - run: npm run health:dead
 
+      # Input that no run had before. Should it find a mistake, the log shows the input and how to repeat it.
+      - name: Many more tests with generated input
+        env:
+          RANDOM_RUNS: 20000
+        run: npx --no-install mocha --import=tsx --require ./test/helpers/noExit.js test/generated-input.spec.js
+
       - name: Full test chain
         run: npm test
 

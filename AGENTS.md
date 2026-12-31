@@ -41,6 +41,8 @@ npm run audit:ci     # known high and critical advisories
 - Test cases kept in files: the files are the only list of the cases, the tests are generated from
   them, and a case without one of its files is an error. Each kind of data has its own folder. Load
   them with [`fixtureNames()`](test/helpers/fixtureNames.js), as `test/digraph.spec.js` does.
+- Rules that hold for any input are tested with generated input, in
+  [`test/generated-input.spec.js`](test/generated-input.spec.js). What it finds gets a test of its own as well.
 - Single Mocha file: `npx mocha --import=tsx "test/foo.spec.js"`.
 - Don't change `version` in `package.json`.
 

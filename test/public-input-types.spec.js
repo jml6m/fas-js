@@ -7,23 +7,56 @@ describe("public input types (#543)", function () {
   const machine = () => createFSA(["a"], ["0"], [transition], "a", ["a"]);
 
   describe("createFSA rejects a non-string", function () {
-    const bad = [1, null, undefined, true, new String("a")];
+    // Each value, and how the message names it
+    const bad = [
+      [1, "1"],
+      [null, "null"],
+      [undefined, "undefined"],
+      [true, "true"],
+      [Symbol("a"), "Symbol(a)"],
+      [new String("a"), "[object Object]"],
+      [Object.create(null), "[object Object]"],
+    ];
 
-    for (const value of bad) {
-      it(`rejects ${String(value)} as a state name, symbol, transition field, or accept name`, function () {
-        expect(() => createFSA([value], ["0"], [transition], "a", [])).to.throw(TypeError, String(value));
-        expect(() => createFSA(["a"], [value], [transition], "a", [])).to.throw(TypeError, String(value));
-        expect(() => createFSA(["a"], ["0"], [{ from: value, to: "a", input: "0" }], "a", [])).to.throw(TypeError, String(value));
-        expect(() => createFSA(["a"], ["0"], [{ from: "a", to: value, input: "0" }], "a", [])).to.throw(TypeError, String(value));
-        expect(() => createFSA(["a"], ["0"], [{ from: "a", to: "a", input: value }], "a", [])).to.throw(TypeError, String(value));
-        expect(() => createFSA(["a"], ["0"], [transition], "a", [value])).to.throw(TypeError, String(value));
+    for (const [value, named] of bad) {
+      it(`rejects ${typeof value} ${named} as a state name, symbol, transition field, or accept name`, function () {
+        expect(() => createFSA([value], ["0"], [transition], "a", [])).to.throw(TypeError, named);
+        expect(() => createFSA(["a"], [value], [transition], "a", [])).to.throw(TypeError, named);
+        expect(() => createFSA(["a"], ["0"], [{ from: value, to: "a", input: "0" }], "a", [])).to.throw(TypeError, named);
+        expect(() => createFSA(["a"], ["0"], [{ from: "a", to: value, input: "0" }], "a", [])).to.throw(TypeError, named);
+        expect(() => createFSA(["a"], ["0"], [{ from: "a", to: "a", input: value }], "a", [])).to.throw(TypeError, named);
+        expect(() => createFSA(["a"], ["0"], [transition], "a", [value])).to.throw(TypeError, named);
       });
     }
 
     it("rejects an alphabet that is neither a string nor an array, and names it", function () {
-      for (const value of [null, undefined, 0, () => {}]) {
-        expect(() => createFSA(["a"], value, [transition], "a", [])).to.throw(TypeError, String(value));
+      for (const [value, named] of [
+        [null, "null"],
+        [undefined, "undefined"],
+        [0, "0"],
+        [() => {}, "[object Function]"],
+      ]) {
+        expect(() => createFSA(["a"], value, [transition], "a", [])).to.throw(TypeError, named);
       }
+    });
+
+    it("runs no code of the value to name it", function () {
+      let calls = 0;
+      const value = {
+        toString() {
+          calls++;
+          throw "not an error";
+        },
+        [Symbol.toPrimitive]() {
+          calls++;
+          throw "not an error";
+        },
+      };
+      expect(() => createFSA([value], ["0"], [transition], "a", [])).to.throw(TypeError, "[object Object]");
+      expect(() => createFSA(["a"], ["0"], [[value]], "a", [])).to.throw(TypeError, "[object Object]");
+      expect(() => simulateFSA(value, machine())).to.throw(TypeError, "[object Object]");
+      expect(() => simulateFSA("0", value)).to.throw(TypeError, "[object Object]");
+      assert.equal(calls, 0);
     });
 
     it("rejects null transitions before reading a field", function () {

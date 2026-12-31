@@ -10,3 +10,11 @@ export const mochaHooks = {
     };
   },
 };
+
+/**
+ * A promise that fails while no test waits for it, such as after a forgotten `await`. Mocha passes it on
+ * to the process, and does nothing more when nobody listens. Thrown here, it fails the run.
+ */
+process.on("unhandledRejection", (reason) => {
+  throw reason;
+});
