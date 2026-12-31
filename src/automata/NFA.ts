@@ -1,15 +1,10 @@
 import type { State, Transition } from "../components";
 import { Alphabet } from "../components";
 import { EMPTY_SYMBOL } from "../constants/symbols";
-import { hideClass } from "../utils/hideClass";
 import { FSA } from "./FSA";
 import { NumberedMachine } from "./NumberedMachine";
 
 export class NFA extends FSA {
-  static {
-    hideClass(this);
-  }
-
   constructor(states: Set<State>, alphabet: Alphabet, tfunc: Set<Transition>, start: State, accepts: Set<State>) {
     const withEpsilon = new Alphabet([...new Set([...alphabet.sigma, EMPTY_SYMBOL])]);
     super(new NumberedMachine({ states, alphabet: withEpsilon, tfunc: withoutRepeats(tfunc), start, accepts }, "NFA"));

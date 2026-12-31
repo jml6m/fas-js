@@ -1,12 +1,7 @@
 import { ErrorCode } from "../constants/errors";
-import { hideClass } from "../utils/hideClass";
 
 export class State {
   name: string;
-
-  static {
-    hideClass(this);
-  }
 
   constructor(name: string) {
     this.name = name;

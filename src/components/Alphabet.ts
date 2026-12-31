@@ -1,14 +1,9 @@
 import { ErrorCode } from "../constants/errors";
 import { EMPTY_SYMBOL } from "../constants/symbols";
 import { count, duplicates } from "../globals/globals";
-import { hideClass } from "../utils/hideClass";
 
 export class Alphabet {
   sigma: string[];
-
-  static {
-    hideClass(this);
-  }
 
   constructor(sigma: string | string[]) {
     this.sigma = typeof sigma === "string" ? [...sigma] : sigma;

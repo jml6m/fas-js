@@ -1,20 +1,23 @@
 import type { Alphabet, State, Transition } from "../components";
 import { formatDot, toDot } from "../utils/Digraph";
-import { hideClass } from "../utils/hideClass";
 import type { NumberedMachine } from "./NumberedMachine";
 
-// Set inside the class, the only place that can read the private field
+// Set inside the class, the only place that can use the private fields
 let ownMachine: (fsa: FSA) => NumberedMachine;
-let holdsMachine: (value: object) => boolean;
+let markCreated: (fsa: FSA) => void;
+let isMarked: (value: object) => boolean;
 
 /** A finite state automaton as a caller sees it. `DFA` and `NFA` check their transitions and build the machine it holds. */
 export abstract class FSA {
   readonly #machine: NumberedMachine;
+  #created = false;
 
   static {
     ownMachine = (fsa): NumberedMachine => fsa.#machine;
-    holdsMachine = (value): boolean => #machine in value;
-    hideClass(this);
+    markCreated = (fsa): void => {
+      fsa.#created = true;
+    };
+    isMarked = (value): boolean => #created in value && value.#created;
   }
 
   protected constructor(machine: NumberedMachine) {
@@ -58,7 +61,12 @@ export function machineOf(fsa: FSA): NumberedMachine {
   return ownMachine(fsa);
 }
 
-/** Whether a value is a machine itself. `instanceof` also accepts a proxy of one, or an object that inherits from one. */
-export function isFSA(value: unknown): value is FSA {
-  return typeof value === "object" && value !== null && holdsMachine(value);
+/** Marks a machine as one that createFSA returns. Its class alone does not tell: a caller can get to that, and make a machine with it. */
+export function asCreated(fsa: FSA): FSA {
+  markCreated(fsa);
+  return fsa;
+}
+
+export function isCreated(value: unknown): value is FSA {
+  return typeof value === "object" && value !== null && isMarked(value);
 }

@@ -84,12 +84,15 @@ describe("public input types (#543)", function () {
       });
     }
 
-    const NOT_ITSELF = {
+    const partsOf = (real) => [real.getStates(), real.getAlphabet(), real.getTFunc(), real.getStartState(), real.getAcceptStates()];
+    const NOT_CREATED = {
       "a proxy of a machine": (real) => new Proxy(real, {}),
       "an object that inherits from a machine": (real) => Object.create(real),
+      "a machine made with the class of a real one": (real) => new real.constructor(...partsOf(real)),
+      "a machine of a class that extends it": (real) => new (class extends real.constructor {})(...partsOf(real)),
     };
     const KINDS = { DFA: machine(), NFA: createFSA(["a"], ["0"], [{ ...transition, input: "" }], "a", ["a"]) };
-    for (const [what, make] of Object.entries(NOT_ITSELF)) {
+    for (const [what, make] of Object.entries(NOT_CREATED)) {
       for (const [kind, real] of Object.entries(KINDS)) {
         it(`rejects ${what} (${kind}) with the message of any wrong value`, function () {
           const value = make(real);
