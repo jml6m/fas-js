@@ -64,6 +64,17 @@ const SOURCE_FORM = [
   },
 ];
 
+// How a function in src/public/ takes what a caller passes in: every parameter by its own name, as `unknown`.
+// Callers see the types of the signature above it.
+const EXPORTED_FUNCTION = ":matches(ExportNamedDeclaration, ExportDefaultDeclaration) > FunctionDeclaration";
+const UNCHECKED_PARAMETERS = [
+  `${EXPORTED_FUNCTION} > :not(AssignmentPattern).params:not([typeAnnotation.typeAnnotation.type='TSUnknownKeyword'])`,
+  `${EXPORTED_FUNCTION} > AssignmentPattern.params:not([left.typeAnnotation.typeAnnotation.type='TSUnknownKeyword'])`,
+].map((selector) => ({
+  selector,
+  message: "A public function takes each parameter as `unknown`, so that one without a check doesn't compile. State the types for callers in a signature above it.",
+}));
+
 // The language's own ways to every global of the environment, and to code that is made from text
 const AROUND_THE_CHECKS = ["eval", "Function", "globalThis"];
 
@@ -160,6 +171,10 @@ export default defineConfig(
       "local/no-constant-value": ["error", { values: constantValues(ROOT, CONSTANTS) }],
       "no-restricted-syntax": ["error", ...SOURCE_FORM],
     },
+  },
+  {
+    files: ["src/public/**/*.ts"],
+    rules: { "no-restricted-syntax": ["error", ...SOURCE_FORM, ...UNCHECKED_PARAMETERS] },
   },
   {
     // An interface in a .d.ts file adds to the language's own types without the word `declare`

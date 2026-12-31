@@ -18,6 +18,12 @@ const CONSUMER = `import { createFSA, simulateFSA, stepOnceFSA } from "fas-js";
 const moves = [{ from: "a", to: "a", input: "0" }];
 const fsa = createFSA(["a"], ["0"], moves, "a", ["a"]);
 stepOnceFSA("0", "a", fsa);
+const STATES = ["a", "b"] as const;
+const SYMBOLS: readonly string[] = ["0"];
+const EDGES = [{ from: "a", to: "a,b", input: "0" }] as const;
+const nfa = createFSA(STATES, SYMBOLS, EDGES, "a", STATES);
+simulateFSA(SYMBOLS, nfa);
+stepOnceFSA("0", STATES, nfa);
 // @ts-expect-error a word is not a number
 simulateFSA(1, fsa);
 const lookalike = { getStates: () => fsa.getStates(), getAlphabet: () => fsa.getAlphabet(), getTFunc: () => fsa.getTFunc(),

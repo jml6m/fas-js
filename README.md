@@ -69,7 +69,7 @@ A **Deterministic Finite Automaton (DFA)** has exactly one transition for each s
 
 ## Creation
 
-This library offers one method for creating an FSA. The parameters correspond to the definition above:
+This library offers one method for creating an FSA. The parameters correspond to the definition above, and arrays can be read-only (`as const`):
 
 **createFSA**(Q: string[], Σ: string | string[], δ: Object[], q0: string, F: string[]): FSA [<>](https://github.com/jml6m/fas-js/blob/HEAD/src/utils/FSAUtils.ts "Source")
 
@@ -143,7 +143,7 @@ const nfa = createFSA(states2, alphabet, nfa_tfunc, start, accepts2);
 
 **getType**(): string - returns either `DFA` or `NFA`.
 
-**generateDigraph**(): string - returns digraph according to [DOT](https://www.graphviz.org/doc/info/lang.html) language to be used for visualization.
+**generateDigraph**(): string - returns digraph according to [DOT](https://www.graphviz.org/doc/info/lang.html) language to be used for visualization. Graphviz can't read a digraph in which a name or a symbol contains a null character (U+0000).
 
 Helper methods to fetch the components of the FSA are also available: `getStates`, `getAlphabet`, `getTFunc`, `getStartState`, `getAcceptStates`.
 
@@ -159,7 +159,9 @@ When `returnEndState` is set, a DFA returns the state it ended in. An NFA that a
 
 **stepOnceFSA**(w: string, qin: string | string[], fsa: FSA, logging: boolean = false) [<>](https://github.com/jml6m/fas-js/blob/HEAD/src/engine/Simulators.ts "Source")
 
-Returns the destination state(s), based on input symbol `w` and input state `qin`, as defined by δ of `fsa`. `w` must match a symbol from the alphabet defined in `fsa` (can also be the empty string). `qin` must be a state in Q, or an array of them on an NFA. Use this function if you'd like to iterate through an input string step-by-step.
+Returns the destination state(s), based on input symbol `w` and input state `qin`, as defined by δ of `fsa`. `w` must match a symbol from the alphabet defined in `fsa` (can also be the empty string). `qin` must be a state in Q, or an array of them on an NFA. The array can't contain a state twice. On a DFA, an array with one state is accepted too. Use this function if you'd like to iterate through an input string step-by-step.
+
+`logging` and `returnEndState` are optional. When given, each must be `true` or `false`: any other value throws a `TypeError`.
 
 <sub>Note: In both functions above, a third `logging` parameter is available (defaults to false) which will print useful messages to the console as the simulator processes the input string. This can be used for debugging purposes or server-side logs. It is recommended to leave it defaulted to false for browser applications.</sub>
 

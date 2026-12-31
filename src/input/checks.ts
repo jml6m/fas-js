@@ -1,3 +1,4 @@
+import type { FSA } from "../automata";
 import { isCreated } from "../automata";
 
 /*
@@ -10,12 +11,18 @@ export function requireString(value: unknown): string {
   return value;
 }
 
+export function requireBoolean(value: unknown): boolean {
+  if (typeof value !== "boolean") throw new TypeError(String(value));
+  return value;
+}
+
 /** One string or a list of strings. A list is copied. */
-export function requireStrings(value: string | string[]): string | string[] {
+export function requireStrings(value: unknown): string | string[] {
   return Array.isArray(value) ? Array.from(value, requireString) : requireString(value);
 }
 
 /** Only what createFSA returned passes. */
-export function requireFSA(value: unknown): void {
+export function requireFSA(value: unknown): FSA {
   if (!isCreated(value)) throw new TypeError(String(value));
+  return value;
 }

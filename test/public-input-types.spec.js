@@ -64,6 +64,21 @@ describe("public input types (#543)", function () {
       expect(() => stepOnceFSA("0", [1], dfa)).to.throw(TypeError, "1");
     });
 
+    for (const value of [0, 1, "", "false", null, []]) {
+      it(`rejects ${JSON.stringify(value)} as a flag`, function () {
+        const dfa = machine();
+        expect(() => simulateFSA("0", dfa, value)).to.throw(TypeError);
+        expect(() => simulateFSA("0", dfa, false, value)).to.throw(TypeError);
+        expect(() => stepOnceFSA("0", "a", dfa, value)).to.throw(TypeError);
+      });
+    }
+
+    it("takes undefined as a flag that is left out", function () {
+      const dfa = machine();
+      assert.isTrue(simulateFSA("0", dfa, undefined, undefined));
+      assert.equal(stepOnceFSA("0", "a", dfa, undefined), "a");
+    });
+
     it("rejects a value that is not an automaton before reading it", function () {
       expect(() => simulateFSA("0", null)).to.throw(TypeError, "null");
       expect(() => simulateFSA("0", {})).to.throw(TypeError, "[object Object]");

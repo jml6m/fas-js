@@ -6,7 +6,7 @@
  */
 import { assert } from "chai";
 
-import { DECLARATIONS_FILE, SOURCE_FILE, sampleLinter } from "./helpers/lintSample.js";
+import { DECLARATIONS_FILE, PUBLIC_FILE, SOURCE_FILE, sampleLinter } from "./helpers/lintSample.js";
 
 const FUNCTION_FORM = "func-style";
 const EQUALITY = "eqeqeq";
@@ -294,6 +294,23 @@ const ALLOWED = [
   { name: "an object type written as an interface", code: "export interface Pair {\n  left: string;\n  right: string;\n}\n" },
 ];
 
+// The same function, by how it takes its parameter
+const PUBLIC_REPORTED = {
+  "a parameter with the type for callers": "export function size(list: string[]): number {\n  return list.length;\n}\n",
+  "a flag with a default value and no type": "export function flag(on = false): boolean {\n  return on;\n}\n",
+  "a flag with a default value and the type for callers":
+    "export function flag(on?: string | boolean): boolean;\nexport function flag(on: string | boolean = false): boolean {\n  return on === true;\n}\n",
+  "a parameter taken apart": "export function first({ name }: { name: string }): string {\n  return name;\n}\n",
+  "all parameters as one list": "export function size(...list: string[]): number {\n  return list.length;\n}\n",
+  "a default export": "export default function size(list: string[]): number {\n  return list.length;\n}\n",
+};
+const PUBLIC_ALLOWED = {
+  "`unknown` parameters below the signature for callers":
+    "export function flag(name: string, on?: boolean): boolean;\nexport function flag(name: unknown, on: unknown = false): boolean {\n  return name === on;\n}\n",
+  "the types it needs in a function that isn't exported":
+    "function size(list: string[]): number {\n  return list.length;\n}\n\nexport function none(): number {\n  return size([]);\n}\n",
+};
+
 describe("ESLint: how code in src/ is written", function () {
   this.timeout(30000);
 
@@ -316,6 +333,19 @@ describe("ESLint: how code in src/ is written", function () {
   it("reports a second .d.ts file, whatever is in it", async function () {
     assert.include(await reportedRules("interface Array<T> {\n  toSorted(): T[];\n}\n", DECLARATIONS_FILE), RESTRICTED_SYNTAX);
   });
+
+  for (const [name, code] of Object.entries(PUBLIC_REPORTED)) {
+    it(`reports ${name}, in a public function only`, async function () {
+      assert.deepEqual(await reportedRules(code, PUBLIC_FILE), [RESTRICTED_SYNTAX]);
+      assert.deepEqual(await reportedRules(code), []);
+    });
+  }
+
+  for (const [name, code] of Object.entries(PUBLIC_ALLOWED)) {
+    it(`allows ${name}, in src/public/`, async function () {
+      assert.deepEqual(await reportedRules(code, PUBLIC_FILE), []);
+    });
+  }
 
   for (const { name, code } of ALLOWED) {
     it(`allows ${name}`, async function () {
