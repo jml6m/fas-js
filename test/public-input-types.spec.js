@@ -84,6 +84,21 @@ describe("public input types (#543)", function () {
       });
     }
 
+    const NOT_ITSELF = {
+      "a proxy of a machine": (real) => new Proxy(real, {}),
+      "an object that inherits from a machine": (real) => Object.create(real),
+    };
+    const KINDS = { DFA: machine(), NFA: createFSA(["a"], ["0"], [{ ...transition, input: "" }], "a", ["a"]) };
+    for (const [what, make] of Object.entries(NOT_ITSELF)) {
+      for (const [kind, real] of Object.entries(KINDS)) {
+        it(`rejects ${what} (${kind}) with the message of any wrong value`, function () {
+          const value = make(real);
+          expect(() => simulateFSA("0", value)).to.throw(TypeError, /^\[object Object\]$/);
+          expect(() => stepOnceFSA("0", "a", value)).to.throw(TypeError, /^\[object Object\]$/);
+        });
+      }
+    }
+
     it("still accepts a string word and a one-symbol step", function () {
       const dfa = machine();
       assert.isTrue(simulateFSA("0", dfa));

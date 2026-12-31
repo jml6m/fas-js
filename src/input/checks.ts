@@ -1,4 +1,4 @@
-import { FSA } from "../automata";
+import { isFSA } from "../automata";
 
 /*
  * What a caller passes in is checked once, by the functions in src/public/ and with these checks. The
@@ -17,5 +17,5 @@ export function requireStrings(value: string | string[]): string | string[] {
 
 /** Only what createFSA returned passes. */
 export function requireFSA(value: unknown): void {
-  if (!(value instanceof FSA)) throw new TypeError(String(value));
+  if (!isFSA(value)) throw new TypeError(String(value));
 }

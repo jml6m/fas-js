@@ -5,6 +5,7 @@ import type { NumberedMachine } from "./NumberedMachine";
 
 // Set inside the class, the only place that can read the private field
 let ownMachine: (fsa: FSA) => NumberedMachine;
+let holdsMachine: (value: object) => boolean;
 
 /** A finite state automaton as a caller sees it. `DFA` and `NFA` check their transitions and build the machine it holds. */
 export abstract class FSA {
@@ -12,6 +13,7 @@ export abstract class FSA {
 
   static {
     ownMachine = (fsa): NumberedMachine => fsa.#machine;
+    holdsMachine = (value): boolean => #machine in value;
     hideClass(this);
   }
 
@@ -54,4 +56,9 @@ export abstract class FSA {
 /** The machine an FSA holds, for the library's own code only: a caller could change the arrays. */
 export function machineOf(fsa: FSA): NumberedMachine {
   return ownMachine(fsa);
+}
+
+/** Whether a value is a machine itself. `instanceof` also accepts a proxy of one, or an object that inherits from one. */
+export function isFSA(value: unknown): value is FSA {
+  return typeof value === "object" && value !== null && holdsMachine(value);
 }
