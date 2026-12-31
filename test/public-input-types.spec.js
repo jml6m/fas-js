@@ -84,6 +84,40 @@ describe("public input types (#543)", function () {
       });
     }
 
+    // A caller can reach the class of a machine through the machine
+    const foreign = {
+      "made with the class of a real one": (real) =>
+        new real.constructor(real.getStates(), real.getAlphabet(), real.getTFunc(), real.getStartState(), real.getAcceptStates()),
+      "of a class that extends the one behind DFA and NFA": (real) => {
+        const FSA = Object.getPrototypeOf(real.constructor);
+        class Fake extends FSA {
+          constructor() {
+            super({
+              start: 0,
+              accepts: new Set([0]),
+              symbolNumber: () => 0,
+              stateNumber: () => 0,
+              statesAt: () => [{ name: "fake" }],
+              edges: { symbolCount: 1, destinations: [0] },
+            });
+          }
+          getType() {
+            return "DFA";
+          }
+        }
+        return new Fake();
+      },
+      "that inherits from a real one": (real) => Object.create(real),
+      "that is a proxy of a real one": (real) => new Proxy(real, {}),
+    };
+    for (const [how, make] of Object.entries(foreign)) {
+      it(`rejects a machine ${how}`, function () {
+        const fake = make(machine());
+        expect(() => simulateFSA("0", fake)).to.throw(TypeError, "[object Object]");
+        expect(() => stepOnceFSA("0", "a", fake)).to.throw(TypeError, "[object Object]");
+      });
+    }
+
     it("still accepts a string word and a one-symbol step", function () {
       const dfa = machine();
       assert.isTrue(simulateFSA("0", dfa));

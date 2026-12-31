@@ -1,4 +1,5 @@
 import type { FSA } from "../automata";
+import { asCreated } from "../automata";
 import { ErrorCode } from "../constants/errors";
 import { toArray, toSymbols } from "../globals/globals";
 import { requireString, requireStrings } from "../input/checks";
@@ -23,11 +24,13 @@ export function createFSA(
   start: string,
   accepts: string | string[]
 ): FSA {
-  return buildFSA({
-    states: toArray(requireStrings(states)),
-    alphabet: toSymbols(requireStrings(alphabet)),
-    start: requireString(start),
-    accepts: toArray(requireStrings(accepts)),
-    transitions: toArray(transitions).map(requireTransition),
-  });
+  return asCreated(
+    buildFSA({
+      states: toArray(requireStrings(states)),
+      alphabet: toSymbols(requireStrings(alphabet)),
+      start: requireString(start),
+      accepts: toArray(requireStrings(accepts)),
+      transitions: toArray(transitions).map(requireTransition),
+    })
+  );
 }
