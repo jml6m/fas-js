@@ -28,6 +28,31 @@ describe("ESLint: the files in src/", function () {
   });
 });
 
+describe("ESLint: the JSON files", function () {
+  this.timeout(30000);
+
+  const eslint = new ESLint();
+  const reportedRules = async (text, filePath) => {
+    const [result] = await eslint.lintText(text, { filePath });
+    return result.messages.map((message) => message.ruleId);
+  };
+
+  it("leaves out none of the repository, whatever its folder", async function () {
+    const files = trackedFiles("*.json");
+    for (const file of ["package.json", "package-lock.json", "tsconfig.json", ".prettierrc.json", ".github/PROTECTED_FILES.json"]) assert.include(files, file);
+    for (const file of files) assert.include(Object.keys((await eslint.calculateConfigForFile(file))?.rules ?? {}), "json/no-duplicate-keys", file);
+  });
+
+  for (const file of ["package.json", "package-lock.json", "tsconfig.json", "test/fixtures/words/machines/sample.json"]) {
+    it(`reports a key that is there twice, a number that JSON.parse changes, and a comment in ${file}`, async function () {
+      assert.deepEqual(await reportedRules('{ "a": 1, "b": 2 }\n', file), []);
+      assert.deepEqual(await reportedRules('{ "a": 1, "a": 2 }\n', file), ["json/no-duplicate-keys"]);
+      assert.deepEqual(await reportedRules('{ "a": 9007199254740993 }\n', file), ["json/no-unsafe-values"]);
+      assert.deepEqual(await reportedRules('{ "a": 1 } // eslint-disable-line\n', file), [null]);
+    });
+  }
+});
+
 describe("ESLint: the files outside src/", function () {
   this.timeout(30000);
 

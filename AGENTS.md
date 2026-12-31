@@ -87,9 +87,10 @@ Constants in `src/` have [their own rules](style-guide.md#constants).
 
 - Public API: `createFSA`, `simulateFSA`, `stepOnceFSA` from [`src/modules.ts`](src/modules.ts).
   No type is exported.
-- `src/public/` is where a call from outside enters. A public function checks what the caller passes
-  in, then calls the code behind it, which trusts its types. Code in `src/` never calls a public
-  function (`health:circular`).
+- `src/public/` is where a call from outside enters: one file for each public function, and nothing else.
+  It checks what the caller passes in with [`src/input/checks.ts`](src/input/checks.ts), then calls the
+  code behind it, which trusts its types. Nothing else in `src/` calls a public function or uses these
+  checks (`health:circular`).
 - Regular core: `src/automata/`, `src/components/`, `src/engine/` (`Simulators.ts` indexes
   `DFASimulators` and `NFASimulators`), `src/utils/`.
 - A machine is stored and run as numbers. `src/core/` knows only those: how the transitions are

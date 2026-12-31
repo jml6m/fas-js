@@ -111,6 +111,20 @@ describe("import checks", function () {
         assertFails(check(files), "public-functions-are-for-callers");
       });
 
+      it("fails when a public function uses another one", function () {
+        const files = { ...layers, "src/public/step.ts": 'import { run } from "./run";\nexport const step = run;\n' };
+        assertFails(check(files), "public-functions-are-for-callers");
+      });
+
+      it("passes when a public function uses the input checks, and fails when other code does", function () {
+        const checks = { ...layers, "src/input/checks.ts": "export const isText = 1;\n" };
+        const using = (folder) => ({ ...checks, [`src/${folder}/user.ts`]: 'import { isText } from "../input/checks";\nexport const user = isText;\n' });
+        const { failed, output } = check(using("public"));
+        assert.isFalse(failed, output);
+        assertFails(check(using("engine")), "input-is-checked-once");
+        assertFails(check({ ...checks, "src/modules.ts": 'export { isText } from "./input/checks";\n' }), "input-is-checked-once");
+      });
+
       it("fails when other code in src/ goes through modules.ts", function () {
         const files = { ...layers, "src/utils/l.ts": 'import { run } from "../modules";\nexport const l = run;\n' };
         assertFails(check(files), "public-functions-are-for-callers");
