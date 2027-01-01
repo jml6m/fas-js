@@ -23,8 +23,7 @@ export function createFSA(
   transitions: TransitionInput | readonly TransitionInput[],
   start: string,
   accepts: string | readonly string[]
-): FSA;
-export function createFSA(states: unknown, alphabet: unknown, transitions: unknown, start: unknown, accepts: unknown): FSA {
+): FSA {
   return asCreated(
     buildFSA({
       states: toArray(requireStrings(states)),

@@ -7,12 +7,11 @@
 import { ESLint } from "eslint";
 
 export const SOURCE_FILE = "src/utils/Sample.ts";
-export const PUBLIC_FILE = "src/public/sample.ts";
 export const CONSTANTS_FILE = "src/constants/sample.ts";
 export const DECLARATIONS_FILE = "src/utils/sample.d.ts";
 
 export function sampleLinter() {
-  const samples = [SOURCE_FILE, PUBLIC_FILE, CONSTANTS_FILE, DECLARATIONS_FILE];
+  const samples = [SOURCE_FILE, CONSTANTS_FILE, DECLARATIONS_FILE];
   return new ESLint({
     overrideConfig: [{ files: samples, languageOptions: { parserOptions: { projectService: { allowDefaultProject: samples } } } }],
   });

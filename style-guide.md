@@ -40,11 +40,8 @@ which read the types the compiler works out. On top of them:
   there, write the code so that the compiler can see it (destructure, iterate the entries) instead
   of asserting it.
 - **No check for a value the types rule out.** The check is removed. What a JavaScript caller may
-  pass by mistake is checked once, in the public functions.
-- **A public function takes every parameter as `unknown`.** The types for callers are in a signature
-  above it, and are the only ones that are published. A parameter that is passed on without a check
-  then doesn't compile. A list in that signature is `readonly`, because the library never changes
-  what a caller passes in (reviewed, not linted).
+  pass by mistake is checked once, in the public functions, and the parameter's type stays the
+  type the function works on.
 - **A parameter is not widened with `null` or `undefined`.** A caller that holds `T | undefined`
   narrows before the call. A function that works without an argument takes an optional parameter
   (`logging = false`), which is not written as `boolean | undefined`. A return type or a local may

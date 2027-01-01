@@ -9,8 +9,6 @@ import { execFileSync } from "node:child_process";
 const UNUSED = "@typescript-eslint/no-unused-vars";
 const UNKNOWN_NAME = "no-undef";
 const OFF_SWITCH = "no-warning-comments";
-const RESTRICTED_SYNTAX = "no-restricted-syntax";
-const PUBLIC = "src/public/";
 
 const trackedFiles = (...patterns) =>
   execFileSync("git", ["ls-files", ...patterns], { encoding: "utf8" })
@@ -20,28 +18,13 @@ const trackedFiles = (...patterns) =>
 describe("ESLint: the files in src/", function () {
   this.timeout(30000);
 
-  const eslint = new ESLint();
-  const rulesOf = async (file) => (await eslint.calculateConfigForFile(file)).rules;
-
-  it("have the same rules, except the constants, the public functions and the one file that declares what comes from outside", async function () {
+  it("have the same rules, except the constants and the one file that declares what comes from outside", async function () {
+    const eslint = new ESLint();
     const files = trackedFiles("src/*.ts").filter((file) => !file.startsWith("src/constants/") && file !== "src/environment.d.ts");
+    const rulesOf = async (file) => (await eslint.calculateConfigForFile(file)).rules;
     const expected = await rulesOf("src/modules.ts");
     assert.isAbove(files.length, 1);
-    for (const file of files.filter((file) => !file.startsWith(PUBLIC))) assert.deepEqual(await rulesOf(file), expected, file);
-  });
-
-  it("have those rules in src/public/ as well, and one more: how a public function takes its parameters", async function () {
-    const files = trackedFiles(`${PUBLIC}*.ts`);
-    const { [RESTRICTED_SYNTAX]: common, ...others } = await rulesOf("src/modules.ts");
-    assert.isAbove(files.length, 1);
-    for (const file of files) {
-      const { [RESTRICTED_SYNTAX]: here, ...rest } = await rulesOf(file);
-      assert.deepEqual(rest, others, file);
-      assert.deepEqual(here.slice(0, common.length), common, file);
-      const added = here.slice(common.length).map(({ message }) => message);
-      assert.isNotEmpty(added, file);
-      for (const message of added) assert.match(message, /^A public function takes each parameter as `unknown`/, file);
-    }
+    for (const file of files) assert.deepEqual(await rulesOf(file), expected, file);
   });
 });
 
