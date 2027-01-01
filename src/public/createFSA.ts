@@ -18,11 +18,11 @@ function requireTransition(value: unknown): TransitionInput {
 }
 
 export function createFSA(
-  states: string | string[],
-  alphabet: string | string[],
-  transitions: TransitionInput | TransitionInput[],
+  states: string | readonly string[],
+  alphabet: string | readonly string[],
+  transitions: TransitionInput | readonly TransitionInput[],
   start: string,
-  accepts: string | string[]
+  accepts: string | readonly string[]
 ): FSA {
   return asCreated(
     buildFSA({

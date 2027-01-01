@@ -10,8 +10,13 @@ export function requireString(value: unknown): string {
   return value;
 }
 
+export function requireBoolean(value: unknown): boolean {
+  if (typeof value !== "boolean") throw new TypeError(String(value));
+  return value;
+}
+
 /** One string or a list of strings. A list is copied. */
-export function requireStrings(value: string | string[]): string | string[] {
+export function requireStrings(value: string | readonly string[]): string | string[] {
   return Array.isArray(value) ? Array.from(value, requireString) : requireString(value);
 }
 
